@@ -55,6 +55,8 @@ Monthly detailed RPPI data.
 \item{series_code}{BIS series identifier.}
 \item{ref_area_code}{Country or area code.}
 \item{ref_area_name}{Country or area name.}
+\item{covered_area_code}{Coverage area code (whole country, big cities, and others).}
+\item{covered_area_name}{Coverage area description.}
 \item{re_type_code}{Property type code.}
 \item{re_type_name}{Property type (e.g. all types, new or existing dwellings).}
 \item{re_vintage_code}{Property vintage code.}
@@ -65,17 +67,16 @@ Monthly detailed RPPI data.
 \item{priced_unit_name}{Priced unit (e.g. dwelling, square metre).}
 \item{seas_adjust_code}{Seasonal adjustment code.}
 \item{seas_adjust_name}{Seasonal adjustment description.}
-\item{availability_code}{Series availability code.}
-\item{availability_name}{Series availability description.}
-\item{unit_code}{Unit of measure code.}
-\item{unit_name}{Unit of measure description.}
-\item{unit_mult_code}{Unit multiplier code.}
-\item{unit_mult_name}{Unit multiplier description.}
 \item{value}{Series value.}
+\item{collection_collection_indicator}{Collection indicator (e.g. A: Average of observations through period, E: End of period).}
+\item{obs_pre_break_pre_break_observation}{Pre-break observation flag; almost entirely missing.}
+\item{obs_status_observation_status}{Observation status (e.g. A: Normal value, B: Break, M: Missing).}
 }
 
 Frequency-specific period columns (month, quarter, or semester) and a few
-metadata columns vary slightly across the detailed tables.
+metadata columns vary across the detailed tables: annual and halfyearly
+tables omit seas_adjust in some source years, and obs_pre_break appears
+only in the monthly and quarterly tables.
 }
 
 \section{Table "detailed_quarterly" (Detailed Quarterly)}{
@@ -88,6 +89,8 @@ Quarterly detailed RPPI data.
 \item{series_code}{BIS series identifier.}
 \item{ref_area_code}{Country or area code.}
 \item{ref_area_name}{Country or area name.}
+\item{covered_area_code}{Coverage area code (whole country, big cities, and others).}
+\item{covered_area_name}{Coverage area description.}
 \item{re_type_code}{Property type code.}
 \item{re_type_name}{Property type (e.g. all types, new or existing dwellings).}
 \item{re_vintage_code}{Property vintage code.}
@@ -98,13 +101,10 @@ Quarterly detailed RPPI data.
 \item{priced_unit_name}{Priced unit (e.g. dwelling, square metre).}
 \item{seas_adjust_code}{Seasonal adjustment code.}
 \item{seas_adjust_name}{Seasonal adjustment description.}
-\item{availability_code}{Series availability code.}
-\item{availability_name}{Series availability description.}
-\item{unit_code}{Unit of measure code.}
-\item{unit_name}{Unit of measure description.}
-\item{unit_mult_code}{Unit multiplier code.}
-\item{unit_mult_name}{Unit multiplier description.}
 \item{value}{Series value.}
+\item{collection_collection_indicator}{Collection indicator (e.g. A: Average of observations through period, E: End of period).}
+\item{obs_pre_break_pre_break_observation}{Pre-break observation flag; almost entirely missing.}
+\item{obs_status_observation_status}{Observation status (e.g. A: Normal value, B: Break, M: Missing).}
 }
 }
 
@@ -118,6 +118,8 @@ Annual detailed RPPI data.
 \item{series_code}{BIS series identifier.}
 \item{ref_area_code}{Country or area code.}
 \item{ref_area_name}{Country or area name.}
+\item{covered_area_code}{Coverage area code (whole country, big cities, and others).}
+\item{covered_area_name}{Coverage area description.}
 \item{re_type_code}{Property type code.}
 \item{re_type_name}{Property type (e.g. all types, new or existing dwellings).}
 \item{re_vintage_code}{Property vintage code.}
@@ -128,13 +130,10 @@ Annual detailed RPPI data.
 \item{priced_unit_name}{Priced unit (e.g. dwelling, square metre).}
 \item{seas_adjust_code}{Seasonal adjustment code.}
 \item{seas_adjust_name}{Seasonal adjustment description.}
-\item{availability_code}{Series availability code.}
-\item{availability_name}{Series availability description.}
-\item{unit_code}{Unit of measure code.}
-\item{unit_name}{Unit of measure description.}
-\item{unit_mult_code}{Unit multiplier code.}
-\item{unit_mult_name}{Unit multiplier description.}
 \item{value}{Series value.}
+\item{collection_collection_indicator}{Collection indicator (e.g. A: Average of observations through period, E: End of period).}
+\item{obs_pre_break_pre_break_observation}{Pre-break observation flag; almost entirely missing.}
+\item{obs_status_observation_status}{Observation status (e.g. A: Normal value, B: Break, M: Missing).}
 }
 }
 
@@ -148,6 +147,8 @@ Half-yearly detailed RPPI data.
 \item{series_code}{BIS series identifier.}
 \item{ref_area_code}{Country or area code.}
 \item{ref_area_name}{Country or area name.}
+\item{covered_area_code}{Coverage area code (whole country, big cities, and others).}
+\item{covered_area_name}{Coverage area description.}
 \item{re_type_code}{Property type code.}
 \item{re_type_name}{Property type (e.g. all types, new or existing dwellings).}
 \item{re_vintage_code}{Property vintage code.}
@@ -158,13 +159,10 @@ Half-yearly detailed RPPI data.
 \item{priced_unit_name}{Priced unit (e.g. dwelling, square metre).}
 \item{seas_adjust_code}{Seasonal adjustment code.}
 \item{seas_adjust_name}{Seasonal adjustment description.}
-\item{availability_code}{Series availability code.}
-\item{availability_name}{Series availability description.}
-\item{unit_code}{Unit of measure code.}
-\item{unit_name}{Unit of measure description.}
-\item{unit_mult_code}{Unit multiplier code.}
-\item{unit_mult_name}{Unit multiplier description.}
 \item{value}{Series value.}
+\item{collection_collection_indicator}{Collection indicator (e.g. A: Average of observations through period, E: End of period).}
+\item{obs_pre_break_pre_break_observation}{Pre-break observation flag; almost entirely missing.}
+\item{obs_status_observation_status}{Observation status (e.g. A: Normal value, B: Break, M: Missing).}
 }
 }
 

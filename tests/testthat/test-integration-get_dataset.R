@@ -71,11 +71,20 @@ test_that("RPPI individual tables work with fresh source", {
   tables <- c("fipezap", "ivgr", "igmi")
 
   for (tbl in tables) {
+    # The rppi tables emit format-change deprecation notices.
     expect_no_error({
-      result <- get_dataset("rppi", table = tbl, source = "fresh")
+      result <- suppressWarnings(get_dataset(
+        "rppi",
+        table = tbl,
+        source = "fresh"
+      ))
     })
 
-    result <- get_dataset("rppi", table = tbl, source = "fresh")
+    result <- suppressWarnings(get_dataset(
+      "rppi",
+      table = tbl,
+      source = "fresh"
+    ))
     expect_s3_class(result, "data.frame")
     expect_true(nrow(result) > 0)
     expect_true("date" %in% names(result))
@@ -150,7 +159,7 @@ test_that("get_dataset with source='fresh' doesn't produce closure errors", {
   })
 
   expect_no_error({
-    get_dataset("rppi", "ivgr", source = "fresh")
+    suppressWarnings(get_dataset("rppi", "ivgr", source = "fresh"))
   })
 })
 

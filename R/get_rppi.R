@@ -3,6 +3,106 @@ utils::globalVariables(c("price_m2"))
 
 .rppi_cols <- c("date", "name_muni", "index", "chg", "acum12m")
 
+# Source labels for each per-index RPPI table. The stacked sale/rent tables
+# already use the IVG-R / IGMI-R / FipeZap / IQAIW / IVAR spellings, so
+# individual tables carry the same values for consistent source identification.
+.rppi_source_labels <- c(
+  "fipezap" = "FipeZap",
+  "ivgr" = "IVG-R",
+  "igmi" = "IGMI-R",
+  "iqa" = "IQA",
+  "iqaiw" = "IQAIW",
+  "ivar" = "IVAR",
+  "secovi_sp" = "SECOVI-SP"
+)
+
+# Tracks format-change notices so each is emitted at most once per session.
+.rppi_notices <- new.env(parent = emptyenv())
+
+#' Emit Format-Change Notices for RPPI Tables
+#'
+#' The wide RPPI schema (index, chg, acum12m columns) will be replaced by a
+#' long format (variable, value) in the next release, harmonizing with the
+#' other long datasets and with the BIS tables. Individual notices are shown
+#' at most once per session.
+#'
+#' @param table Character. The RPPI table being returned.
+#'
+#' @return NULL, invisibly.
+#' @keywords internal
+#' @noRd
+notify_rppi_format_change <- function(table) {
+  if (is.null(table)) {
+    return(invisible())
+  }
+
+  if (is.null(.rppi_notices$long_format)) {
+    .rppi_notices$long_format <- TRUE
+    cli::cli_warn(c(
+      "The rppi tables are moving to a long format: in the next release the
+       columns {.val index}, {.val chg}, and {.val acum12m} will be replaced
+       by {.val variable} and {.val value}.",
+      "i" = "Stacked tables {.val sale} and {.val rent} keep a {.val source}
+       column and {.val all} also keeps {.val transaction_type}."
+    ))
+  }
+
+  if (table == "ivgr" && is.null(.rppi_notices$name_geo)) {
+    .rppi_notices$name_geo <- TRUE
+    cli::cli_warn(
+      "Column {.val name_geo} in the ivgr table will be renamed to
+       {.val name_muni} in the next release."
+    )
+  }
+
+  return(invisible())
+}
+
+#' Finalize an RPPI Table Fetched From Any Tier
+#'
+#' Adds the `source` column to per-index tables and emits format-change
+#' notices. Applied after a fresh fetch in `get_rppi()` and after loading a
+#' GitHub release asset in `apply_table_filtering()`; safe to run on data
+#' that was already finalized.
+#'
+#' @param dat RPPI tibble
+#' @param table Character. Table name, "fipezap" or NULL for stacked tables.
+#'
+#' @return The finalized tibble.
+#' @keywords internal
+#' @noRd
+finalize_rppi_table <- function(dat, table) {
+  if (is.null(table) || table == "fipezap") {
+    return(dat)
+  }
+
+  notify_rppi_format_change(table)
+
+  # Idempotent value standardization so both fresh and cached paths converge.
+  if (table == "ivar") {
+    dat <- dat |>
+      dplyr::mutate(
+        # National-aggregate rows have no city in the source; label them Brazil.
+        name_muni = standardize_city_names(
+          dplyr::coalesce(.data$name_muni, "Brasil")
+        )
+      )
+  }
+
+  if (table %in% c("igmi", "iqaiw", "iqa")) {
+    dat <- dat |>
+      dplyr::mutate(name_muni = standardize_city_names(.data$name_muni))
+  }
+
+  if (table %in% names(.rppi_source_labels) && !"source" %in% names(dat)) {
+    dat <- dat |>
+      dplyr::mutate(source = .rppi_source_labels[[table]]) |>
+      dplyr::relocate(source, date)
+  }
+
+  return(dat)
+}
+
 #' Standardize City Names Across RPPI Sources
 #'
 #' @param x Character vector of city names
@@ -25,7 +125,9 @@ standardize_city_names <- function(x) {
 #' @return Harmonized tibble with standard RPPI columns
 #' @keywords internal
 harmonize_fipezap_for_stacking <- function(dat, transaction_type = NULL) {
-  if (length(transaction_type) != 1 || !transaction_type %in% c("sale", "rent")) {
+  if (
+    length(transaction_type) != 1 || !transaction_type %in% c("sale", "rent")
+  ) {
     cli::cli_abort("Invalid transaction type: {.val {transaction_type}}")
   }
 
@@ -92,8 +194,11 @@ standardize_rppi_structure <- function(dat) {
 #' @param quiet Logical. If TRUE, suppresses messages
 #' @param max_retries Integer. Maximum retry attempts
 #'
-#' @return Tibble with columns: date, name_muni, index, chg, acum12m, source
-#'  (plus transaction_type if table="all")
+#' @return Tibble. Per-index and stacked tables return a wide schema with
+#'  source, date, name_muni, index, chg, acum12m (plus transaction_type for
+#'  table = "all"). These tables are deprecated in favor of a long format
+#'  (variable, value) in the next release. The fipezap table returns its
+#'  long multi-variable format.
 #'
 #' @keywords internal
 get_rppi <- function(
@@ -131,10 +236,11 @@ get_rppi <- function(
   )
 
   if (table %in% names(rppi_fns)) {
-    return(rppi_fns[[table]](
+    data <- rppi_fns[[table]](
       quiet = quiet,
       max_retries = max_retries
-    ))
+    )
+    return(finalize_rppi_table(data, table))
   }
 
   if (table == "sale") {
@@ -173,7 +279,7 @@ get_rppi <- function(
       )
     }
 
-    return(stacked_data)
+    return(finalize_rppi_table(stacked_data, "all"))
   }
 
   stacked_data <- dplyr::bind_rows(series, .id = "source")
@@ -184,7 +290,7 @@ get_rppi <- function(
     )
   }
 
-  return(stacked_data)
+  return(finalize_rppi_table(stacked_data, table))
 }
 
 #' Get the IVGR Sales Index
@@ -335,6 +441,7 @@ get_rppi_igmi <- function(quiet = FALSE, max_retries = 3L) {
 
   igmi <- igmi |>
     dplyr::left_join(dim_geo, by = dplyr::join_by(name_simplified)) |>
+    dplyr::mutate(name_muni = standardize_city_names(name_muni)) |>
     dplyr::select(dplyr::all_of(.rppi_cols))
 
   return(igmi)
@@ -453,7 +560,10 @@ get_rppi_ivar <- function(quiet = FALSE, max_retries = 3L) {
       name_simplified = stringr::str_remove(name_simplified, "ivar_")
     ) |>
     dplyr::left_join(ivar_cities, by = dplyr::join_by(name_simplified)) |>
-    dplyr::mutate(name_muni = standardize_city_names(name_muni)) |>
+    dplyr::mutate(
+      # National-aggregate rows have no city in the source; label them Brazil.
+      name_muni = standardize_city_names(dplyr::coalesce(name_muni, "Brasil"))
+    ) |>
     dplyr::select(dplyr::all_of(.rppi_cols))
 
   return(ivar)

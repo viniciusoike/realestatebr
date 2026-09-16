@@ -21,7 +21,11 @@
 #' * **Access mode**: `materialized`
 #' * **Tables**: `"fipezap"`, `"ivgr"`, `"igmi"`, `"iqa"`, `"iqaiw"`, `"ivar"`, `"secovi_sp"`, `"sale"`, `"rent"`, `"all"` (default: `"fipezap"`)
 #'
-#' Index methodologies vary by source; base periods normalized where possible.
+#' Per-index and stacked tables (except fipezap) currently return a deprecated
+#' wide format (index, chg, acum12m columns); they will return a long format
+#' (variable, value) in the next release. The ivgr name_geo column is
+#' deprecated in favor of name_muni. City names are standardized: national
+#' aggregates are labeled Brazil, not Brasil.
 #'
 #' @section Table "fipezap" (FIPE-ZAP Index):
 #' FIPE-ZAP residential property price index. This is the default table.
@@ -42,8 +46,9 @@
 #' Coverage: National.
 #'
 #' \describe{
+#'   \item{source}{Index source; always IVG-R.}
 #'   \item{date}{Reference month.}
-#'   \item{name_geo}{Geographic area (Brazil).}
+#'   \item{name_geo}{Geographic area (Brazil). Deprecated: renamed to name_muni in the next release.}
 #'   \item{index}{Price index level.}
 #'   \item{chg}{Month-on-month change of the index.}
 #'   \item{acum12m}{Accumulated 12-month change of the index.}
@@ -54,6 +59,7 @@
 #' Coverage: São Paulo.
 #'
 #' \describe{
+#'   \item{source}{Index source; always IGMI-R.}
 #'   \item{date}{Reference month.}
 #'   \item{name_muni}{City name or national aggregate.}
 #'   \item{index}{Price index level.}
@@ -66,6 +72,7 @@
 #' Coverage: Major cities.
 #'
 #' \describe{
+#'   \item{source}{Index source; always IQA.}
 #'   \item{date}{Reference month.}
 #'   \item{name_muni}{City name.}
 #'   \item{index}{Rent index level.}
@@ -78,6 +85,7 @@
 #' Coverage: Major cities (6 cities).
 #'
 #' \describe{
+#'   \item{source}{Index source; always IQAIW.}
 #'   \item{date}{Reference month.}
 #'   \item{name_muni}{City name.}
 #'   \item{rooms}{Number of bedrooms (total, 1, 2, 3, or 4).}
@@ -91,6 +99,7 @@
 #' Coverage: National.
 #'
 #' \describe{
+#'   \item{source}{Index source; always IVAR.}
 #'   \item{date}{Reference month.}
 #'   \item{name_muni}{City name or national aggregate.}
 #'   \item{index}{Rent index level.}
@@ -103,6 +112,7 @@
 #' Coverage: São Paulo.
 #'
 #' \describe{
+#'   \item{source}{Index source; always SECOVI-SP.}
 #'   \item{date}{Reference month.}
 #'   \item{name_muni}{City name (São Paulo).}
 #'   \item{index}{Rent index level.}

@@ -66,7 +66,7 @@
 #' @section Table "cgi" (Home Equity Loans (CGI)):
 #' Summary data on home equity loans including default rates and average
 #' terms.
-#' Coverage: January 2017-present.
+#' Coverage: January 2017-December 2023 (stale; the manual source has not published new data).
 #'
 #' \describe{
 #'   \item{year}{Reference year.}

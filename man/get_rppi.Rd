@@ -14,8 +14,11 @@ get_rppi(table = "sale", quiet = FALSE, max_retries = 3L)
 \item{max_retries}{Integer. Maximum retry attempts}
 }
 \value{
-Tibble with columns: date, name_muni, index, chg, acum12m, source
-(plus transaction_type if table="all")
+Tibble. Per-index and stacked tables return a wide schema with
+source, date, name_muni, index, chg, acum12m (plus transaction_type for
+table = "all"). These tables are deprecated in favor of a long format
+(variable, value) in the next release. The fipezap table returns its
+long multi-variable format.
 }
 \description{
 Get Stacked RPPI Data

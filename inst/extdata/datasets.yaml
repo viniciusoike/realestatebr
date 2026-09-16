@@ -50,7 +50,7 @@ datasets:
       cgi:
         name: "Home Equity Loans (CGI)"
         description: "Summary data on home equity loans including default rates and average terms"
-        coverage: "January 2017-present"
+        coverage: "January 2017-December 2023 (stale; the manual source has not published new data)"
         columns:
           year: "Reference year."
           date: "Reference month."
@@ -246,6 +246,8 @@ datasets:
           series_code: "BIS series identifier."
           ref_area_code: "Country or area code."
           ref_area_name: "Country or area name."
+          covered_area_code: "Coverage area code (whole country, big cities, and others)."
+          covered_area_name: "Coverage area description."
           re_type_code: "Property type code."
           re_type_name: "Property type (e.g. all types, new or existing dwellings)."
           re_vintage_code: "Property vintage code."
@@ -256,14 +258,11 @@ datasets:
           priced_unit_name: "Priced unit (e.g. dwelling, square metre)."
           seas_adjust_code: "Seasonal adjustment code."
           seas_adjust_name: "Seasonal adjustment description."
-          availability_code: "Series availability code."
-          availability_name: "Series availability description."
-          unit_code: "Unit of measure code."
-          unit_name: "Unit of measure description."
-          unit_mult_code: "Unit multiplier code."
-          unit_mult_name: "Unit multiplier description."
           value: "Series value."
-        column_notes: "Frequency-specific period columns (month, quarter, or semester) and a few metadata columns vary slightly across the detailed tables."
+          collection_collection_indicator: "Collection indicator (e.g. A: Average of observations through period, E: End of period)."
+          obs_pre_break_pre_break_observation: "Pre-break observation flag; almost entirely missing."
+          obs_status_observation_status: "Observation status (e.g. A: Normal value, B: Break, M: Missing)."
+        column_notes: "Frequency-specific period columns (month, quarter, or semester) and a few metadata columns vary across the detailed tables: annual and halfyearly tables omit seas_adjust in some source years, and obs_pre_break appears only in the monthly and quarterly tables."
       detailed_quarterly:
         name: "Detailed Quarterly"
         description: "Quarterly detailed RPPI data"
@@ -324,8 +323,9 @@ datasets:
         coverage: "National"
         source: "IVGR"
         columns:
+          source: "Index source; always IVG-R."
           date: "Reference month."
-          name_geo: "Geographic area (Brazil)."
+          name_geo: "Geographic area (Brazil). Deprecated: renamed to name_muni in the next release."
           index: "Price index level."
           chg: "Month-on-month change of the index."
           acum12m: "Accumulated 12-month change of the index."
@@ -336,6 +336,7 @@ datasets:
         coverage: "São Paulo"
         source: "IGMI"
         columns:
+          source: "Index source; always IGMI-R."
           date: "Reference month."
           name_muni: "City name or national aggregate."
           index: "Price index level."
@@ -348,6 +349,7 @@ datasets:
         coverage: "Major cities"
         source: "QuintoAndar"
         columns:
+          source: "Index source; always IQA."
           date: "Reference month."
           name_muni: "City name."
           index: "Rent index level."
@@ -360,6 +362,7 @@ datasets:
         coverage: "Major cities (6 cities)"
         source: "QuintoAndar"
         columns:
+          source: "Index source; always IQAIW."
           date: "Reference month."
           name_muni: "City name."
           rooms: "Number of bedrooms (total, 1, 2, 3, or 4)."
@@ -373,6 +376,7 @@ datasets:
         coverage: "National"
         source: "IVAR"
         columns:
+          source: "Index source; always IVAR."
           date: "Reference month."
           name_muni: "City name or national aggregate."
           index: "Rent index level."
@@ -385,6 +389,7 @@ datasets:
         coverage: "São Paulo"
         source: "SECOVI-SP"
         columns:
+          source: "Index source; always SECOVI-SP."
           date: "Reference month."
           name_muni: "City name (São Paulo)."
           index: "Rent index level."
@@ -444,7 +449,7 @@ datasets:
       iqaiw: "rppi_iqaiw.rds"
       ivar: "rppi_ivar.rds"
       secovi_sp: "rppi_secovi_sp.rds"
-    translation_notes: "Index methodologies vary by source; base periods normalized where possible"
+    translation_notes: "Per-index and stacked tables (except fipezap) currently return a deprecated wide format (index, chg, acum12m columns); they will return a long format (variable, value) in the next release. The ivgr name_geo column is deprecated in favor of name_muni. City names are standardized: national aggregates are labeled Brazil, not Brasil."
 
   bcb_series:
     name: "BCB Economic Series"

@@ -279,6 +279,11 @@ get_from_internal_function <- function(name, dataset_info, table) {
 #'
 #' @keywords internal
 apply_table_filtering <- function(data, name, table) {
+  if (name == "rppi" && is.data.frame(data)) {
+    data <- finalize_rppi_table(data, table)
+    return(data)
+  }
+
   if (is.null(table) || table == "all") {
     return(data)
   }

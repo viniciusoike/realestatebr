@@ -1,5 +1,20 @@
 # realestatebr 1.0.1.9000
 
+* Deprecation: the `rppi` tables (except `fipezap`) will move from a wide
+  format (`index`, `chg`, `acum12m` columns) to a long format (`variable`,
+  `value`) in the next release, harmonizing with the other long datasets and
+  with the BIS tables. A warning about this change is shown once per session.
+* Deprecation: the `name_geo` column of `get_dataset("rppi", table = "ivgr")`
+  will be renamed to `name_muni` in the next release.
+* `get_dataset("rppi")` individual tables (`ivgr`, `igmi`, `iqa`, `iqaiw`,
+  `ivar`, `secovi_sp`) now carry a `source` column identifying the index
+  publisher, with the same values used by the stacked tables.
+* City names in the individual `rppi` tables are now standardized: national
+  aggregates are labeled `Brazil` instead of `Brasil`, and spellings such as
+  `Rio de Janeiro` in the `iqaiw` table now match the title-case spelling of
+  the other tables. The `ivar` national-aggregate rows no longer return
+  `NA` in `name_muni`.
+
 * The CNO main table is now named `constructions` instead of `works`; its `work_name` and `work_category` columns are now `construction_name` and `construction_category`.
 * `query_dataset()` now provides lazy, joinable DuckDB access to annual CNO snapshots published as Parquet files on GitHub Releases.
 * `query_dataset()` now loads DuckDB's `httpfs` extension when accessing remote Parquet snapshots.
