@@ -16,7 +16,11 @@ get_range <- function(path = NULL, sheet, skip_row = 4) {
 
   # Finds last row that is of type Date
   maxrow <- cells |>
-    dplyr::filter(.data$sheet == sheet_key, row > skip_row, data_type == "date") |>
+    dplyr::filter(
+      .data$sheet == sheet_key,
+      row > skip_row,
+      data_type == "date"
+    ) |>
     dplyr::slice(dplyr::n()) |>
     dplyr::pull(address)
 

@@ -230,12 +230,20 @@ test_that("validate_dataset() checks for required columns", {
 
   # Should pass with present columns
   expect_invisible(
-    validate_dataset(test_data, "test_dataset", required_cols = c("date", "value"))
+    validate_dataset(
+      test_data,
+      "test_dataset",
+      required_cols = c("date", "value")
+    )
   )
 
   # Should error with missing columns
   expect_error(
-    validate_dataset(test_data, "test_dataset", required_cols = c("date", "missing_col")),
+    validate_dataset(
+      test_data,
+      "test_dataset",
+      required_cols = c("date", "missing_col")
+    ),
     "Missing required columns"
   )
 })
@@ -271,7 +279,12 @@ test_that("validate_dataset() warns about future dates", {
   )
 
   expect_warning(
-    validate_dataset(future_data, "test_dataset", check_dates = TRUE, max_future_days = 90),
+    validate_dataset(
+      future_data,
+      "test_dataset",
+      check_dates = TRUE,
+      max_future_days = 90
+    ),
     "more than 90 days in future"
   )
 
@@ -282,7 +295,12 @@ test_that("validate_dataset() warns about future dates", {
   )
 
   expect_invisible(
-    validate_dataset(near_future_data, "test_dataset", check_dates = TRUE, max_future_days = 90)
+    validate_dataset(
+      near_future_data,
+      "test_dataset",
+      check_dates = TRUE,
+      max_future_days = 90
+    )
   )
 })
 

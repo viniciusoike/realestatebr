@@ -297,19 +297,19 @@ build_abrainc_col_names <- function() {
   lead_col_names <- c("date", paste(rep(xx, each = length(yy)), yy, sep = "-"))
 
   lead_labels <- dplyr::tribble(
-    ~variable                                                   ,
-    ~variable_label                                             ,
-    "leading_index"                                             ,
-    "Real Estate Leading Indicator (100 = dec/2000)"            ,
-    "leading_index_12m"                                         ,
-    "Real Estate Leading Indicator (% 12-month cumulative) (%)" ,
-    "alvaras_total"                                             ,
-    "Number of Building Permits (per month)"                    ,
-    "alvaras_prop"                                              ,
-    "Distribution of Building Permits in S\u00e3o Paulo (Total)"     ,
-    "alvaras_total_12m"                                         ,
-    "Building Permits (12-month cumulative)"                    ,
-    "alvaras_prop_12m"                                          ,
+    ~variable                                                    ,
+    ~variable_label                                              ,
+    "leading_index"                                              ,
+    "Real Estate Leading Indicator (100 = dec/2000)"             ,
+    "leading_index_12m"                                          ,
+    "Real Estate Leading Indicator (% 12-month cumulative) (%)"  ,
+    "alvaras_total"                                              ,
+    "Number of Building Permits (per month)"                     ,
+    "alvaras_prop"                                               ,
+    "Distribution of Building Permits in S\u00e3o Paulo (Total)" ,
+    "alvaras_total_12m"                                          ,
+    "Building Permits (12-month cumulative)"                     ,
+    "alvaras_prop_12m"                                           ,
     "Distribution of Building Permits in S\u00e3o Paulo (%)"
   )
 
