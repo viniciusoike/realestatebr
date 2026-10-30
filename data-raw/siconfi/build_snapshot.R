@@ -105,6 +105,9 @@ SICONFI_STATE_CODES <- c(
 #' @param checkpoint_dir Directory for the per-municipality-year API
 #'   checkpoints and the cached `/entes` universe (gitignored). Checkpoints
 #'   make the hours-long API refresh resumable; delete them to re-request.
+#' @param max_age_days Checkpoints older than this many days are refetched,
+#'   so a later refresh picks up late filings and rectifications. `Inf`
+#'   reuses every checkpoint.
 #'
 #' @return The path of the written RDS, invisibly.
 build_siconfi_snapshot <- function(
@@ -112,7 +115,8 @@ build_siconfi_snapshot <- function(
   api_years = NULL,
   population = NULL,
   output_dir = file.path("data-raw", "siconfi", "output"),
-  checkpoint_dir = file.path("data-raw", "siconfi", "checkpoints")
+  checkpoint_dir = file.path("data-raw", "siconfi", "checkpoints"),
+  max_age_days = 7
 ) {
   if (!dir.exists(finbra_dir)) {
     cli::cli_abort(
@@ -131,7 +135,7 @@ build_siconfi_snapshot <- function(
        years {.val {api_years}}."
     )
   }
-  api_long <- siconfi_harvest_api(api_years, checkpoint_dir)
+  api_long <- siconfi_harvest_api(api_years, checkpoint_dir, max_age_days)
   universe <- siconfi_entes_universe(checkpoint_dir)
   # Guard: every universe municipality (the /entes register minus the
   # documented Distrito Federal exclusion) must appear in at least one
@@ -359,7 +363,7 @@ siconfi_harvest_finbra <- function(finbra_dir) {
 
 # SICONFI API harvest ----
 
-siconfi_harvest_api <- function(api_years, checkpoint_dir) {
+siconfi_harvest_api <- function(api_years, checkpoint_dir, max_age_days = Inf) {
   if (length(api_years) == 0L) {
     cli::cli_inform("API refresh disabled (empty {.arg api_years}).")
     return(empty_long_form())
@@ -385,7 +389,8 @@ siconfi_harvest_api <- function(api_years, checkpoint_dir) {
         sprintf("dca_%s_%d.rds", code, year)
       )
       checkpointed <- NULL
-      if (file.exists(checkpoint)) {
+      age_days <- difftime(Sys.time(), file.mtime(checkpoint), units = "days")
+      if (file.exists(checkpoint) && age_days <= max_age_days) {
         checkpointed <- readRDS(checkpoint)
         if (is.null(checkpointed$context)) {
           # Checkpoints written before the context columns existed: drop
