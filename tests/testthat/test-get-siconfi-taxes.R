@@ -599,7 +599,16 @@ test_that("fetch_siconfi_population wires the IBGE tables and labels sources", {
           each = 5000L
         ),
         value = rep(
-          c(12038175, 12106920, 11900000, 11900000, 11950000, 11960000, 11895578, 11904961),
+          c(
+            12038175,
+            12106920,
+            11900000,
+            11900000,
+            11950000,
+            11960000,
+            11895578,
+            11904961
+          ),
           each = 5000L
         )
       ))
@@ -1292,6 +1301,46 @@ test_that("siconfi_harvest_api checkpoints only consistent fetches", {
   empty_checkpoint <- readRDS(file.path(checkpoint_dir, "dca_3304557_2017.rds"))
   expect_equal(empty_checkpoint$raw_items, 0L)
   expect_equal(empty_checkpoint$reporters, character())
+})
+
+test_that("siconfi_harvest_api refetches checkpoints older than max_age_days", {
+  siconfi_load_builder()
+  checkpoint_dir <- withr::local_tempdir()
+  universe <- tibble::tibble(
+    code_muni = c(3550308L, 3304557L),
+    abbrev_state = c("SP", "RJ")
+  )
+  saveRDS(universe, file.path(checkpoint_dir, "universe_entes.rds"))
+  items_sp <- siconfi_dca_items("dca_sp_tax_2017.json")
+
+  fetched <- new.env(parent = emptyenv())
+  fetched$codes <- character()
+  local_mocked_bindings(
+    fetch_siconfi_dca = function(code_muni, year, ...) {
+      fetched$codes <- c(fetched$codes, code_muni)
+      if (identical(code_muni, "3304557")) {
+        return(list())
+      }
+      return(items_sp)
+    }
+  )
+  siconfi_harvest_api(2017L, checkpoint_dir)
+  expect_setequal(fetched$codes, c("3550308", "3304557"))
+
+  # Age São Paulo's checkpoint past the limit; Rio's stays fresh.
+  Sys.setFileTime(
+    file.path(checkpoint_dir, "dca_3550308_2017.rds"),
+    Sys.time() - as.difftime(10, units = "days")
+  )
+  fetched$codes <- character()
+  res <- siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = 7)
+  expect_equal(fetched$codes, "3550308")
+  expect_equal(nrow(res), 4L)
+
+  # The refetch rewrote the checkpoint, so a third run fetches nothing.
+  fetched$codes <- character()
+  siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = 7)
+  expect_equal(fetched$codes, character())
 })
 
 test_that("siconfi_harvest_finbra aborts on two files for the same year", {
