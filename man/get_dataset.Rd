@@ -33,13 +33,10 @@ and \link{sinapi}.}
 }
 Use \code{\link{clear_session_cache}} to drop the in-session memo.}
 
-\item{date_start}{Date. Optional first date to retain for time-series
-datasets. Retained for compatibility; filtering is applied after the
-dataset is loaded.}
-
-\item{date_end}{Date. Optional last date to retain for time-series datasets.
-Retained for compatibility; filtering is applied after the dataset is
-loaded.}
+\item{date_start, date_end}{Optional first and last dates to retain, as a
+\code{Date} or a \code{"YYYY-MM-DD"} string. They filter the \code{date} column after the
+dataset is loaded. Datasets without a \code{date} column, such as annual tables
+indexed by \code{year}, raise an error.}
 
 \item{quiet}{Logical. If \code{TRUE}, suppresses informational messages. Errors
 and warnings are still shown.}

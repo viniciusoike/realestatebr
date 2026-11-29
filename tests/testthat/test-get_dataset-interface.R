@@ -130,3 +130,41 @@ test_that("auto source falls back to a fresh download when the release fails", {
 
   expect_identical(result, fresh)
 })
+
+test_that("get_dataset rejects malformed name, table and source", {
+  expect_error(get_dataset(NULL), "name")
+  expect_error(get_dataset(NA_character_), "name")
+  expect_error(get_dataset(c("abecip", "abrainc")), "name")
+  expect_error(get_dataset("abecip", table = c("sbpe", "units")), "table")
+  expect_error(get_dataset("abecip", table = NA_character_), "table")
+  expect_error(get_dataset("abecip", source = "foo"), "source")
+  expect_error(get_dataset("abecip", source = NA_character_), "source")
+})
+
+test_that("date filters accept only Date objects and ISO date strings", {
+  withr::defer(clear_session_cache())
+  memo_set(
+    memo_key("abecip", "sbpe"),
+    tibble::tibble(date = as.Date(c("2019-01-01", "2020-06-01")), value = 1:2)
+  )
+
+  iso <- get_dataset("abecip", "sbpe", date_start = "2020-01-01", quiet = TRUE)
+  expect_equal(iso$value, 2L)
+
+  expect_error(get_dataset("abecip", date_start = "01/02/2020"), "YYYY-MM-DD")
+  expect_error(get_dataset("abecip", date_start = 2020), "YYYY-MM-DD")
+  expect_error(get_dataset("abecip", date_end = "2020-13-01"), "YYYY-MM-DD")
+})
+
+test_that("date filters abort on datasets without a date column", {
+  withr::defer(clear_session_cache())
+  memo_set(
+    memo_key("siconfi_taxes", NULL),
+    tibble::tibble(year = 2020:2021, value = 1:2)
+  )
+
+  expect_error(
+    get_dataset("siconfi_taxes", date_start = "2021-01-01", quiet = TRUE),
+    "year"
+  )
+})

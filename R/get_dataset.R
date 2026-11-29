@@ -25,12 +25,10 @@
 #'     \item{"fresh"}{Fresh download from the original source.}
 #'   }
 #'   Use \code{\link{clear_session_cache}} to drop the in-session memo.
-#' @param date_start Date. Optional first date to retain for time-series
-#'   datasets. Retained for compatibility; filtering is applied after the
-#'   dataset is loaded.
-#' @param date_end Date. Optional last date to retain for time-series datasets.
-#'   Retained for compatibility; filtering is applied after the dataset is
-#'   loaded.
+#' @param date_start,date_end Optional first and last dates to retain, as a
+#'   `Date` or a `"YYYY-MM-DD"` string. They filter the `date` column after the
+#'   dataset is loaded. Datasets without a `date` column, such as annual tables
+#'   indexed by `year`, raise an error.
 #' @param quiet Logical. If `TRUE`, suppresses informational messages. Errors
 #'   and warnings are still shown.
 #' @param ... Additional arguments passed to the internal function when a
@@ -76,7 +74,16 @@ get_dataset <- function(
   quiet = FALSE,
   ...
 ) {
-  source <- match.arg(source, choices = c("auto", "github", "fresh"))
+  if (!rlang::is_string(name) || !nzchar(name)) {
+    cli::cli_abort("{.arg name} must be a single dataset name.")
+  }
+  if (!is.null(table) && (!rlang::is_string(table) || !nzchar(table))) {
+    cli::cli_abort("{.arg table} must be a single table name or `NULL`.")
+  }
+  if (!rlang::is_string(source)) {
+    cli::cli_abort("{.arg source} must be one of \"auto\", \"github\", or \"fresh\".")
+  }
+  source <- rlang::arg_match0(source, c("auto", "github", "fresh"))
 
   date_start <- normalize_dataset_date(date_start, "date_start")
   date_end <- normalize_dataset_date(date_end, "date_end")
@@ -388,18 +395,18 @@ normalize_dataset_date <- function(value, argument) {
     cli::cli_abort("{.arg {argument}} must be a single valid date.")
   }
 
-  parsed <- tryCatch(
-    as.Date(value),
-    error = function(error) {
-      cli::cli_abort(
-        "{.arg {argument}} must be a single valid date.",
-        parent = error
-      )
-    }
-  )
+  parsed <- if (inherits(value, "Date")) {
+    value
+  } else if (is.character(value) && grepl("^\\d{4}-\\d{2}-\\d{2}$", value)) {
+    as.Date(value, format = "%Y-%m-%d")
+  } else {
+    as.Date(NA)
+  }
 
   if (is.na(parsed)) {
-    cli::cli_abort("{.arg {argument}} must be a single valid date.")
+    cli::cli_abort(
+      "{.arg {argument}} must be a {.cls Date} or a {.val YYYY-MM-DD} string."
+    )
   }
 
   return(parsed)
@@ -436,6 +443,17 @@ filter_dataset_date_range <- function(
 
     data <- data[keep, , drop = FALSE]
     return(data)
+  }
+
+  if (is.data.frame(data)) {
+    period <- intersect(c("year", "period"), names(data))
+    cli::cli_abort(c(
+      "This dataset has no {.field date} column, so {.arg date_start} and \\
+       {.arg date_end} cannot be applied.",
+      "i" = if (length(period) > 0L) {
+        "Filter the {.field {period[[1]]}} column instead."
+      }
+    ))
   }
 
   if (is.list(data) && !is.data.frame(data)) {
