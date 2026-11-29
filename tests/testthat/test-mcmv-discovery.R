@@ -85,6 +85,20 @@ test_that("discovery picks the newest vintage and warns about older ones", {
   expect_match(urls[["financing"]], "/mcmv_financ_analitico_20260724[.]zip$")
 })
 
+test_that("discovery ignores repeated dates among older vintages", {
+  d <- mcmv_discovery()
+  older <- c(
+    '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20250101.zip">x</a>',
+    '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20250101_v2.zip">x</a>',
+    '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20260930.zip">x</a>'
+  )
+  expect_warning(
+    urls <- d$discover_mcmv_sources(landing_html(older)),
+    "newest"
+  )
+  expect_match(urls[["subsidized_projects"]], "_20260930[.]zip$")
+})
+
 test_that("discovery fails when vintages cannot be ordered by date", {
   d <- mcmv_discovery()
   same_day <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20260630.zip">x</a>'

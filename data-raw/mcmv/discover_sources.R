@@ -53,8 +53,9 @@ discover_mcmv_sources <- function(html, base_url = mcmv_landing_url) {
 
 # The page keeps older releases next to the current one. File names carry the
 # release date as the first eight digits after the prefix (`202606302` is
-# 2026-06-30), so the newest date wins. Ties and undated names abort, because
-# picking one of them would be a guess.
+# 2026-06-30), so the newest date wins. Older files may share a date. Undated
+# names, or two files sharing the newest date, abort, because picking one
+# would be a guess.
 newest_mcmv_vintage <- function(urls, file_names, table) {
   prefix <- mcmv_source_prefixes[[table]]
   stamp <- substr(file_names, nchar(prefix) + 1L, nchar(prefix) + 8L)
@@ -64,7 +65,7 @@ newest_mcmv_vintage <- function(urls, file_names, table) {
   if (anyNA(dates) || length(newest) != 1L) {
     cli::cli_abort(c(
       "Found {length(urls)} {.val {table}} files on the MCMV page and cannot tell which is newest.",
-      "i" = "Each file name must start with a distinct YYYYMMDD date after {.val {prefix}}.",
+      "i" = "Each file name must start with a YYYYMMDD date after {.val {prefix}}, and only one file may carry the newest date.",
       stats::setNames(urls, rep("*", length(urls)))
     ))
   }
