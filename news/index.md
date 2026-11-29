@@ -1,7 +1,17 @@
 # Changelog
 
-## realestatebr (development version)
+## realestatebr 1.3.0
 
+- [`get_dataset()`](https://viniciusoike.github.io/realestatebr/reference/get_dataset.md)
+  now checks that `name`, `table`, and `source` are single strings and
+  reports malformed values with a clear error. `date_start` and
+  `date_end` accept only `Date` objects or `"YYYY-MM-DD"` strings, and
+  they raise an error for datasets without a `date` column instead of
+  returning every row.
+- Fixed `get_dataset("rppi_bis", table = "all")`, which failed instead
+  of returning every table.
+- Fixed `get_dataset("abecip", table = "sbpe")`, which ended with
+  placeholder rows for months not yet published.
 - Changed `sinapi`, `pim_pf_construction`, `paic`, `pnad_housing`, and
   the `siconfi_taxes` population fetch to download from the IBGE SIDRA
   API instead of the Aggregates API, which GitHub Actions runners cannot
@@ -36,22 +46,11 @@
   the dataset catalog; economic plausibility checks remain advisory.
 - Restored test discovery during package checks and made live source
   tests opt-in with `REALESTATEBR_RUN_LIVE=true`.
-
-## realestatebr 1.2.0
-
-CRAN release: 2026-10-01
-
-- Added `query_dataset("mcmv")`, with Minha Casa, Minha Vida financing
-  contracts, official financing totals, and federally subsidized housing
-  projects from the Ministério das Cidades. A new article covers the
-  three tables, and a data dictionary documents their columns and source
-  changes.
-- Added `get_dataset("paic")`, with annual IBGE construction-industry
-  data for the new series starting in 2024 (SIDRA tables 10463, 10441,
-  and 10442). The `activity`, `size`, and `state` tables cover
-  enterprises, employment, revenue, costs, and output; values publish in
-  original units with a `value_status` column for SIDRA symbols. Do not
-  compare with the 2007-2023 series (see IBGE Nota técnica 01/2026).
+- Changed `query_dataset("cno")` to serve a silver layer. The
+  `constructions` table adds `code_muni`, the seven-digit IBGE
+  municipality code, compatible with geobr. The 1900-01-01 sentinel in
+  date columns and invalid Plus Codes become `NA`, and exact duplicate
+  area rows are dropped.
 - Added `get_dataset("pnad_housing")` with annual PNAD Contínua
   household tenure, dwelling type, household size, mean size, and
   domestic-unit composition estimates, including published shares and
@@ -63,13 +62,31 @@ CRAN release: 2026-10-01
   after successful publication, allowing failed uploads to retry on the
   next run.
 
-## realestatebr 1.1.0
+## realestatebr 1.2.0
+
+CRAN release: 2026-10-01
+
+- Added `query_dataset("mcmv")`, with Minha Casa, Minha Vida financing
+  contracts, official financing totals, and federally subsidized housing
+  projects from the Ministério das Cidades. A new article covers the
+  three tables, and a data dictionary documents their columns and source
+  changes.
+
+- Added `get_dataset("paic")`, with annual IBGE construction-industry
+  data for the new series starting in 2024 (SIDRA tables 10463, 10441,
+  and 10442). The `activity`, `size`, and `state` tables cover
+  enterprises, employment, revenue, costs, and output; values publish in
+  original units with a `value_status` column for SIDRA symbols. Do not
+  compare with the 2007-2023 series (see IBGE Nota técnica 01/2026). \#
+  realestatebr 1.1.0
 
 - Added `get_dataset("pim_pf_construction")`, a linked monthly IBGE
   production index for construction inputs from January 1991.
+
 - Added `get_dataset("sinapi")`, with monthly IBGE construction costs
   and indices by state, region, and Brazil, both with and without
   payroll-tax relief.
+
 - Added
   [`query_dataset()`](https://viniciusoike.github.io/realestatebr/reference/query_dataset.md)
   for lazy, joinable DuckDB access to large relational datasets. Its

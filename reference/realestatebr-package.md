@@ -10,7 +10,9 @@ Association of Real Estate Credit and Savings Entities (ABECIP)
 (BIS) <https://www.bis.org/>, as well as Brazil's Federal Revenue
 Service <https://www.gov.br/receitafederal/pt-br/>, the Brazilian
 Institute of Geography and Statistics (IBGE) <https://www.ibge.gov.br/>,
-and the Ministry of Cities <https://www.gov.br/cidades/pt-br/>.
+the Ministry of Cities <https://www.gov.br/cidades/pt-br/>, the National
+Treasury <https://www.tesourotransparente.gov.br/>, and the National
+Cement Industry Union (SNIC) <https://snic.org.br/>.
 
 ## See also
 

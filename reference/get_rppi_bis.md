@@ -19,7 +19,8 @@ Bank for International Settlements (BIS) Residential Property Prices
 - table:
 
   Character. Dataset table: "selected", "detailed_monthly",
-  "detailed_quarterly", "detailed_annual", or "detailed_halfyearly".
+  "detailed_quarterly", "detailed_annual", "detailed_halfyearly", or
+  "all" for a named list of every table.
 
 - quiet:
 

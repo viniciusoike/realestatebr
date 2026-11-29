@@ -32,6 +32,7 @@ get_dataset(
   [abrainc](https://viniciusoike.github.io/realestatebr/reference/abrainc.md),
   [bcb_realestate](https://viniciusoike.github.io/realestatebr/reference/bcb_realestate.md),
   [bcb_series](https://viniciusoike.github.io/realestatebr/reference/bcb_series.md),
+  [cement](https://viniciusoike.github.io/realestatebr/reference/cement.md),
   [fgv_ibre](https://viniciusoike.github.io/realestatebr/reference/fgv_ibre.md),
   [paic](https://viniciusoike.github.io/realestatebr/reference/paic.md),
   [pnad_housing](https://viniciusoike.github.io/realestatebr/reference/pnad_housing.md),
@@ -39,14 +40,18 @@ get_dataset(
   [rppi](https://viniciusoike.github.io/realestatebr/reference/rppi.md),
   [rppi_bis](https://viniciusoike.github.io/realestatebr/reference/rppi_bis.md),
   [secovi](https://viniciusoike.github.io/realestatebr/reference/secovi.md),
+  [siconfi_taxes](https://viniciusoike.github.io/realestatebr/reference/siconfi_taxes.md),
   and
   [sinapi](https://viniciusoike.github.io/realestatebr/reference/sinapi.md).
 
 - table:
 
-  Character. Specific table within a multi-table dataset. See
-  [`get_dataset_info`](https://viniciusoike.github.io/realestatebr/reference/get_dataset_info.md)
-  for available tables per dataset.
+  Character. Table within a multi-table dataset; see
+  [`list_datasets`](https://viniciusoike.github.io/realestatebr/reference/list_datasets.md)
+  for the tables of each dataset. `NULL` returns the dataset's default
+  table. `"all"` returns every table, as a named list for most datasets
+  and as one combined tibble for datasets that already stack their
+  tables, such as `bcb_series`, `bcb_realestate`, `rppi`, and `secovi`.
 
 - source:
 
@@ -69,15 +74,12 @@ get_dataset(
   [`clear_session_cache`](https://viniciusoike.github.io/realestatebr/reference/clear_session_cache.md)
   to drop the in-session memo.
 
-- date_start:
+- date_start, date_end:
 
-  Date. Optional first date to retain for time-series datasets. Retained
-  for compatibility; filtering is applied after the dataset is loaded.
-
-- date_end:
-
-  Date. Optional last date to retain for time-series datasets. Retained
-  for compatibility; filtering is applied after the dataset is loaded.
+  Optional first and last dates to retain, as a `Date` or a
+  `"YYYY-MM-DD"` string. They filter the `date` column after the dataset
+  is loaded. Datasets without a `date` column, such as annual tables
+  indexed by `year`, raise an error.
 
 - quiet:
 
@@ -117,6 +119,7 @@ dataset, see the dataset help topics:
 [abrainc](https://viniciusoike.github.io/realestatebr/reference/abrainc.md),
 [bcb_realestate](https://viniciusoike.github.io/realestatebr/reference/bcb_realestate.md),
 [bcb_series](https://viniciusoike.github.io/realestatebr/reference/bcb_series.md),
+[cement](https://viniciusoike.github.io/realestatebr/reference/cement.md),
 [fgv_ibre](https://viniciusoike.github.io/realestatebr/reference/fgv_ibre.md),
 [paic](https://viniciusoike.github.io/realestatebr/reference/paic.md),
 [pnad_housing](https://viniciusoike.github.io/realestatebr/reference/pnad_housing.md),
@@ -124,6 +127,7 @@ dataset, see the dataset help topics:
 [rppi](https://viniciusoike.github.io/realestatebr/reference/rppi.md),
 [rppi_bis](https://viniciusoike.github.io/realestatebr/reference/rppi_bis.md),
 [secovi](https://viniciusoike.github.io/realestatebr/reference/secovi.md),
+[siconfi_taxes](https://viniciusoike.github.io/realestatebr/reference/siconfi_taxes.md),
 and
 [sinapi](https://viniciusoike.github.io/realestatebr/reference/sinapi.md).
 

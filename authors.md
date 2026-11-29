@@ -8,15 +8,15 @@
 ## Citation
 
 Source:
-[`DESCRIPTION`](https://github.com/viniciusoike/realestatebr/blob/cno-v3-latest/DESCRIPTION)
+[`DESCRIPTION`](https://github.com/viniciusoike/realestatebr/blob/main/DESCRIPTION)
 
 Oike V (2026). *realestatebr: Import Brazilian Real Estate Data into R*.
-R package version 1.2.0, <https://github.com/viniciusoike/realestatebr>.
+R package version 1.3.0, <https://github.com/viniciusoike/realestatebr>.
 
     @Manual{,
       title = {realestatebr: Import Brazilian Real Estate Data into R},
       author = {Vinicius Oike},
       year = {2026},
-      note = {R package version 1.2.0},
+      note = {R package version 1.3.0},
       url = {https://github.com/viniciusoike/realestatebr},
     }
