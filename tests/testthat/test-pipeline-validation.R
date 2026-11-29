@@ -146,3 +146,28 @@ test_that("exact duplicate rows and duplicated keys block cache writes", {
     env$validate_dataset(same_key, "abrainc_radar")$structural_passed
   )
 })
+
+test_that("exact duplicate rows block tables without a declared key", {
+  env <- pipeline_validation_env()
+  wrote <- FALSE
+  env$save_dataset_to_cache <- function(...) {
+    wrote <<- TRUE
+  }
+  dat <- tibble::tibble(
+    date = as.Date(c("2024-01-01", "2024-01-01")),
+    code_bcb = 1,
+    name_simplified = "rate",
+    value = 1
+  )
+  expect_null(env$get_key_columns("bcb_series"))
+  expect_error(env$save_to_cache(dat, "bcb_series"), "Validation failed")
+  expect_false(wrote)
+})
+
+test_that("a declared key column missing from the data blocks publication", {
+  env <- pipeline_validation_env()
+  dat <- tibble::tibble(date = as.Date("2024-01-01"), value = 1)
+  validation <- env$validate_dataset(dat, "abrainc_leading")
+  expect_false(validation$checks$unique_key)
+  expect_false(validation$structural_passed)
+})

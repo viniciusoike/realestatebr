@@ -59,8 +59,9 @@ validate_dataset <- function(data, dataset_name, schema = NULL) {
     # rows, and each row is unique by the table's declared key.
     checks$no_duplicate_rows <- anyDuplicated(data) == 0L
     key_cols <- get_key_columns(dataset_name)
-    if (!is.null(key_cols) && all(key_cols %in% names(data))) {
-      checks$unique_key <- anyDuplicated(data[key_cols]) == 0L
+    if (!is.null(key_cols)) {
+      checks$unique_key <- all(key_cols %in% names(data)) &&
+        anyDuplicated(data[intersect(key_cols, names(data))]) == 0L
     }
     structural_checks <- checks[vapply(checks, is.logical, logical(1))]
 
@@ -265,8 +266,12 @@ get_table_spec <- function(dataset_name) {
       spec <- list(columns = info$columns, key = info$primary_key)
       if (is.list(info$cached_file)) {
         category <- info$categories[[names(files)[position]]]
-        spec$columns <- category$columns %||% spec$columns
-        spec$key <- category$primary_key %||% spec$key
+        if (!is.null(category$columns)) {
+          spec$columns <- category$columns
+        }
+        if (!is.null(category$primary_key)) {
+          spec$key <- category$primary_key
+        }
       }
       return(spec)
     }
