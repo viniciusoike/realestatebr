@@ -357,9 +357,18 @@ list(
   # plain target and only the cache writes are mapped.
   tar_target(
     name = bis_detailed_data,
-    command = realestatebr:::clean_bis_detailed(
-      realestatebr:::download_bis_detailed(quiet = TRUE, max_retries = 3L),
-      quiet = TRUE
+    command = purrr::imap(
+      realestatebr:::clean_bis_detailed(
+        realestatebr:::download_bis_detailed(quiet = TRUE, max_retries = 3L),
+        quiet = TRUE
+      ),
+      \(table, period) {
+        realestatebr:::attach_dataset_metadata(
+          table,
+          source = "web",
+          category = paste0("detailed_", period)
+        )
+      }
     ),
     cue = tar_cue_age(
       name = bis_detailed_data,
