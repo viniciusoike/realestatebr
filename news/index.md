@@ -10,6 +10,10 @@
   returning every row.
 - Fixed `get_dataset("rppi_bis", table = "all")`, which failed instead
   of returning every table.
+- Fixed `get_dataset("abrainc")` `radar` and `leading` tables, which
+  repeated a month that the FIPE spreadsheet lists twice (2015-02 and
+  2011-02) and skewed the `radar` moving averages. Each table’s help now
+  states the columns that identify a row.
 - Fixed `get_dataset("abecip", table = "sbpe")`, which ended with
   placeholder rows for months not yet published.
 - Changed `sinapi`, `pim_pf_construction`, `paic`, `pnad_housing`, and

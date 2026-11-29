@@ -41,7 +41,7 @@ area outliers and unusual state labels, are retained.
 
 ## Table "constructions" (Constructions)
 
-One row per CNO registration.
+One row per CNO registration. Each row is unique by `cno`.
 
 - cno:
 
