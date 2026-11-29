@@ -319,13 +319,12 @@ list(
       "secovi_sp" , "rppi_secovi_sp"
     ),
     names = table,
+    # tar_map() cannot take an age cue (it would look up the unsuffixed
+    # name), and a 6-day age on a weekly schedule rebuilds every run anyway.
     tar_target(
       name = rppi_data,
       command = fetch_dataset("rppi", table = table),
-      cue = tar_cue_age(
-        name = rppi_data,
-        age = as.difftime(6, units = "days")
-      )
+      cue = tar_cue(mode = "always")
     ),
     tar_target(
       name = rppi_cache,
@@ -353,6 +352,39 @@ list(
   tar_target(
     name = bis_rppi_validation,
     command = validate_dataset(bis_rppi_data, "rppi_bis")
+  ),
+  # One download serves the four detailed tables, so the age cue sits on a
+  # plain target and only the cache writes are mapped.
+  tar_target(
+    name = bis_detailed_data,
+    command = purrr::imap(
+      realestatebr:::clean_bis_detailed(
+        realestatebr:::download_bis_detailed(quiet = TRUE, max_retries = 3L),
+        quiet = TRUE
+      ),
+      \(table, period) {
+        realestatebr:::attach_dataset_metadata(
+          table,
+          source = "web",
+          category = paste0("detailed_", period)
+        )
+      }
+    ),
+    cue = tar_cue_age(
+      name = bis_detailed_data,
+      age = as.difftime(30, units = "days")
+    )
+  ),
+  tar_map(
+    values = tibble::tibble(
+      period = c("monthly", "quarterly", "annual", "halfyearly"),
+      cache_name = paste0("rppi_bis_detailed_", period)
+    ),
+    names = period,
+    tar_target(
+      name = bis_detailed_cache,
+      command = save_to_cache(bis_detailed_data[[period]], cache_name)
+    )
   ),
 
   # ---- SINAPI - Construction Costs and Indices ----
@@ -617,6 +649,10 @@ list(
         rppi_cache_ivar,
         rppi_cache_secovi_sp,
         bis_rppi_cache,
+        bis_detailed_cache_monthly,
+        bis_detailed_cache_quarterly,
+        bis_detailed_cache_annual,
+        bis_detailed_cache_halfyearly,
         sinapi_cache,
         pim_pf_construction_cache,
         paic_cache,
@@ -669,6 +705,10 @@ list(
           "rppi_ivar",
           "rppi_secovi_sp",
           "bis_rppi",
+          "rppi_bis_detailed_monthly",
+          "rppi_bis_detailed_quarterly",
+          "rppi_bis_detailed_annual",
+          "rppi_bis_detailed_halfyearly",
           "sinapi",
           "pim_pf_construction",
           "paic_activity",
@@ -705,7 +745,11 @@ list(
           "abecip_cgi"
         ),
         monthly_datasets = c(
-          "bis_rppi"
+          "bis_rppi",
+          "rppi_bis_detailed_monthly",
+          "rppi_bis_detailed_quarterly",
+          "rppi_bis_detailed_annual",
+          "rppi_bis_detailed_halfyearly"
         ),
         annual_datasets = c(
           "paic_activity",

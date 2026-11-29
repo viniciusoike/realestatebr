@@ -48,3 +48,35 @@ test_that("failed targets do not block publishing the others", {
   expect_equal(report$`if`, "always()")
   expect_match(report$run, "exit 1", fixed = TRUE)
 })
+
+test_that("age cues name the target they belong to", {
+  targets_path <- test_path("..", "..", "_targets.R")
+  skip_if_not(file.exists(targets_path), "Pipeline is not in the built package")
+
+  # tar_map() evaluates a cue before it suffixes target names, so an age
+  # cue inside it looks up a target that never exists and rebuilds every run.
+  problems <- character()
+  walk <- function(expr, in_map = FALSE) {
+    if (!is.call(expr)) {
+      return(invisible())
+    }
+    fn <- deparse(expr[[1]])
+    if (fn == "tar_target") {
+      cue <- expr$cue
+      if (is.call(cue) && deparse(cue[[1]]) == "tar_cue_age") {
+        target <- deparse(expr$name)
+        if (in_map || !identical(deparse(cue$name), target)) {
+          problems <<- c(problems, target)
+        }
+      }
+    }
+    for (arg in as.list(expr)[-1]) {
+      walk(arg, in_map || fn == "tar_map")
+    }
+  }
+  for (expr in parse(targets_path)) {
+    walk(expr)
+  }
+
+  expect_identical(problems, character())
+})
