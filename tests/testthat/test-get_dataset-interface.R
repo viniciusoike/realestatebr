@@ -198,3 +198,20 @@ test_that("rppi_bis returns every table for table = 'all'", {
   )
   expect_equal(result$detailed_annual$table, "annual")
 })
+
+test_that("source keeps match.arg semantics for NULL and unambiguous prefixes", {
+  withr::defer(clear_session_cache())
+  memo_set(
+    memo_key("abecip", "sbpe"),
+    tibble::tibble(date = as.Date("2020-01-01"))
+  )
+
+  expect_s3_class(
+    get_dataset("abecip", "sbpe", source = NULL, quiet = TRUE),
+    "tbl_df"
+  )
+  expect_s3_class(
+    get_dataset("abecip", "sbpe", source = "a", quiet = TRUE),
+    "tbl_df"
+  )
+})

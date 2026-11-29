@@ -84,12 +84,18 @@ get_dataset <- function(
   if (!is.null(table) && (!rlang::is_string(table) || !nzchar(table))) {
     cli::cli_abort("{.arg table} must be a single table name or `NULL`.")
   }
-  if (!rlang::is_string(source)) {
-    cli::cli_abort(
-      "{.arg source} must be one of \"auto\", \"github\", or \"fresh\"."
-    )
+  sources <- c("auto", "github", "fresh")
+  if (!is.null(source) && !rlang::is_string(source)) {
+    cli::cli_abort("{.arg source} must be one of {.or {.val {sources}}}.")
   }
-  source <- rlang::arg_match0(source, c("auto", "github", "fresh"))
+  # match.arg() keeps the 1.2.0 behaviour: NULL means "auto" and unambiguous
+  # prefixes such as "f" are accepted.
+  source <- tryCatch(
+    match.arg(source, choices = sources),
+    error = function(cnd) {
+      cli::cli_abort("{.arg source} must be one of {.or {.val {sources}}}.")
+    }
+  )
 
   date_start <- normalize_dataset_date(date_start, "date_start")
   date_end <- normalize_dataset_date(date_end, "date_end")
