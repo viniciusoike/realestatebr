@@ -56,7 +56,7 @@ test_that("discovery ignores repeated links to the same file", {
   expect_length(urls, 3L)
 })
 
-test_that("discovery fails when a table has no link or several links", {
+test_that("discovery fails when a table has no link", {
   d <- mcmv_discovery()
   html <- landing_html()
   expect_error(
@@ -68,9 +68,33 @@ test_that("discovery fails when a table has no link or several links", {
     )),
     "subsidized_projects"
   )
-  second <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20260930.zip">x</a>'
+})
+
+test_that("discovery picks the newest vintage and warns about older ones", {
+  d <- mcmv_discovery()
+  newer <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20260930.zip">x</a>'
+  older <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20251231.zip">x</a>'
+  expect_warning(
+    urls <- d$discover_mcmv_sources(landing_html(c(older, newer))),
+    "mcmv_subsidiado_20251231[.]zip"
+  )
+  expect_identical(
+    urls[["subsidized_projects"]],
+    "https://www.gov.br/arquivos/mcmv_subsidiado_20260930.zip"
+  )
+  expect_match(urls[["financing"]], "/mcmv_financ_analitico_20260724[.]zip$")
+})
+
+test_that("discovery fails when vintages cannot be ordered by date", {
+  d <- mcmv_discovery()
+  same_day <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20260630.zip">x</a>'
   expect_error(
-    d$discover_mcmv_sources(landing_html(second)),
+    d$discover_mcmv_sources(landing_html(same_day)),
+    "subsidized_projects"
+  )
+  undated <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_final.zip">x</a>'
+  expect_error(
+    d$discover_mcmv_sources(landing_html(undated)),
     "subsidized_projects"
   )
 })
