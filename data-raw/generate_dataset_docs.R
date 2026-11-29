@@ -56,6 +56,19 @@ build_table_section <- function(key, category, default_table = NULL) {
   if (!is.null(category$coverage)) {
     lines <- c(lines, sprintf("#' Coverage: %s.", category$coverage))
   }
+  if (!is.null(category$primary_key)) {
+    key <- paste0("`", unlist(category$primary_key), "`")
+    text <- if (length(key) == 1) {
+      sprintf("Each row is unique by %s.", key)
+    } else {
+      sprintf(
+        "Each row is unique by the combination of %s, and %s.",
+        paste(utils::head(key, -1), collapse = ", "),
+        utils::tail(key, 1)
+      )
+    }
+    lines <- c(lines, roxy_wrap(text))
+  }
   lines <- c(lines, "#'")
   if (!is.null(category$columns)) {
     lines <- c(lines, build_describe(category$columns))

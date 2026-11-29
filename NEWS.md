@@ -2,6 +2,7 @@
 
 * `get_dataset()` now checks that `name`, `table`, and `source` are single strings and reports malformed values with a clear error. `date_start` and `date_end` accept only `Date` objects or `"YYYY-MM-DD"` strings, and they raise an error for datasets without a `date` column instead of returning every row.
 * Fixed `get_dataset("rppi_bis", table = "all")`, which failed instead of returning every table.
+* Fixed `get_dataset("abrainc")` `radar` and `leading` tables, which repeated a month that the FIPE spreadsheet lists twice (2015-02 and 2011-02) and skewed the `radar` moving averages. Each table's help now states the columns that identify a row.
 * Fixed `get_dataset("abecip", table = "sbpe")`, which ended with placeholder rows for months not yet published.
 * Changed `sinapi`, `pim_pf_construction`, `paic`, `pnad_housing`, and the `siconfi_taxes` population fetch to download from the IBGE SIDRA API instead of the Aggregates API, which GitHub Actions runners cannot reach.
 * Fixed `get_dataset("bcb_series")` and `get_dataset("rppi", table = "ivgr")`, which failed with `GetBCBData` 0.9.5 after it renamed its output columns and arguments. The package now requires `GetBCBData (>= 0.9.5)`.

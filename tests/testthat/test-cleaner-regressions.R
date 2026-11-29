@@ -115,3 +115,17 @@ test_that("ABECIP SBPE keeps months with any reported measure", {
   raw$sbpe_inflow <- NA_real_
   expect_equal(nrow(abecip_clean_sbpe_table(raw)), 2L)
 })
+
+test_that("Abrainc drops rows the source sheet repeats", {
+  months <- c(1, 2, 2, 3, 4, 5, 6)
+  raw <- as.data.frame(rep(list(months), 13))
+  raw[[1]] <- as.Date(sprintf("2015-%02d-01", months))
+
+  cleaned <- suppressWarnings(clean_abrainc(list(radar = raw), "radar"))
+  key <- cleaned[c("date", "category", "variable", "source")]
+
+  expect_equal(anyDuplicated(key), 0L)
+  expect_equal(nrow(cleaned), 6L * 12L)
+  wage <- cleaned[cleaned$variable == "wage", ]
+  expect_equal(wage$ma3, c(NA, NA, 2, 3, 4, 5))
+})
