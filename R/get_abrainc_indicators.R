@@ -149,6 +149,14 @@ clean_abrainc <- function(ls, category) {
   df <- df[setdiff(source_cols, spacer_cols)]
   names(df) <- col_names
 
+  # The FIPE sheets occasionally repeat a whole row (2015-02 in Radar, 2011-02
+  # in Leading). Drop exact repeats before moving averages are computed.
+  repeated <- sum(duplicated(df))
+  if (repeated > 0) {
+    cli_debug("Dropped {repeated} repeated row{?s} from the {category} sheet.")
+    df <- dplyr::distinct(df)
+  }
+
   subcategories <- list(
     indicator = c("category", "variable"),
     radar = c("category", "variable", "source"),

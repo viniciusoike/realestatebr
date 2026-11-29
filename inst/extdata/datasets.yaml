@@ -84,6 +84,7 @@ datasets:
       indicator:
         name: "Market Indicators"
         description: "Broad numbers of launches, sales, supply in the primary market"
+        primary_key: ["date", "category", "variable"]
         columns:
           date: "Reference month."
           year: "Reference year."
@@ -94,6 +95,7 @@ datasets:
       radar:
         name: "Business Radar"
         description: "0-10 standardized index for general business conditions"
+        primary_key: ["date", "category", "variable", "source"]
         columns:
           date: "Reference month."
           year: "Reference year."
@@ -110,6 +112,7 @@ datasets:
       leading:
         name: "Leading Indicator"
         description: "Building permits in São Paulo as real estate leading indicator"
+        primary_key: ["date", "variable", "zone"]
         columns:
           date: "Reference month."
           year: "Reference year."
