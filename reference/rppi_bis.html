@@ -142,6 +142,12 @@ International Settlements.</p>
 <dt>ref_area_name</dt>
 <dd><p>Country or area name.</p></dd>
 
+<dt>covered_area_code</dt>
+<dd><p>Covered area code.</p></dd>
+
+<dt>covered_area_name</dt>
+<dd><p>Covered area (e.g. whole country, capital city).</p></dd>
+
 <dt>re_type_code</dt>
 <dd><p>Property type code.</p></dd>
 
@@ -166,36 +172,19 @@ International Settlements.</p>
 <dt>priced_unit_name</dt>
 <dd><p>Priced unit (e.g. dwelling, square metre).</p></dd>
 
-<dt>seas_adjust_code</dt>
-<dd><p>Seasonal adjustment code.</p></dd>
-
-<dt>seas_adjust_name</dt>
-<dd><p>Seasonal adjustment description.</p></dd>
-
-<dt>availability_code</dt>
-<dd><p>Series availability code.</p></dd>
-
-<dt>availability_name</dt>
-<dd><p>Series availability description.</p></dd>
-
-<dt>unit_code</dt>
-<dd><p>Unit of measure code.</p></dd>
-
-<dt>unit_name</dt>
-<dd><p>Unit of measure description.</p></dd>
-
-<dt>unit_mult_code</dt>
-<dd><p>Unit multiplier code.</p></dd>
-
-<dt>unit_mult_name</dt>
-<dd><p>Unit multiplier description.</p></dd>
-
 <dt>value</dt>
 <dd><p>Series value.</p></dd>
 
+<dt>collection_collection_indicator</dt>
+<dd><p>How the value is collected (e.g. end of period, average of observations).</p></dd>
 
-</dl><p>Frequency-specific period columns (month, quarter, or semester) and a few
-metadata columns vary slightly across the detailed tables.</p>
+
+</dl><p>The monthly, quarterly, and half-yearly tables add a period column
+(<code>month</code>, <code>quarter</code>, or <code>semester</code>), <code>seas_adjust_code</code> and
+<code>seas_adjust_name</code> for seasonal adjustment, and
+<code>obs_status_observation_status</code> (e.g. normal value, break, missing). The
+monthly and quarterly tables also add
+<code>obs_pre_break_pre_break_observation</code>, the value before a series break.</p>
     </div>
     <div class="section level2">
     <h2 id="table-detailed-quarterly-detailed-quarterly-">Table "detailed_quarterly" (Detailed Quarterly)<a class="anchor" aria-label="anchor" href="#table-detailed-quarterly-detailed-quarterly-"></a></h2>
@@ -217,6 +206,12 @@ metadata columns vary slightly across the detailed tables.</p>
 <dt>ref_area_name</dt>
 <dd><p>Country or area name.</p></dd>
 
+<dt>covered_area_code</dt>
+<dd><p>Covered area code.</p></dd>
+
+<dt>covered_area_name</dt>
+<dd><p>Covered area (e.g. whole country, capital city).</p></dd>
+
 <dt>re_type_code</dt>
 <dd><p>Property type code.</p></dd>
 
@@ -241,32 +236,11 @@ metadata columns vary slightly across the detailed tables.</p>
 <dt>priced_unit_name</dt>
 <dd><p>Priced unit (e.g. dwelling, square metre).</p></dd>
 
-<dt>seas_adjust_code</dt>
-<dd><p>Seasonal adjustment code.</p></dd>
-
-<dt>seas_adjust_name</dt>
-<dd><p>Seasonal adjustment description.</p></dd>
-
-<dt>availability_code</dt>
-<dd><p>Series availability code.</p></dd>
-
-<dt>availability_name</dt>
-<dd><p>Series availability description.</p></dd>
-
-<dt>unit_code</dt>
-<dd><p>Unit of measure code.</p></dd>
-
-<dt>unit_name</dt>
-<dd><p>Unit of measure description.</p></dd>
-
-<dt>unit_mult_code</dt>
-<dd><p>Unit multiplier code.</p></dd>
-
-<dt>unit_mult_name</dt>
-<dd><p>Unit multiplier description.</p></dd>
-
 <dt>value</dt>
 <dd><p>Series value.</p></dd>
+
+<dt>collection_collection_indicator</dt>
+<dd><p>How the value is collected (e.g. end of period, average of observations).</p></dd>
 
 
 </dl></div>
@@ -290,6 +264,12 @@ metadata columns vary slightly across the detailed tables.</p>
 <dt>ref_area_name</dt>
 <dd><p>Country or area name.</p></dd>
 
+<dt>covered_area_code</dt>
+<dd><p>Covered area code.</p></dd>
+
+<dt>covered_area_name</dt>
+<dd><p>Covered area (e.g. whole country, capital city).</p></dd>
+
 <dt>re_type_code</dt>
 <dd><p>Property type code.</p></dd>
 
@@ -314,32 +294,11 @@ metadata columns vary slightly across the detailed tables.</p>
 <dt>priced_unit_name</dt>
 <dd><p>Priced unit (e.g. dwelling, square metre).</p></dd>
 
-<dt>seas_adjust_code</dt>
-<dd><p>Seasonal adjustment code.</p></dd>
-
-<dt>seas_adjust_name</dt>
-<dd><p>Seasonal adjustment description.</p></dd>
-
-<dt>availability_code</dt>
-<dd><p>Series availability code.</p></dd>
-
-<dt>availability_name</dt>
-<dd><p>Series availability description.</p></dd>
-
-<dt>unit_code</dt>
-<dd><p>Unit of measure code.</p></dd>
-
-<dt>unit_name</dt>
-<dd><p>Unit of measure description.</p></dd>
-
-<dt>unit_mult_code</dt>
-<dd><p>Unit multiplier code.</p></dd>
-
-<dt>unit_mult_name</dt>
-<dd><p>Unit multiplier description.</p></dd>
-
 <dt>value</dt>
 <dd><p>Series value.</p></dd>
+
+<dt>collection_collection_indicator</dt>
+<dd><p>How the value is collected (e.g. end of period, average of observations).</p></dd>
 
 
 </dl></div>
@@ -363,6 +322,12 @@ metadata columns vary slightly across the detailed tables.</p>
 <dt>ref_area_name</dt>
 <dd><p>Country or area name.</p></dd>
 
+<dt>covered_area_code</dt>
+<dd><p>Covered area code.</p></dd>
+
+<dt>covered_area_name</dt>
+<dd><p>Covered area (e.g. whole country, capital city).</p></dd>
+
 <dt>re_type_code</dt>
 <dd><p>Property type code.</p></dd>
 
@@ -387,32 +352,11 @@ metadata columns vary slightly across the detailed tables.</p>
 <dt>priced_unit_name</dt>
 <dd><p>Priced unit (e.g. dwelling, square metre).</p></dd>
 
-<dt>seas_adjust_code</dt>
-<dd><p>Seasonal adjustment code.</p></dd>
-
-<dt>seas_adjust_name</dt>
-<dd><p>Seasonal adjustment description.</p></dd>
-
-<dt>availability_code</dt>
-<dd><p>Series availability code.</p></dd>
-
-<dt>availability_name</dt>
-<dd><p>Series availability description.</p></dd>
-
-<dt>unit_code</dt>
-<dd><p>Unit of measure code.</p></dd>
-
-<dt>unit_name</dt>
-<dd><p>Unit of measure description.</p></dd>
-
-<dt>unit_mult_code</dt>
-<dd><p>Unit multiplier code.</p></dd>
-
-<dt>unit_mult_name</dt>
-<dd><p>Unit multiplier description.</p></dd>
-
 <dt>value</dt>
 <dd><p>Series value.</p></dd>
+
+<dt>collection_collection_indicator</dt>
+<dd><p>How the value is collected (e.g. end of period, average of observations).</p></dd>
 
 
 </dl></div>

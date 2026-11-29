@@ -94,6 +94,14 @@ Monthly detailed RPPI data.
 
   Country or area name.
 
+- covered_area_code:
+
+  Covered area code.
+
+- covered_area_name:
+
+  Covered area (e.g. whole country, capital city).
+
 - re_type_code:
 
   Property type code.
@@ -126,44 +134,21 @@ Monthly detailed RPPI data.
 
   Priced unit (e.g. dwelling, square metre).
 
-- seas_adjust_code:
-
-  Seasonal adjustment code.
-
-- seas_adjust_name:
-
-  Seasonal adjustment description.
-
-- availability_code:
-
-  Series availability code.
-
-- availability_name:
-
-  Series availability description.
-
-- unit_code:
-
-  Unit of measure code.
-
-- unit_name:
-
-  Unit of measure description.
-
-- unit_mult_code:
-
-  Unit multiplier code.
-
-- unit_mult_name:
-
-  Unit multiplier description.
-
 - value:
 
   Series value.
 
-Frequency-specific period columns (month, quarter, or semester) and a
-few metadata columns vary slightly across the detailed tables.
+- collection_collection_indicator:
+
+  How the value is collected (e.g. end of period, average of
+  observations).
+
+The monthly, quarterly, and half-yearly tables add a period column
+(`month`, `quarter`, or `semester`), `seas_adjust_code` and
+`seas_adjust_name` for seasonal adjustment, and
+`obs_status_observation_status` (e.g. normal value, break, missing). The
+monthly and quarterly tables also add
+`obs_pre_break_pre_break_observation`, the value before a series break.
 
 ## Table "detailed_quarterly" (Detailed Quarterly)
 
@@ -189,6 +174,14 @@ Quarterly detailed RPPI data.
 
   Country or area name.
 
+- covered_area_code:
+
+  Covered area code.
+
+- covered_area_name:
+
+  Covered area (e.g. whole country, capital city).
+
 - re_type_code:
 
   Property type code.
@@ -221,41 +214,14 @@ Quarterly detailed RPPI data.
 
   Priced unit (e.g. dwelling, square metre).
 
-- seas_adjust_code:
-
-  Seasonal adjustment code.
-
-- seas_adjust_name:
-
-  Seasonal adjustment description.
-
-- availability_code:
-
-  Series availability code.
-
-- availability_name:
-
-  Series availability description.
-
-- unit_code:
-
-  Unit of measure code.
-
-- unit_name:
-
-  Unit of measure description.
-
-- unit_mult_code:
-
-  Unit multiplier code.
-
-- unit_mult_name:
-
-  Unit multiplier description.
-
 - value:
 
   Series value.
+
+- collection_collection_indicator:
+
+  How the value is collected (e.g. end of period, average of
+  observations).
 
 ## Table "detailed_annual" (Detailed Annual)
 
@@ -281,6 +247,14 @@ Annual detailed RPPI data.
 
   Country or area name.
 
+- covered_area_code:
+
+  Covered area code.
+
+- covered_area_name:
+
+  Covered area (e.g. whole country, capital city).
+
 - re_type_code:
 
   Property type code.
@@ -313,41 +287,14 @@ Annual detailed RPPI data.
 
   Priced unit (e.g. dwelling, square metre).
 
-- seas_adjust_code:
-
-  Seasonal adjustment code.
-
-- seas_adjust_name:
-
-  Seasonal adjustment description.
-
-- availability_code:
-
-  Series availability code.
-
-- availability_name:
-
-  Series availability description.
-
-- unit_code:
-
-  Unit of measure code.
-
-- unit_name:
-
-  Unit of measure description.
-
-- unit_mult_code:
-
-  Unit multiplier code.
-
-- unit_mult_name:
-
-  Unit multiplier description.
-
 - value:
 
   Series value.
+
+- collection_collection_indicator:
+
+  How the value is collected (e.g. end of period, average of
+  observations).
 
 ## Table "detailed_halfyearly" (Detailed Half-yearly)
 
@@ -373,6 +320,14 @@ Half-yearly detailed RPPI data.
 
   Country or area name.
 
+- covered_area_code:
+
+  Covered area code.
+
+- covered_area_name:
+
+  Covered area (e.g. whole country, capital city).
+
 - re_type_code:
 
   Property type code.
@@ -405,41 +360,14 @@ Half-yearly detailed RPPI data.
 
   Priced unit (e.g. dwelling, square metre).
 
-- seas_adjust_code:
-
-  Seasonal adjustment code.
-
-- seas_adjust_name:
-
-  Seasonal adjustment description.
-
-- availability_code:
-
-  Series availability code.
-
-- availability_name:
-
-  Series availability description.
-
-- unit_code:
-
-  Unit of measure code.
-
-- unit_name:
-
-  Unit of measure description.
-
-- unit_mult_code:
-
-  Unit multiplier code.
-
-- unit_mult_name:
-
-  Unit multiplier description.
-
 - value:
 
   Series value.
+
+- collection_collection_indicator:
+
+  How the value is collected (e.g. end of period, average of
+  observations).
 
 ## See also
 
