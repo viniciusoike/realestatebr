@@ -45,7 +45,7 @@ jobs:
             any::remotes
 
       - name: Install package
-        run: Rscript -e 'remotes::install_local(".", dependencies = TRUE)'
+        run: Rscript -e 'remotes::install_local(".", dependencies = TRUE, force = TRUE)'
 
       # Restore the targets store from the previous run so that tar_cue_age()
       # can correctly detect what is stale.
