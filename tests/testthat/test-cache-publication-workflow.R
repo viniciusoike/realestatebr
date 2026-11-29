@@ -80,3 +80,24 @@ test_that("age cues name the target they belong to", {
 
   expect_identical(problems, character())
 })
+
+test_that("the pipeline always installs the checked-out package", {
+  workflow_path <- test_path(
+    "..",
+    "..",
+    ".github",
+    "workflows",
+    "update_data_weekly.yml"
+  )
+  skip_if_not(
+    file.exists(workflow_path),
+    "Workflow is not included in the built package"
+  )
+  steps <- yaml::read_yaml(workflow_path)$jobs$`update-data`$steps
+  names <- vapply(steps, `[[`, character(1), "name")
+  install <- steps[[match("Install package", names)]]$run
+
+  # install_local() compares version numbers for local sources, so a cached
+  # library holding the same version from an older commit would be kept.
+  expect_match(install, "force = TRUE", fixed = TRUE)
+})
