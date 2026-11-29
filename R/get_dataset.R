@@ -85,7 +85,9 @@ get_dataset <- function(
     cli::cli_abort("{.arg table} must be a single table name or `NULL`.")
   }
   if (!rlang::is_string(source)) {
-    cli::cli_abort("{.arg source} must be one of \"auto\", \"github\", or \"fresh\".")
+    cli::cli_abort(
+      "{.arg source} must be one of \"auto\", \"github\", or \"fresh\"."
+    )
   }
   source <- rlang::arg_match0(source, c("auto", "github", "fresh"))
 
