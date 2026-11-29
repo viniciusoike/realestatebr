@@ -217,7 +217,7 @@ get_dataset_with_fallback <- function(
     ))
   }
 
-  rlang::try_fetch(
+  result <- rlang::try_fetch(
     get_dataset_from_source(
       name,
       dataset_info,

@@ -112,3 +112,21 @@ test_that("every RPPI table maps to a release asset", {
 
   expect_equal(actual, expected)
 })
+
+test_that("auto source falls back to a fresh download when the release fails", {
+  withr::defer(clear_session_cache())
+  clear_session_cache()
+  fresh <- tibble::tibble(date = as.Date("2020-01-01"), value = 1)
+  local_mocked_bindings(
+    fetch_github_release_asset = function(...) NULL,
+    get_fgv_ibre = function(...) fresh
+  )
+
+  expect_warning(
+    result <- get_dataset("fgv_ibre", quiet = FALSE),
+    "GitHub release unavailable"
+  ) |>
+    suppressMessages()
+
+  expect_identical(result, fresh)
+})
