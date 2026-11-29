@@ -168,3 +168,33 @@ test_that("date filters abort on datasets without a date column", {
     "year"
   )
 })
+
+test_that("rppi_bis returns every table for table = 'all'", {
+  local_mocked_bindings(
+    download_bis_selected = function(...) "selected.csv",
+    clean_bis_selected = function(...) tibble::tibble(table = "selected"),
+    download_bis_detailed = function(...) "detailed.csv",
+    clean_bis_detailed = function(...) {
+      list(
+        monthly = tibble::tibble(table = "monthly"),
+        quarterly = tibble::tibble(table = "quarterly"),
+        annual = tibble::tibble(table = "annual"),
+        halfyearly = tibble::tibble(table = "halfyearly")
+      )
+    }
+  )
+
+  result <- get_rppi_bis(table = "all", quiet = TRUE)
+
+  expect_named(
+    result,
+    c(
+      "selected",
+      "detailed_monthly",
+      "detailed_quarterly",
+      "detailed_annual",
+      "detailed_halfyearly"
+    )
+  )
+  expect_equal(result$detailed_annual$table, "annual")
+})

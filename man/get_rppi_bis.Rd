@@ -11,7 +11,8 @@ get_rppi_bis(table = "selected", quiet = FALSE, max_retries = 3L)
 }
 \arguments{
 \item{table}{Character. Dataset table: "selected", "detailed_monthly",
-"detailed_quarterly", "detailed_annual", or "detailed_halfyearly".}
+"detailed_quarterly", "detailed_annual", "detailed_halfyearly", or "all"
+for a named list of every table.}
 
 \item{quiet}{Logical. If \code{TRUE}, suppresses progress messages.}
 
