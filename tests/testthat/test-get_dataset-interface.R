@@ -112,3 +112,106 @@ test_that("every RPPI table maps to a release asset", {
 
   expect_equal(actual, expected)
 })
+
+test_that("auto source falls back to a fresh download when the release fails", {
+  withr::defer(clear_session_cache())
+  clear_session_cache()
+  fresh <- tibble::tibble(date = as.Date("2020-01-01"), value = 1)
+  local_mocked_bindings(
+    fetch_github_release_asset = function(...) NULL,
+    get_fgv_ibre = function(...) fresh
+  )
+
+  expect_warning(
+    result <- get_dataset("fgv_ibre", quiet = FALSE),
+    "GitHub release unavailable"
+  ) |>
+    suppressMessages()
+
+  expect_identical(result, fresh)
+})
+
+test_that("get_dataset rejects malformed name, table and source", {
+  expect_error(get_dataset(NULL), "name")
+  expect_error(get_dataset(NA_character_), "name")
+  expect_error(get_dataset(c("abecip", "abrainc")), "name")
+  expect_error(get_dataset("abecip", table = c("sbpe", "units")), "table")
+  expect_error(get_dataset("abecip", table = NA_character_), "table")
+  expect_error(get_dataset("abecip", source = "foo"), "source")
+  expect_error(get_dataset("abecip", source = NA_character_), "source")
+})
+
+test_that("date filters accept only Date objects and ISO date strings", {
+  withr::defer(clear_session_cache())
+  memo_set(
+    memo_key("abecip", "sbpe"),
+    tibble::tibble(date = as.Date(c("2019-01-01", "2020-06-01")), value = 1:2)
+  )
+
+  iso <- get_dataset("abecip", "sbpe", date_start = "2020-01-01", quiet = TRUE)
+  expect_equal(iso$value, 2L)
+
+  expect_error(get_dataset("abecip", date_start = "01/02/2020"), "YYYY-MM-DD")
+  expect_error(get_dataset("abecip", date_start = 2020), "YYYY-MM-DD")
+  expect_error(get_dataset("abecip", date_end = "2020-13-01"), "YYYY-MM-DD")
+})
+
+test_that("date filters abort on datasets without a date column", {
+  withr::defer(clear_session_cache())
+  memo_set(
+    memo_key("siconfi_taxes", NULL),
+    tibble::tibble(year = 2020:2021, value = 1:2)
+  )
+
+  expect_error(
+    get_dataset("siconfi_taxes", date_start = "2021-01-01", quiet = TRUE),
+    "year"
+  )
+})
+
+test_that("rppi_bis returns every table for table = 'all'", {
+  local_mocked_bindings(
+    download_bis_selected = function(...) "selected.csv",
+    clean_bis_selected = function(...) tibble::tibble(table = "selected"),
+    download_bis_detailed = function(...) "detailed.csv",
+    clean_bis_detailed = function(...) {
+      list(
+        monthly = tibble::tibble(table = "monthly"),
+        quarterly = tibble::tibble(table = "quarterly"),
+        annual = tibble::tibble(table = "annual"),
+        halfyearly = tibble::tibble(table = "halfyearly")
+      )
+    }
+  )
+
+  result <- get_rppi_bis(table = "all", quiet = TRUE)
+
+  expect_named(
+    result,
+    c(
+      "selected",
+      "detailed_monthly",
+      "detailed_quarterly",
+      "detailed_annual",
+      "detailed_halfyearly"
+    )
+  )
+  expect_equal(result$detailed_annual$table, "annual")
+})
+
+test_that("source keeps match.arg semantics for NULL and unambiguous prefixes", {
+  withr::defer(clear_session_cache())
+  memo_set(
+    memo_key("abecip", "sbpe"),
+    tibble::tibble(date = as.Date("2020-01-01"))
+  )
+
+  expect_s3_class(
+    get_dataset("abecip", "sbpe", source = NULL, quiet = TRUE),
+    "tbl_df"
+  )
+  expect_s3_class(
+    get_dataset("abecip", "sbpe", source = "a", quiet = TRUE),
+    "tbl_df"
+  )
+})

@@ -31,9 +31,10 @@ Ajustes are regional estimates not attributed to states. State values are
 missing from March 2014 through December 2016, although region and Brazil
 totals remain. Across this gap, state comparisons are uncertain because the
 unattributed Ajustes share rose from about 5\% to about 13\% of Brazil
-consumption. Preliminary values are subject to revision. The archive and
-PDFs have no stated redistribution licence; snapshots must not be published
-until rights are cleared.
+consumption. In \code{production}, AC, AP, and RR have no state values, RO and
+TO start in mid-2009, PI ends in December 2017, and AL resumes in September
+2018 after the common gap. Preliminary values are subject to revision. The
+data come only from the release snapshot, which is rebuilt by hand; \code{source = "fresh"} aborts because the historical archive is not distributed.
 }
 \section{Columns}{
 
@@ -47,7 +48,7 @@ series are returned.
 \item{abbrev_state}{Two-letter state abbreviation; missing for other geography types.}
 \item{code_state}{IBGE state code; missing for other geography types.}
 \item{value}{Cement quantity in tonnes; NA means unavailable or not yet published.}
-\item{unit}{Constant tonnes.}
+\item{unit}{Always "tonnes".}
 \item{source_kind}{Archive through 2023 or SNIC regional PDF from 2024.}
 }
 }

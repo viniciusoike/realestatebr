@@ -82,3 +82,36 @@ test_that("ABECIP units preserve partial months and reject invalid dates", {
   raw$date[[2]] <- "not a date"
   expect_error(clean_abecip_units("unused.xlsx"), "invalid date")
 })
+
+test_that("ABECIP SBPE drops template months with no reported flows", {
+  raw <- tibble::tibble(
+    date = c("46600", "46631", "46661", "Total"),
+    sbpe_inflow = c(100, NA, NA, 100),
+    sbpe_outflow = c(90, NA, NA, 90),
+    sbpe_netflow = c(10, 0, 0, 10),
+    sbpe_netflow_pct = c(5, 0, NA, 5),
+    sbpe_yield = c(1, NA, NA, 1),
+    sbpe_stock = c(1000, NA, NA, NA)
+  )
+
+  cleaned <- abecip_clean_sbpe_table(raw)
+
+  expect_equal(cleaned$date, as.Date("2027-08-01"))
+  expect_equal(cleaned$sbpe_netflow, 10)
+})
+
+test_that("ABECIP SBPE keeps months with any reported measure", {
+  raw <- tibble::tibble(
+    date = c("46600", "46631", "46661"),
+    sbpe_inflow = c(100, NA, NA),
+    sbpe_outflow = c(90, NA, NA),
+    sbpe_netflow = c(10, 0, 0),
+    sbpe_netflow_pct = c(5, 0, 0),
+    sbpe_yield = c(1, 2, NA),
+    sbpe_stock = c(1000, NA, NA)
+  )
+  expect_equal(nrow(abecip_clean_sbpe_table(raw)), 2L)
+
+  raw$sbpe_inflow <- NA_real_
+  expect_equal(nrow(abecip_clean_sbpe_table(raw)), 2L)
+})

@@ -18,12 +18,16 @@ get_dataset(
 \item{name}{Character. Dataset name (see \code{\link{list_datasets}} for
 options). Each dataset has its own help topic documenting tables and
 columns: \link{abecip}, \link{abrainc}, \link{bcb_realestate},
-\link{bcb_series}, \link{fgv_ibre}, \link{paic}, \link{pnad_housing},
-\link{pim_pf_construction}, \link{rppi}, \link{rppi_bis}, \link{secovi},
-and \link{sinapi}.}
+\link{bcb_series}, \link{cement}, \link{fgv_ibre}, \link{paic},
+\link{pnad_housing}, \link{pim_pf_construction}, \link{rppi},
+\link{rppi_bis}, \link{secovi}, \link{siconfi_taxes}, and \link{sinapi}.}
 
-\item{table}{Character. Specific table within a multi-table dataset. See
-\code{\link{get_dataset_info}} for available tables per dataset.}
+\item{table}{Character. Table within a multi-table dataset; see
+\code{\link{list_datasets}} for the tables of each dataset. \code{NULL} returns
+the dataset's default table. \code{"all"} returns every table, as a named list
+for most datasets and as one combined tibble for datasets that already
+stack their tables, such as \code{bcb_series}, \code{bcb_realestate}, \code{rppi}, and
+\code{secovi}.}
 
 \item{source}{Character. Data source preference:
 \describe{
@@ -33,13 +37,10 @@ and \link{sinapi}.}
 }
 Use \code{\link{clear_session_cache}} to drop the in-session memo.}
 
-\item{date_start}{Date. Optional first date to retain for time-series
-datasets. Retained for compatibility; filtering is applied after the
-dataset is loaded.}
-
-\item{date_end}{Date. Optional last date to retain for time-series datasets.
-Retained for compatibility; filtering is applied after the dataset is
-loaded.}
+\item{date_start, date_end}{Optional first and last dates to retain, as a
+\code{Date} or a \code{"YYYY-MM-DD"} string. They filter the \code{date} column after the
+dataset is loaded. Datasets without a \code{date} column, such as annual tables
+indexed by \code{year}, raise an error.}
 
 \item{quiet}{Logical. If \code{TRUE}, suppresses informational messages. Errors
 and warnings are still shown.}
@@ -84,7 +85,7 @@ bcb_recent <- get_dataset(
 \code{\link{clear_session_cache}} to drop the in-session memo.
 For table and column documentation of each dataset, see the dataset
 help topics: \link{abecip}, \link{abrainc}, \link{bcb_realestate},
-\link{bcb_series}, \link{fgv_ibre}, \link{paic}, \link{pnad_housing},
-\link{pim_pf_construction}, \link{rppi}, \link{rppi_bis}, \link{secovi},
-and \link{sinapi}.
+\link{bcb_series}, \link{cement}, \link{fgv_ibre}, \link{paic},
+\link{pnad_housing}, \link{pim_pf_construction}, \link{rppi},
+\link{rppi_bis}, \link{secovi}, \link{siconfi_taxes}, and \link{sinapi}.
 }
