@@ -48,6 +48,8 @@
 #'   \item{series_code}{BIS series identifier.}
 #'   \item{ref_area_code}{Country or area code.}
 #'   \item{ref_area_name}{Country or area name.}
+#'   \item{covered_area_code}{Covered area code.}
+#'   \item{covered_area_name}{Covered area (e.g. whole country, capital city).}
 #'   \item{re_type_code}{Property type code.}
 #'   \item{re_type_name}{Property type (e.g. all types, new or existing dwellings).}
 #'   \item{re_vintage_code}{Property vintage code.}
@@ -56,19 +58,16 @@
 #'   \item{compiling_org_name}{Compiling organisation.}
 #'   \item{priced_unit_code}{Priced unit code.}
 #'   \item{priced_unit_name}{Priced unit (e.g. dwelling, square metre).}
-#'   \item{seas_adjust_code}{Seasonal adjustment code.}
-#'   \item{seas_adjust_name}{Seasonal adjustment description.}
-#'   \item{availability_code}{Series availability code.}
-#'   \item{availability_name}{Series availability description.}
-#'   \item{unit_code}{Unit of measure code.}
-#'   \item{unit_name}{Unit of measure description.}
-#'   \item{unit_mult_code}{Unit multiplier code.}
-#'   \item{unit_mult_name}{Unit multiplier description.}
 #'   \item{value}{Series value.}
+#'   \item{collection_collection_indicator}{How the value is collected (e.g. end of period, average of observations).}
 #' }
 #'
-#' Frequency-specific period columns (month, quarter, or semester) and a few
-#' metadata columns vary slightly across the detailed tables.
+#' The monthly, quarterly, and half-yearly tables add a period column
+#' (`month`, `quarter`, or `semester`), `seas_adjust_code` and
+#' `seas_adjust_name` for seasonal adjustment, and
+#' `obs_status_observation_status` (e.g. normal value, break, missing). The
+#' monthly and quarterly tables also add
+#' `obs_pre_break_pre_break_observation`, the value before a series break.
 #'
 #' @section Table "detailed_quarterly" (Detailed Quarterly):
 #' Quarterly detailed RPPI data.
@@ -79,6 +78,8 @@
 #'   \item{series_code}{BIS series identifier.}
 #'   \item{ref_area_code}{Country or area code.}
 #'   \item{ref_area_name}{Country or area name.}
+#'   \item{covered_area_code}{Covered area code.}
+#'   \item{covered_area_name}{Covered area (e.g. whole country, capital city).}
 #'   \item{re_type_code}{Property type code.}
 #'   \item{re_type_name}{Property type (e.g. all types, new or existing dwellings).}
 #'   \item{re_vintage_code}{Property vintage code.}
@@ -87,15 +88,8 @@
 #'   \item{compiling_org_name}{Compiling organisation.}
 #'   \item{priced_unit_code}{Priced unit code.}
 #'   \item{priced_unit_name}{Priced unit (e.g. dwelling, square metre).}
-#'   \item{seas_adjust_code}{Seasonal adjustment code.}
-#'   \item{seas_adjust_name}{Seasonal adjustment description.}
-#'   \item{availability_code}{Series availability code.}
-#'   \item{availability_name}{Series availability description.}
-#'   \item{unit_code}{Unit of measure code.}
-#'   \item{unit_name}{Unit of measure description.}
-#'   \item{unit_mult_code}{Unit multiplier code.}
-#'   \item{unit_mult_name}{Unit multiplier description.}
 #'   \item{value}{Series value.}
+#'   \item{collection_collection_indicator}{How the value is collected (e.g. end of period, average of observations).}
 #' }
 #'
 #' @section Table "detailed_annual" (Detailed Annual):
@@ -107,6 +101,8 @@
 #'   \item{series_code}{BIS series identifier.}
 #'   \item{ref_area_code}{Country or area code.}
 #'   \item{ref_area_name}{Country or area name.}
+#'   \item{covered_area_code}{Covered area code.}
+#'   \item{covered_area_name}{Covered area (e.g. whole country, capital city).}
 #'   \item{re_type_code}{Property type code.}
 #'   \item{re_type_name}{Property type (e.g. all types, new or existing dwellings).}
 #'   \item{re_vintage_code}{Property vintage code.}
@@ -115,15 +111,8 @@
 #'   \item{compiling_org_name}{Compiling organisation.}
 #'   \item{priced_unit_code}{Priced unit code.}
 #'   \item{priced_unit_name}{Priced unit (e.g. dwelling, square metre).}
-#'   \item{seas_adjust_code}{Seasonal adjustment code.}
-#'   \item{seas_adjust_name}{Seasonal adjustment description.}
-#'   \item{availability_code}{Series availability code.}
-#'   \item{availability_name}{Series availability description.}
-#'   \item{unit_code}{Unit of measure code.}
-#'   \item{unit_name}{Unit of measure description.}
-#'   \item{unit_mult_code}{Unit multiplier code.}
-#'   \item{unit_mult_name}{Unit multiplier description.}
 #'   \item{value}{Series value.}
+#'   \item{collection_collection_indicator}{How the value is collected (e.g. end of period, average of observations).}
 #' }
 #'
 #' @section Table "detailed_halfyearly" (Detailed Half-yearly):
@@ -135,6 +124,8 @@
 #'   \item{series_code}{BIS series identifier.}
 #'   \item{ref_area_code}{Country or area code.}
 #'   \item{ref_area_name}{Country or area name.}
+#'   \item{covered_area_code}{Covered area code.}
+#'   \item{covered_area_name}{Covered area (e.g. whole country, capital city).}
 #'   \item{re_type_code}{Property type code.}
 #'   \item{re_type_name}{Property type (e.g. all types, new or existing dwellings).}
 #'   \item{re_vintage_code}{Property vintage code.}
@@ -143,15 +134,8 @@
 #'   \item{compiling_org_name}{Compiling organisation.}
 #'   \item{priced_unit_code}{Priced unit code.}
 #'   \item{priced_unit_name}{Priced unit (e.g. dwelling, square metre).}
-#'   \item{seas_adjust_code}{Seasonal adjustment code.}
-#'   \item{seas_adjust_name}{Seasonal adjustment description.}
-#'   \item{availability_code}{Series availability code.}
-#'   \item{availability_name}{Series availability description.}
-#'   \item{unit_code}{Unit of measure code.}
-#'   \item{unit_name}{Unit of measure description.}
-#'   \item{unit_mult_code}{Unit multiplier code.}
-#'   \item{unit_mult_name}{Unit multiplier description.}
 #'   \item{value}{Series value.}
+#'   \item{collection_collection_indicator}{How the value is collected (e.g. end of period, average of observations).}
 #' }
 #'
 #' @source Bank for International Settlements

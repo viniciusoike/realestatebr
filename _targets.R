@@ -354,6 +354,30 @@ list(
     name = bis_rppi_validation,
     command = validate_dataset(bis_rppi_data, "rppi_bis")
   ),
+  tar_map(
+    values = tibble::tibble(
+      table = c(
+        "detailed_monthly",
+        "detailed_quarterly",
+        "detailed_annual",
+        "detailed_halfyearly"
+      ),
+      cache_name = paste0("rppi_bis_", table)
+    ),
+    names = table,
+    tar_target(
+      name = bis_detailed_data,
+      command = fetch_dataset("rppi_bis", table = table),
+      cue = tar_cue_age(
+        name = bis_detailed_data,
+        age = as.difftime(30, units = "days")
+      )
+    ),
+    tar_target(
+      name = bis_detailed_cache,
+      command = save_to_cache(bis_detailed_data, cache_name)
+    )
+  ),
 
   # ---- SINAPI - Construction Costs and Indices ----
   tar_target(
@@ -617,6 +641,10 @@ list(
         rppi_cache_ivar,
         rppi_cache_secovi_sp,
         bis_rppi_cache,
+        bis_detailed_cache_detailed_monthly,
+        bis_detailed_cache_detailed_quarterly,
+        bis_detailed_cache_detailed_annual,
+        bis_detailed_cache_detailed_halfyearly,
         sinapi_cache,
         pim_pf_construction_cache,
         paic_cache,
@@ -669,6 +697,10 @@ list(
           "rppi_ivar",
           "rppi_secovi_sp",
           "bis_rppi",
+          "rppi_bis_detailed_monthly",
+          "rppi_bis_detailed_quarterly",
+          "rppi_bis_detailed_annual",
+          "rppi_bis_detailed_halfyearly",
           "sinapi",
           "pim_pf_construction",
           "paic_activity",
@@ -705,7 +737,11 @@ list(
           "abecip_cgi"
         ),
         monthly_datasets = c(
-          "bis_rppi"
+          "bis_rppi",
+          "rppi_bis_detailed_monthly",
+          "rppi_bis_detailed_quarterly",
+          "rppi_bis_detailed_annual",
+          "rppi_bis_detailed_halfyearly"
         ),
         annual_datasets = c(
           "paic_activity",
