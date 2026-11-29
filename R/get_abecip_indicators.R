@@ -348,6 +348,11 @@ abecip_clean_sbpe_table <- function(df) {
   clean <- df |>
     dplyr::select(dplyr::where(~ sum(!is.na(.x)) > 0)) |>
     dplyr::filter(!stringr::str_detect(date, "Total")) |>
+    # The sheet carries template rows for future months: flows and stock are
+    # blank while the net-flow formulas evaluate to zero.
+    dplyr::filter(
+      !(is.na(sbpe_inflow) & is.na(sbpe_outflow) & is.na(sbpe_stock))
+    ) |>
     dplyr::mutate(
       date = janitor::excel_numeric_to_date(as.numeric(date)),
       sbpe_netflow_pct = sbpe_netflow_pct / 100
