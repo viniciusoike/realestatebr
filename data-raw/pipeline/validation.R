@@ -54,6 +54,14 @@ validate_dataset <- function(data, dataset_name, schema = NULL) {
         inherits(data$date, "POSIXt")
       checks$complete_dates <- !anyNA(data$date)
     }
+
+    # Silver baseline (data-raw/processing-standard.md): no exact duplicate
+    # rows, and each row is unique by the table's declared key.
+    checks$no_duplicate_rows <- anyDuplicated(data) == 0L
+    key_cols <- get_key_columns(dataset_name)
+    if (!is.null(key_cols) && all(key_cols %in% names(data))) {
+      checks$unique_key <- anyDuplicated(data[key_cols]) == 0L
+    }
     structural_checks <- checks[vapply(checks, is.logical, logical(1))]
 
     # ---- DATE VALIDATION ----
@@ -145,12 +153,6 @@ validate_dataset <- function(data, dataset_name, schema = NULL) {
       function(x) sum(is.na(x)) / length(x)
     )
     checks$acceptable_missing <- all(missing_pct < 0.5) # Less than 50% missing per column
-
-    # Check for duplicate rows
-    if (nrow(data) > 1) {
-      duplicate_rows <- sum(duplicated(data))
-      checks$no_excessive_duplicates <- duplicate_rows < (nrow(data) * 0.1) # Less than 10% duplicates
-    }
   } else if (is.list(data)) {
     # For list data (like RPPI or ABRAINC), validate each component
     checks$valid_list_structure <- is.list(data) && length(names(data)) > 0
@@ -230,11 +232,28 @@ validate_dataset <- function(data, dataset_name, schema = NULL) {
 #' Define expected columns for each dataset type
 #'
 get_required_columns <- function(dataset_name) {
+  return(names(get_table_spec(dataset_name)$columns))
+}
+
+#' Get Key Columns for Dataset
+#'
+#' Columns that identify a row, declared as `primary_key` in the catalog
+#'
+get_key_columns <- function(dataset_name) {
+  return(unlist(get_table_spec(dataset_name)$key))
+}
+
+#' Find the catalog entry for a dataset or cache name
+#'
+#' Matches a dataset name, or the stem of one of its cache files, and returns
+#' the table's `columns` and `primary_key`, falling back to dataset-level values.
+#'
+get_table_spec <- function(dataset_name) {
   datasets <- realestatebr:::load_dataset_registry()$datasets
   for (name in names(datasets)) {
     info <- datasets[[name]]
     if (identical(dataset_name, name)) {
-      return(names(info$columns))
+      return(list(columns = info$columns, key = info$primary_key))
     }
     files <- unlist(info$cached_file)
     if (is.null(files)) {
@@ -243,14 +262,13 @@ get_required_columns <- function(dataset_name) {
     stems <- sub("\\.(rds|csv\\.gz)$", "", basename(files))
     position <- match(dataset_name, stems)
     if (!is.na(position)) {
-      columns <- info$columns
+      spec <- list(columns = info$columns, key = info$primary_key)
       if (is.list(info$cached_file)) {
-        table <- names(files)[position]
-        if (!is.null(info$categories[[table]]$columns)) {
-          columns <- info$categories[[table]]$columns
-        }
+        category <- info$categories[[names(files)[position]]]
+        spec$columns <- category$columns %||% spec$columns
+        spec$key <- category$primary_key %||% spec$key
       }
-      return(names(columns))
+      return(spec)
     }
   }
   return(NULL)

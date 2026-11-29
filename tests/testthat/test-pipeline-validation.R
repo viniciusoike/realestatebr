@@ -107,3 +107,42 @@ test_that("malformed BCB types cannot overwrite an existing cache", {
     expect_false(wrote)
   }
 })
+
+test_that("tables declare their keys in the catalog", {
+  env <- pipeline_validation_env()
+  expect_identical(
+    env$get_key_columns("abrainc_radar"),
+    c("date", "category", "variable", "source")
+  )
+  expect_null(env$get_key_columns("unknown_dataset"))
+})
+
+test_that("exact duplicate rows and duplicated keys block cache writes", {
+  env <- pipeline_validation_env()
+  dat <- tibble::tibble(
+    date = as.Date(c("2024-01-01", "2024-02-01")),
+    year = 2024,
+    category = "macro",
+    variable = "activity",
+    source = "BCB",
+    value = c(1, 2),
+    avg_category = 1,
+    avg_year_category = 1,
+    avg_year_variable = 1,
+    ma3 = NA_real_,
+    ma6 = NA_real_,
+    variable_label = "Activity"
+  )
+  expect_true(env$validate_dataset(dat, "abrainc_radar")$structural_passed)
+
+  repeated <- dat[c(1, 1, 2), ]
+  expect_false(
+    env$validate_dataset(repeated, "abrainc_radar")$structural_passed
+  )
+
+  same_key <- dat
+  same_key$date[2] <- same_key$date[1]
+  expect_false(
+    env$validate_dataset(same_key, "abrainc_radar")$structural_passed
+  )
+})
