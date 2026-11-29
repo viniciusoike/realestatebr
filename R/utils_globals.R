@@ -48,8 +48,6 @@ utils::globalVariables(c(
   "is_nominal",
 
   # SBPE variables
-  "sbpe_inflow",
-  "sbpe_outflow",
   "sbpe_netflow_pct",
   "inflow",
   "stock",
