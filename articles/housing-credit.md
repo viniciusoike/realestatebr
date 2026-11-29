@@ -50,7 +50,7 @@ stock.
 sbpe <- get_dataset("abecip", table = "sbpe")
 
 glimpse(sbpe)
-#> Rows: 540
+#> Rows: 538
 #> Columns: 15
 #> $ date              <date> 1982-01-01, 1982-02-01, 1982-03-01, 1982-04-01, 198…
 #> $ sbpe_inflow       <dbl> 238234.1, 224080.0, 247218.8, 264925.0, 227636.3, 31…
