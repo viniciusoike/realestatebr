@@ -345,7 +345,16 @@ download_abecip_file <- function(
 #' @return Cleaned tibble
 #' @keywords internal
 abecip_clean_sbpe_table <- function(df) {
-  clean <- df |>
+  # The sheet carries template rows for future months: every reported
+  # measure is blank while the net-flow formulas evaluate to zero. Find them
+  # before empty columns are dropped.
+  reported <- intersect(
+    c("sbpe_inflow", "sbpe_outflow", "sbpe_yield", "sbpe_stock"),
+    names(df)
+  )
+  template <- rowSums(!is.na(df[reported])) == 0
+
+  clean <- df[!template, , drop = FALSE] |>
     dplyr::select(dplyr::where(~ sum(!is.na(.x)) > 0)) |>
     dplyr::filter(!stringr::str_detect(date, "Total")) |>
     dplyr::mutate(

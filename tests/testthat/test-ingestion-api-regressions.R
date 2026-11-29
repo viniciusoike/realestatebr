@@ -20,12 +20,12 @@ test_that("requested date filters reject unparseable observations", {
     )$value,
     1L
   )
-  expect_equal(
+  expect_error(
     filter_dataset_date_range(
       tibble::tibble(value = 1L),
       date_start = as.Date("2020-01-01")
     ),
-    tibble::tibble(value = 1L)
+    "no .*date.* column"
   )
 })
 

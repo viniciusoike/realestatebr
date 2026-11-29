@@ -13,11 +13,15 @@
 #' @param name Character. Dataset name (see \code{\link{list_datasets}} for
 #'   options). Each dataset has its own help topic documenting tables and
 #'   columns: \link{abecip}, \link{abrainc}, \link{bcb_realestate},
-#'   \link{bcb_series}, \link{fgv_ibre}, \link{paic}, \link{pnad_housing},
-#'   \link{pim_pf_construction}, \link{rppi}, \link{rppi_bis}, \link{secovi},
-#'   and \link{sinapi}.
-#' @param table Character. Specific table within a multi-table dataset. See
-#'   \code{\link{get_dataset_info}} for available tables per dataset.
+#'   \link{bcb_series}, \link{cement}, \link{fgv_ibre}, \link{paic},
+#'   \link{pnad_housing}, \link{pim_pf_construction}, \link{rppi},
+#'   \link{rppi_bis}, \link{secovi}, \link{siconfi_taxes}, and \link{sinapi}.
+#' @param table Character. Table within a multi-table dataset; see
+#'   \code{\link{list_datasets}} for the tables of each dataset. `NULL` returns
+#'   the dataset's default table. `"all"` returns every table, as a named list
+#'   for most datasets and as one combined tibble for datasets that already
+#'   stack their tables, such as `bcb_series`, `bcb_realestate`, `rppi`, and
+#'   `secovi`.
 #' @param source Character. Data source preference:
 #'   \describe{
 #'     \item{"auto"}{Use the in-session memo if available, otherwise GitHub releases, otherwise fresh download (default).}
@@ -25,12 +29,10 @@
 #'     \item{"fresh"}{Fresh download from the original source.}
 #'   }
 #'   Use \code{\link{clear_session_cache}} to drop the in-session memo.
-#' @param date_start Date. Optional first date to retain for time-series
-#'   datasets. Retained for compatibility; filtering is applied after the
-#'   dataset is loaded.
-#' @param date_end Date. Optional last date to retain for time-series datasets.
-#'   Retained for compatibility; filtering is applied after the dataset is
-#'   loaded.
+#' @param date_start,date_end Optional first and last dates to retain, as a
+#'   `Date` or a `"YYYY-MM-DD"` string. They filter the `date` column after the
+#'   dataset is loaded. Datasets without a `date` column, such as annual tables
+#'   indexed by `year`, raise an error.
 #' @param quiet Logical. If `TRUE`, suppresses informational messages. Errors
 #'   and warnings are still shown.
 #' @param ... Additional arguments passed to the internal function when a
@@ -62,9 +64,9 @@
 #'   \code{\link{clear_session_cache}} to drop the in-session memo.
 #'   For table and column documentation of each dataset, see the dataset
 #'   help topics: \link{abecip}, \link{abrainc}, \link{bcb_realestate},
-#'   \link{bcb_series}, \link{fgv_ibre}, \link{paic}, \link{pnad_housing},
-#'   \link{pim_pf_construction}, \link{rppi}, \link{rppi_bis}, \link{secovi},
-#'   and \link{sinapi}.
+#'   \link{bcb_series}, \link{cement}, \link{fgv_ibre}, \link{paic},
+#'   \link{pnad_housing}, \link{pim_pf_construction}, \link{rppi},
+#'   \link{rppi_bis}, \link{secovi}, \link{siconfi_taxes}, and \link{sinapi}.
 #'
 #' @export
 get_dataset <- function(
@@ -76,7 +78,24 @@ get_dataset <- function(
   quiet = FALSE,
   ...
 ) {
-  source <- match.arg(source, choices = c("auto", "github", "fresh"))
+  if (!rlang::is_string(name) || !nzchar(name)) {
+    cli::cli_abort("{.arg name} must be a single dataset name.")
+  }
+  if (!is.null(table) && (!rlang::is_string(table) || !nzchar(table))) {
+    cli::cli_abort("{.arg table} must be a single table name or `NULL`.")
+  }
+  sources <- c("auto", "github", "fresh")
+  if (!is.null(source) && !rlang::is_string(source)) {
+    cli::cli_abort("{.arg source} must be one of {.or {.val {sources}}}.")
+  }
+  # match.arg() keeps the 1.2.0 behaviour: NULL means "auto" and unambiguous
+  # prefixes such as "f" are accepted.
+  source <- tryCatch(
+    match.arg(source, choices = sources),
+    error = function(cnd) {
+      cli::cli_abort("{.arg source} must be one of {.or {.val {sources}}}.")
+    }
+  )
 
   date_start <- normalize_dataset_date(date_start, "date_start")
   date_end <- normalize_dataset_date(date_end, "date_end")
@@ -217,7 +236,7 @@ get_dataset_with_fallback <- function(
     ))
   }
 
-  rlang::try_fetch(
+  result <- rlang::try_fetch(
     get_dataset_from_source(
       name,
       dataset_info,
@@ -388,18 +407,18 @@ normalize_dataset_date <- function(value, argument) {
     cli::cli_abort("{.arg {argument}} must be a single valid date.")
   }
 
-  parsed <- tryCatch(
-    as.Date(value),
-    error = function(error) {
-      cli::cli_abort(
-        "{.arg {argument}} must be a single valid date.",
-        parent = error
-      )
-    }
-  )
+  parsed <- if (inherits(value, "Date")) {
+    value
+  } else if (is.character(value) && grepl("^\\d{4}-\\d{2}-\\d{2}$", value)) {
+    as.Date(value, format = "%Y-%m-%d")
+  } else {
+    as.Date(NA)
+  }
 
   if (is.na(parsed)) {
-    cli::cli_abort("{.arg {argument}} must be a single valid date.")
+    cli::cli_abort(
+      "{.arg {argument}} must be a {.cls Date} or a {.val YYYY-MM-DD} string."
+    )
   }
 
   return(parsed)
@@ -436,6 +455,17 @@ filter_dataset_date_range <- function(
 
     data <- data[keep, , drop = FALSE]
     return(data)
+  }
+
+  if (is.data.frame(data)) {
+    period <- intersect(c("year", "period"), names(data))
+    cli::cli_abort(c(
+      "This dataset has no {.field date} column, so {.arg date_start} and \\
+       {.arg date_end} cannot be applied.",
+      "i" = if (length(period) > 0L) {
+        "Filter the {.field {period[[1]]}} column instead."
+      }
+    ))
   }
 
   if (is.list(data) && !is.data.frame(data)) {

@@ -83,7 +83,7 @@ test_that("MCMV keeps categories, NULLs and exact repeated observations", {
   dat$txt_compatibilidade_faixa_renda <- c("4", "Fora MCMV/CVA", NA)
   dat$txt_tipo_imovel <- c("Rural", "RURAL", " rural ")
   dat$data_assinatura_financiamento[3] <- NA
-  dat$vlr_subsidio_equilíbrio_fgts[1] <- NA
+  dat[["vlr_subsidio_equil\u00edbrio_fgts"]][1] <- NA
   dat <- rbind(dat, dat[1, ])
   path <- tempfile(fileext = ".csv")
   withr::defer(unlink(path))

@@ -5,7 +5,8 @@
 #' selected series and detailed monthly/quarterly/annual/halfyearly datasets.
 #'
 #' @param table Character. Dataset table: "selected", "detailed_monthly",
-#'   "detailed_quarterly", "detailed_annual", or "detailed_halfyearly".
+#'   "detailed_quarterly", "detailed_annual", "detailed_halfyearly", or "all"
+#'   for a named list of every table.
 #' @param quiet Logical. If `TRUE`, suppresses progress messages.
 #' @param max_retries Integer. Maximum retry attempts. Defaults to 3.
 #'
@@ -32,10 +33,27 @@ get_rppi_bis <- function(
     valid_tables,
     quiet,
     max_retries,
-    allow_all = FALSE
+    allow_all = TRUE
   )
 
   cli_user("Downloading BIS RPPI data for table '{table}'", quiet = quiet)
+
+  if (table == "all") {
+    selected <- clean_bis_selected(
+      download_bis_selected(quiet = quiet, max_retries = max_retries),
+      quiet
+    )
+    detailed <- clean_bis_detailed(
+      download_bis_detailed(quiet = quiet, max_retries = max_retries),
+      quiet
+    )
+    names(detailed) <- paste0("detailed_", names(detailed))
+    tables <- c(list(selected = selected), detailed)[valid_tables]
+    return(purrr::imap(
+      tables,
+      \(df, name) attach_dataset_metadata(df, source = "web", category = name)
+    ))
+  }
 
   if (table == "selected") {
     csv_path <- download_bis_selected(quiet = quiet, max_retries = max_retries)

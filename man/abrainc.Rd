@@ -34,6 +34,8 @@ Amarela programs.
 
 Broad numbers of launches, sales, supply in the primary market. This is the
 default table.
+Each row is unique by the combination of \code{date}, \code{category}, and
+\code{variable}.
 
 \describe{
 \item{date}{Reference month.}
@@ -48,6 +50,8 @@ default table.
 \section{Table "radar" (Business Radar)}{
 
 0-10 standardized index for general business conditions.
+Each row is unique by the combination of \code{date}, \code{category}, \code{variable},
+and \code{source}.
 
 \describe{
 \item{date}{Reference month.}
@@ -68,6 +72,7 @@ default table.
 \section{Table "leading" (Leading Indicator)}{
 
 Building permits in São Paulo as real estate leading indicator.
+Each row is unique by the combination of \code{date}, \code{variable}, and \code{zone}.
 
 \describe{
 \item{date}{Reference month.}

@@ -29,6 +29,8 @@
 #' @section Table "indicator" (Market Indicators):
 #' Broad numbers of launches, sales, supply in the primary market. This is the
 #' default table.
+#' Each row is unique by the combination of `date`, `category`, and
+#' `variable`.
 #'
 #' \describe{
 #'   \item{date}{Reference month.}
@@ -41,6 +43,8 @@
 #'
 #' @section Table "radar" (Business Radar):
 #' 0-10 standardized index for general business conditions.
+#' Each row is unique by the combination of `date`, `category`, `variable`,
+#' and `source`.
 #'
 #' \describe{
 #'   \item{date}{Reference month.}
@@ -59,6 +63,7 @@
 #'
 #' @section Table "leading" (Leading Indicator):
 #' Building permits in São Paulo as real estate leading indicator.
+#' Each row is unique by the combination of `date`, `variable`, and `zone`.
 #'
 #' \describe{
 #'   \item{date}{Reference month.}

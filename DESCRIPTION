@@ -1,7 +1,7 @@
 Package: realestatebr
 Type: Package
 Title: Import Brazilian Real Estate Data into R
-Version: 1.2.0
+Version: 1.3.0
 Authors@R: person(
     given = "Vinicius",
     family = "Oike",
@@ -18,8 +18,10 @@ Description: Provides access to Brazilian real estate market data from multiple
     <https://portalibre.fgv.br/>, and the Bank for International Settlements
     (BIS) <https://www.bis.org/>, as well as Brazil's Federal Revenue Service
     <https://www.gov.br/receitafederal/pt-br/>, the Brazilian Institute of
-    Geography and Statistics (IBGE) <https://www.ibge.gov.br/>, and the
-    Ministry of Cities <https://www.gov.br/cidades/pt-br/>.
+    Geography and Statistics (IBGE) <https://www.ibge.gov.br/>, the
+    Ministry of Cities <https://www.gov.br/cidades/pt-br/>, the National
+    Treasury <https://www.tesourotransparente.gov.br/>, and the National
+    Cement Industry Union (SNIC) <https://snic.org.br/>.
 License: MIT + file LICENSE
 URL: https://github.com/viniciusoike/realestatebr, https://viniciusoike.github.io/realestatebr/
 BugReports: https://github.com/viniciusoike/realestatebr/issues

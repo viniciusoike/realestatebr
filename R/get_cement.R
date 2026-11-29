@@ -699,6 +699,6 @@ download_cement_pdf <- function(url, destfile, download = NULL) {
 get_cement <- function(table = "consumption", quiet = FALSE) {
   cli::cli_abort(c(
     "Fresh cement data are unavailable from the installed package.",
-    "i" = "The historical archive is not distributed; use the GitHub release snapshot when published."
+    "i" = "The historical archive is not distributed; use {.code source = \"github\"} to read the published snapshot."
   ))
 }

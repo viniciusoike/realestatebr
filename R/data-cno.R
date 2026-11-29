@@ -31,6 +31,7 @@
 #'
 #' @section Table "constructions" (Constructions):
 #' One row per CNO registration.
+#' Each row is unique by `cno`.
 #'
 #' \describe{
 #'   \item{cno}{Twelve-digit CNO registration identifier. Stored as character to preserve leading zeroes.}

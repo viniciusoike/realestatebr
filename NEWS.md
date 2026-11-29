@@ -1,5 +1,9 @@
-# realestatebr (development version)
+# realestatebr 1.3.0
 
+* `get_dataset()` now checks that `name`, `table`, and `source` are single strings and reports malformed values with a clear error. `date_start` and `date_end` accept only `Date` objects or `"YYYY-MM-DD"` strings, and they raise an error for datasets without a `date` column instead of returning every row.
+* Fixed `get_dataset("rppi_bis", table = "all")`, which failed instead of returning every table.
+* Fixed `get_dataset("abrainc")` `radar` and `leading` tables, which repeated a month that the FIPE spreadsheet lists twice (2015-02 and 2011-02) and skewed the `radar` moving averages. Each table's help now states the columns that identify a row.
+* Fixed `get_dataset("abecip", table = "sbpe")`, which ended with placeholder rows for months not yet published.
 * Changed `sinapi`, `pim_pf_construction`, `paic`, `pnad_housing`, and the `siconfi_taxes` population fetch to download from the IBGE SIDRA API instead of the Aggregates API, which GitHub Actions runners cannot reach.
 * Fixed `get_dataset("bcb_series")` and `get_dataset("rppi", table = "ivgr")`, which failed with `GetBCBData` 0.9.5 after it renamed its output columns and arguments. The package now requires `GetBCBData (>= 0.9.5)`.
 * Added `get_dataset("cement")` with monthly SNIC apparent consumption and production snapshots by state, region, and Brazil.
@@ -9,15 +13,15 @@
 * Fixed date filters to report unparseable observation dates instead of returning unfiltered data.
 * Required structural validation before cache writes and stopped weekly publication when pipeline targets fail. Required columns now follow the dataset catalog; economic plausibility checks remain advisory.
 * Restored test discovery during package checks and made live source tests opt-in with `REALESTATEBR_RUN_LIVE=true`.
+* Changed `query_dataset("cno")` to serve a silver layer. The `constructions` table adds `code_muni`, the seven-digit IBGE municipality code, compatible with geobr. The 1900-01-01 sentinel in date columns and invalid Plus Codes become `NA`, and exact duplicate area rows are dropped.
+* Added `get_dataset("pnad_housing")` with annual PNAD Contínua household tenure, dwelling type, household size, mean size, and domestic-unit composition estimates, including published shares and coefficients of variation in their original units.
+* Fixed PNAD Housing validation to reject comma decimals that the numeric parser cannot read, and updated live coverage tests to accept new published years.
+* Fixed the cache publication workflow to save its targets checkpoint after successful publication, allowing failed uploads to retry on the next run.
 
 # realestatebr 1.2.0
 
 * Added `query_dataset("mcmv")`, with Minha Casa, Minha Vida financing contracts, official financing totals, and federally subsidized housing projects from the Ministério das Cidades. A new article covers the three tables, and a data dictionary documents their columns and source changes.
 * Added `get_dataset("paic")`, with annual IBGE construction-industry data for the new series starting in 2024 (SIDRA tables 10463, 10441, and 10442). The `activity`, `size`, and `state` tables cover enterprises, employment, revenue, costs, and output; values publish in original units with a `value_status` column for SIDRA symbols. Do not compare with the 2007-2023 series (see IBGE Nota técnica 01/2026).
-* Added `get_dataset("pnad_housing")` with annual PNAD Contínua household tenure, dwelling type, household size, mean size, and domestic-unit composition estimates, including published shares and coefficients of variation in their original units.
-* Fixed PNAD Housing validation to reject comma decimals that the numeric parser cannot read, and updated live coverage tests to accept new published years.
-* Fixed the cache publication workflow to save its targets checkpoint after successful publication, allowing failed uploads to retry on the next run.
-
 # realestatebr 1.1.0
 
 * Added `get_dataset("pim_pf_construction")`, a linked monthly IBGE production index for construction inputs from January 1991.
