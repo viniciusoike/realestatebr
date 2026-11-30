@@ -15,7 +15,3 @@ SIDRA API.
     IBGE serves behind a Cloudflare browser challenge;
   - `www3.bcb.gov.br/sgspub`, the Central Bank of Brazil time-series portal;
   - `viniciusoike.r-universe.dev/realestatebr`, the package's r-universe page.
-
-* "SNIC", flagged as possibly misspelled in DESCRIPTION, is the acronym of the
-  Brazilian National Cement Industry Union (Sindicato Nacional da Indústria do
-  Cimento), the source of the new cement data.
