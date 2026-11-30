@@ -1,18 +1,11 @@
 # realestatebr: Import Brazilian Real Estate Data into R
 
-Provides access to Brazilian real estate market data from multiple
-official sources: the Central Bank of Brazil (BCB)
-<https://www.bcb.gov.br/>, the Brazilian Association of Real Estate
-Developers (ABRAINC) <https://abrainc.org.br/>, the Brazilian
-Association of Real Estate Credit and Savings Entities (ABECIP)
-<https://www.abecip.org.br/>, the Getulio Vargas Foundation (FGV)
-<https://portalibre.fgv.br/>, and the Bank for International Settlements
-(BIS) <https://www.bis.org/>, as well as Brazil's Federal Revenue
-Service <https://www.gov.br/receitafederal/pt-br/>, the Brazilian
-Institute of Geography and Statistics (IBGE) <https://www.ibge.gov.br/>,
-the Ministry of Cities <https://www.gov.br/cidades/pt-br/>, the National
-Treasury <https://www.tesourotransparente.gov.br/>, and the National
-Cement Industry Union (SNIC) <https://snic.org.br/>.
+Provides access to Brazilian real estate market data from official
+sources, including the central bank, the national statistics office, the
+Federal Revenue Service, the Ministry of Cities, the National Treasury,
+industry associations for housing developers, real estate credit and
+cement producers, a private research foundation, and the Bank for
+International Settlements.
 
 ## See also
 
