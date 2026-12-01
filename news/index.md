@@ -2,6 +2,8 @@
 
 ## realestatebr 1.3.0
 
+CRAN release: 2026-11-30
+
 - [`get_dataset()`](https://viniciusoike.github.io/realestatebr/reference/get_dataset.md)
   now checks that `name`, `table`, and `source` are single strings and
   reports malformed values with a clear error. `date_start` and

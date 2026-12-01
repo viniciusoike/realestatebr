@@ -188,5 +188,7 @@ ggplot(bis_compare, aes(x = date, y = value, color = ref_area_name)) +
 
 ## Support
 
-If realestatebr helps your work, [star it on
-GitHub](https://github.com/viniciusoike/realestatebr).
+If realestatebr helps your work, give it a star.
+
+[![Star realestatebr on
+GitHub](https://img.shields.io/badge/Star%20on%20GitHub-%E2%98%85-e3b341?style=for-the-badge&logo=github)](https://github.com/viniciusoike/realestatebr)
