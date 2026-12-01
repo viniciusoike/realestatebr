@@ -185,3 +185,8 @@ ggplot(bis_compare, aes(x = date, y = value, color = ref_area_name)) +
   Brazil](https://viniciusoike.github.io/realestatebr/articles/housing-credit.html)
 - [The primary market and the construction
   cycle](https://viniciusoike.github.io/realestatebr/articles/primary-market.html)
+
+## Support
+
+If realestatebr helps your work, [star it on
+GitHub](https://github.com/viniciusoike/realestatebr).
