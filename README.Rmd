@@ -19,6 +19,7 @@ knitr::opts_chunk$set(
 [![R-CMD-check](https://github.com/viniciusoike/realestatebr/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/viniciusoike/realestatebr/actions/workflows/R-CMD-check.yaml)
 [![Lifecycle: stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![R-universe](https://viniciusoike.r-universe.dev/badges/realestatebr)](https://viniciusoike.r-universe.dev/realestatebr)
+[![GitHub stars](https://img.shields.io/github/stars/viniciusoike/realestatebr?style=social)](https://github.com/viniciusoike/realestatebr)
 <!-- badges: end -->
 
 **realestatebr** provides a unified interface to Brazilian real estate data. The package is organized by source, and each source holds one or more tables. Most tables are returned as tidy tibbles. Large relational datasets use lazy DuckDB tables so users can filter and aggregate them before loading results into R memory.
@@ -186,3 +187,7 @@ ggplot(bis_compare, aes(x = date, y = value, color = ref_area_name)) +
 - [Working with MCMV](https://viniciusoike.github.io/realestatebr/articles/working-with-mcmv.html)
 - [Housing credit in Brazil](https://viniciusoike.github.io/realestatebr/articles/housing-credit.html)
 - [The primary market and the construction cycle](https://viniciusoike.github.io/realestatebr/articles/primary-market.html)
+
+## Support
+
+If realestatebr helps your work, [star it on GitHub](https://github.com/viniciusoike/realestatebr).
