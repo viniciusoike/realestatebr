@@ -13,8 +13,6 @@ downloads](https://cranlogs.r-pkg.org/badges/grand-total/realestatebr)](https://
 [![Lifecycle:
 stable](https://img.shields.io/badge/lifecycle-stable-brightgreen.svg)](https://lifecycle.r-lib.org/articles/stages.html#stable)
 [![R-universe](https://viniciusoike.r-universe.dev/badges/realestatebr)](https://viniciusoike.r-universe.dev/realestatebr)
-[![GitHub
-stars](https://img.shields.io/github/stars/viniciusoike/realestatebr?style=social)](https://github.com/viniciusoike/realestatebr)
 <!-- badges: end -->
 
 **realestatebr** provides a unified interface to Brazilian real estate
