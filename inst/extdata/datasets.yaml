@@ -716,22 +716,22 @@ datasets:
 
 
   fgv_ibre:
-    name: "FGV IBRE Real Estate Indicators"
-    name_pt: "Indicadores Imobiliários FGV IBRE"
-    description: "Real estate market indicators from Fundação Getulio Vargas IBRE"
+    name: "FGV IBRE Construction, Rent, and Consumer Indicators"
+    name_pt: "Indicadores FGV IBRE de Construção, Aluguel e Consumidor"
+    description: "Monthly indicators from Fundação Getulio Vargas IBRE: construction confidence and capacity utilization, INCC construction costs, IVAR residential rents, and consumer confidence"
     source: "FGV IBRE"
     url: "https://portalibre.fgv.br"
     geography: "Brazil"
     frequency: "monthly"
-    coverage: "2010-present"
+    coverage: "1996-present"
     columns:
       date: "Reference month."
-      name_simplified: "Short series identifier (e.g. incc_brasil_di, ivar_brazil, ic_cst)."
+      name_simplified: "Short series identifier (e.g. incc_brasil_di, ivar_brazil, ic_cst, nuci_sa, icc)."
       value: "Series value."
       name_series: "Full series name in Portuguese."
       code_series: "FGV series code."
       unit: "Unit of the series (index, percent, or indicator)."
-      source: "FGV survey of origin (e.g. FGV-INCC, FGV-SONDA)."
+      source: "FGV survey of origin: FGV-INCC for construction costs, FGV-SONDA for the construction and consumer confidence indices, and FGV for IVAR and capacity utilization."
     internal_function: "fetch_fgv"
     dataset_function: "get_fgv_ibre"
     data_type: "tibble"

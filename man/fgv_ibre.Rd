@@ -2,12 +2,14 @@
 % Please edit documentation in R/data-fgv_ibre.R
 \name{fgv_ibre}
 \alias{fgv_ibre}
-\title{FGV IBRE Real Estate Indicators}
+\title{FGV IBRE Construction, Rent, and Consumer Indicators}
 \source{
 FGV IBRE
 }
 \description{
-Real estate market indicators from Fundação Getulio Vargas IBRE.
+Monthly indicators from Fundação Getulio Vargas IBRE: construction
+confidence and capacity utilization, INCC construction costs, IVAR
+residential rents, and consumer confidence.
 
 Retrieve this dataset with \code{\link[=get_dataset]{get_dataset()}} using the name \code{"fgv_ibre"}.
 
@@ -20,7 +22,7 @@ Retrieve this dataset with \code{\link[=get_dataset]{get_dataset()}} using the n
 \item \strong{URL}: \url{https://portalibre.fgv.br}
 \item \strong{Geography}: Brazil
 \item \strong{Frequency}: monthly
-\item \strong{Coverage}: 2010-present
+\item \strong{Coverage}: 1996-present
 \item \strong{Access mode}: \code{materialized}
 }
 
@@ -30,12 +32,12 @@ Technical economic terms; standard translations applied.
 
 \describe{
 \item{date}{Reference month.}
-\item{name_simplified}{Short series identifier (e.g. incc_brasil_di, ivar_brazil, ic_cst).}
+\item{name_simplified}{Short series identifier (e.g. incc_brasil_di, ivar_brazil, ic_cst, nuci_sa, icc).}
 \item{value}{Series value.}
 \item{name_series}{Full series name in Portuguese.}
 \item{code_series}{FGV series code.}
 \item{unit}{Unit of the series (index, percent, or indicator).}
-\item{source}{FGV survey of origin (e.g. FGV-INCC, FGV-SONDA).}
+\item{source}{FGV survey of origin: FGV-INCC for construction costs, FGV-SONDA for the construction and consumer confidence indices, and FGV for IVAR and capacity utilization.}
 }
 }
 
