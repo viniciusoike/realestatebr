@@ -2,6 +2,11 @@
 
 ## realestatebr (development version)
 
+- Documented that `birth_date` in `query_dataset("mcmv")` is always
+  missing. Snapshots withhold borrower birth dates for privacy, even
+  when the source publishes them.
+- Added support for the November 2026 source files to the `mcmv`
+  snapshot builder and its weekly source check.
 - Added four series to `get_dataset("fgv_ibre")`: seasonally adjusted
   construction capacity utilization (`nuci_sa`) and the consumer
   confidence index with its current-situation and expectations
@@ -9,6 +14,14 @@
   now states that it is not seasonally adjusted. `source = "fresh"` now
   returns the copy bundled with the package instead of the GitHub
   release.
+- Froze `get_dataset("secovi")` and
+  `get_dataset("rppi", table = "secovi_sp")` at their last published
+  snapshots because SECOVI-SP retired the source pages. Both keep their
+  columns and say that the data is no longer updated.
+  [`?secovi`](https://viniciusoike.github.io/realestatebr/reference/secovi.md)
+  lists where each series ends.
+- Removed the SECOVI-SP scraper. `source = "fresh"` now raises an error
+  for these two tables.
 
 ## realestatebr 1.3.0
 
@@ -192,9 +205,8 @@ session’s temporary directory).
   `update_cache_from_github()` have been removed.
 - Internal dataset functions
   ([`get_abecip_indicators()`](https://viniciusoike.github.io/realestatebr/reference/get_abecip_indicators.md),
-  [`get_secovi()`](https://viniciusoike.github.io/realestatebr/reference/get_secovi.md),
-  `get_rppi_*()`, etc.) no longer accept a `cached` argument. They
-  always download from the original source; use
+  `get_secovi()`, `get_rppi_*()`, etc.) no longer accept a `cached`
+  argument. They always download from the original source; use
   `get_dataset(source = "github")` for the pre-processed asset.
 - `piggyback` (formerly Suggests) and `rappdirs` (formerly Imports) have
   been dropped. GitHub release assets are now fetched directly via
@@ -497,7 +509,7 @@ These functions are now internal-only.**
 [`get_fgv_ibre()`](https://viniciusoike.github.io/realestatebr/reference/get_fgv_ibre.md) -
 `get_nre_ire()` -
 [`get_rppi_bis()`](https://viniciusoike.github.io/realestatebr/reference/get_rppi_bis.md) -
-[`get_secovi()`](https://viniciusoike.github.io/realestatebr/reference/get_secovi.md)
+`get_secovi()`
 
 ##### Impact
 
@@ -602,7 +614,7 @@ breaking change.**
 ##### What Changed
 
 - **Removed**: All `@examples` blocks from 8 deprecated functions:
-  - [`get_secovi()`](https://viniciusoike.github.io/realestatebr/reference/get_secovi.md)
+  - `get_secovi()`
   - [`get_bcb_realestate()`](https://viniciusoike.github.io/realestatebr/reference/get_bcb_realestate.md)
   - [`get_abrainc_indicators()`](https://viniciusoike.github.io/realestatebr/reference/get_abrainc_indicators.md)
   - [`get_abecip_indicators()`](https://viniciusoike.github.io/realestatebr/reference/get_abecip_indicators.md)
@@ -1165,7 +1177,7 @@ data <- get_dataset("bcb_realestate", table = "all")
 | [`get_bcb_realestate()`](https://viniciusoike.github.io/realestatebr/reference/get_bcb_realestate.md) | `"bcb_realestate"` |
 | [`get_bcb_series()`](https://viniciusoike.github.io/realestatebr/reference/get_bcb_series.md) | `"bcb_series"` |
 | [`get_rppi_bis()`](https://viniciusoike.github.io/realestatebr/reference/get_rppi_bis.md) | `"rppi_bis"` |
-| [`get_secovi()`](https://viniciusoike.github.io/realestatebr/reference/get_secovi.md) | `"secovi"` |
+| `get_secovi()` | `"secovi"` |
 | `get_fgv_indicators()` | `"fgv_indicators"` |
 | `get_b3_stocks()` | `"b3_stocks"` |
 | `get_nre_ire()` | `"nre_ire"` |
@@ -1440,8 +1452,7 @@ dataset support.*
   Excel processing
 - [`get_rppi()`](https://viniciusoike.github.io/realestatebr/reference/get_rppi.md) -
   Comprehensive RPPI coordinator with all sources
-- [`get_secovi()`](https://viniciusoike.github.io/realestatebr/reference/get_secovi.md) -
-  SECOVI-SP real estate data with parallel processing
+- `get_secovi()` - SECOVI-SP real estate data with parallel processing
 
 #### Legacy Functions (Maintained)
 

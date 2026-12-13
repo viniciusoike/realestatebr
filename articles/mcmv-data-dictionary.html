@@ -138,13 +138,13 @@ the source does not document.</li>
 <p>One published financing observation, usually one housing unit. The
 source has no unique key. In the July 2026 release, every row reports
 exactly one unit.</p>
-<table style="width:100%;" class="table">
+<table class="table">
 <colgroup>
-<col width="14%">
+<col width="13%">
 <col width="19%">
 <col width="4%">
 <col width="15%">
-<col width="45%">
+<col width="46%">
 </colgroup>
 <thead><tr class="header">
 <th align="left">Column</th>
@@ -303,8 +303,8 @@ not a Boolean.</td>
 <td align="left"><code>dte_nascimento</code></td>
 <td align="left">DATE</td>
 <td align="left">calendar date</td>
-<td align="left">Reported borrower birth date; unpublished in July
-analytical layout.</td>
+<td align="left">Always missing: the package withholds borrower birth
+dates for privacy.</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>income_band</code></td>
@@ -319,8 +319,8 @@ crosswalk is applied.</td>
 <td align="left"><code>txt_nome_empreendimento</code></td>
 <td align="left">VARCHAR</td>
 <td align="left">identifier or source label</td>
-<td align="left">Source development name; unpublished in July financing
-layout.</td>
+<td align="left">Source development name; unpublished in the July and
+November financing layouts.</td>
 </tr>
 <tr class="odd">
 <td align="left"><code>sex</code></td>
@@ -797,8 +797,29 @@ numbers.</td>
 <td>Same headers as March, but Brazilian number format and thousands
 separators in municipality codes.</td>
 </tr>
+<tr class="even">
+<td>November 2026</td>
+<td><code>financing</code></td>
+<td>Contract hash and birth date added; income bands return to text
+labels; ISO dates; Latin-1 text.</td>
+</tr>
+<tr class="odd">
+<td>November 2026</td>
+<td><code>financing_summary</code></td>
+<td>Annual totals again, without month, region, or income band; ISO
+dates; Latin-1 text.</td>
+</tr>
+<tr class="even">
+<td>November 2026</td>
+<td><code>subsidized_projects</code></td>
+<td>Construction end date added; Latin-1 text.</td>
+</tr>
 </tbody>
 </table>
+<p>The package does not publish the contract hash, the construction end
+date, or borrower birth dates. <code>birth_date</code> stays in the
+table as an empty column, so the schema is the same in every
+snapshot.</p>
 <p>Columns missing from a release appear as <code>NA</code> in every row
 of that snapshot. In annual summaries, a missing
 <code>contract_month</code> means the source did not publish monthly

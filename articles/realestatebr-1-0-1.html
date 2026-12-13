@@ -112,7 +112,7 @@ own function, its own arguments, and its own quirks.</p>
 <code class="sourceCode R"><span><span class="co"># The old way, no longer available</span></span>
 <span><span class="va">abecip</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_abecip_indicators.html">get_abecip_indicators</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"sbpe"</span><span class="op">)</span></span>
 <span><span class="va">bcb</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_bcb_series.html">get_bcb_series</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"price"</span><span class="op">)</span></span>
-<span><span class="va">secovi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_secovi.html">get_secovi</a></span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
+<span><span class="va">secovi</span> <span class="op">&lt;-</span> <span class="fu">get_secovi</span><span class="op">(</span><span class="op">)</span></span></code></pre></div>
 <p>Separate functions helped with discoverability and documentation, but
 they stopped scaling as the number of datasets grew. From 1.0.1 onwards,
 <code><a href="../reference/get_dataset.html">get_dataset()</a></code> retrieves any dataset in the package.</p>
@@ -155,7 +155,7 @@ the public interface. The table below maps the most common ones to their
 <td><code>get_dataset("bcb_series", "core")</code></td>
 </tr>
 <tr class="odd">
-<td><code><a href="../reference/get_secovi.html">get_secovi()</a></code></td>
+<td><code>get_secovi()</code></td>
 <td><code>get_dataset("secovi")</code></td>
 </tr>
 <tr class="even">

@@ -57,7 +57,11 @@
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="realestatebr-development-version">realestatebr (development version)<a class="anchor" aria-label="anchor" href="#realestatebr-development-version"></a></h2>
-<ul><li>Added four series to <code>get_dataset("fgv_ibre")</code>: seasonally adjusted construction capacity utilization (<code>nuci_sa</code>) and the consumer confidence index with its current-situation and expectations components (<code>icc</code>, <code>isa_icc</code>, <code>ie_icc</code>). The <code>name_series</code> of <code>nuci</code> now states that it is not seasonally adjusted. <code>source = "fresh"</code> now returns the copy bundled with the package instead of the GitHub release.</li>
+<ul><li>Documented that <code>birth_date</code> in <code>query_dataset("mcmv")</code> is always missing. Snapshots withhold borrower birth dates for privacy, even when the source publishes them.</li>
+<li>Added support for the November 2026 source files to the <code>mcmv</code> snapshot builder and its weekly source check.</li>
+<li>Added four series to <code>get_dataset("fgv_ibre")</code>: seasonally adjusted construction capacity utilization (<code>nuci_sa</code>) and the consumer confidence index with its current-situation and expectations components (<code>icc</code>, <code>isa_icc</code>, <code>ie_icc</code>). The <code>name_series</code> of <code>nuci</code> now states that it is not seasonally adjusted. <code>source = "fresh"</code> now returns the copy bundled with the package instead of the GitHub release.</li>
+<li>Froze <code>get_dataset("secovi")</code> and <code>get_dataset("rppi", table = "secovi_sp")</code> at their last published snapshots because SECOVI-SP retired the source pages. Both keep their columns and say that the data is no longer updated. <code><a href="../reference/secovi.html">?secovi</a></code> lists where each series ends.</li>
+<li>Removed the SECOVI-SP scraper. <code>source = "fresh"</code> now raises an error for these two tables.</li>
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.3.0" id="realestatebr-130">realestatebr 1.3.0<a class="anchor" aria-label="anchor" href="#realestatebr-130"></a></h2><p class="text-muted">CRAN release: 2026-11-30</p>
@@ -123,7 +127,7 @@
 <code><a href="../reference/get_dataset.html">get_dataset()</a></code> is now two-tier: it tries the package’s GitHub release asset first and falls back to a fresh download from the original source. The <code>source</code> argument no longer accepts <code>"cache"</code>; valid values are <code>"auto"</code>, <code>"github"</code>, and <code>"fresh"</code>. The <code>max_age</code> argument has been removed (cache freshness is now managed by the weekly CI/CD release pipeline).</li>
 <li>Repeated <code><a href="../reference/get_dataset.html">get_dataset()</a></code> calls within one R session are served from a package-private in-memory environment. Use the new <code><a href="../reference/clear_session_cache.html">clear_session_cache()</a></code> function to drop it.</li>
 <li>The exported helpers <code>clear_user_cache()</code>, <code>check_cache_status()</code>, and <code>update_cache_from_github()</code> have been removed.</li>
-<li>Internal dataset functions (<code><a href="../reference/get_abecip_indicators.html">get_abecip_indicators()</a></code>, <code><a href="../reference/get_secovi.html">get_secovi()</a></code>, <code>get_rppi_*()</code>, etc.) no longer accept a <code>cached</code> argument. They always download from the original source; use <code>get_dataset(source = "github")</code> for the pre-processed asset.</li>
+<li>Internal dataset functions (<code><a href="../reference/get_abecip_indicators.html">get_abecip_indicators()</a></code>, <code>get_secovi()</code>, <code>get_rppi_*()</code>, etc.) no longer accept a <code>cached</code> argument. They always download from the original source; use <code>get_dataset(source = "github")</code> for the pre-processed asset.</li>
 <li>
 <code>piggyback</code> (formerly Suggests) and <code>rappdirs</code> (formerly Imports) have been dropped. GitHub release assets are now fetched directly via <code><a href="https://httr.r-lib.org/reference/GET.html" class="external-link">httr::GET()</a></code> against the public release-asset URL, avoiding the transitive <code>gh::gh()</code> cache writes that also violated CRAN policy.</li>
 </ul></div>
@@ -401,7 +405,7 @@
 <p><strong>Version 0.6.0 removes 8 deprecated functions from the public API. These functions are now internal-only.</strong></p>
 <div class="section level5">
 <h5 id="what-changed-0-6-0-1">What Changed<a class="anchor" aria-label="anchor" href="#what-changed-0-6-0-1"></a></h5>
-<p><strong>Removed from NAMESPACE</strong>: 8 deprecated functions no longer exported: - <code><a href="../reference/get_abecip_indicators.html">get_abecip_indicators()</a></code> - <code><a href="../reference/get_abrainc_indicators.html">get_abrainc_indicators()</a></code> - <code><a href="../reference/get_bcb_realestate.html">get_bcb_realestate()</a></code> - <code><a href="../reference/get_bcb_series.html">get_bcb_series()</a></code> - <code><a href="../reference/get_fgv_ibre.html">get_fgv_ibre()</a></code> - <code>get_nre_ire()</code> - <code><a href="../reference/get_rppi_bis.html">get_rppi_bis()</a></code> - <code><a href="../reference/get_secovi.html">get_secovi()</a></code></p>
+<p><strong>Removed from NAMESPACE</strong>: 8 deprecated functions no longer exported: - <code><a href="../reference/get_abecip_indicators.html">get_abecip_indicators()</a></code> - <code><a href="../reference/get_abrainc_indicators.html">get_abrainc_indicators()</a></code> - <code><a href="../reference/get_bcb_realestate.html">get_bcb_realestate()</a></code> - <code><a href="../reference/get_bcb_series.html">get_bcb_series()</a></code> - <code><a href="../reference/get_fgv_ibre.html">get_fgv_ibre()</a></code> - <code>get_nre_ire()</code> - <code><a href="../reference/get_rppi_bis.html">get_rppi_bis()</a></code> - <code>get_secovi()</code></p>
 </div>
 <div class="section level5">
 <h5 id="impact-0-6-0">Impact<a class="anchor" aria-label="anchor" href="#impact-0-6-0"></a></h5>
@@ -418,7 +422,7 @@
 <p>These functions were deprecated in v0.4.0 (18+ months ago). Users must now use <code><a href="../reference/get_dataset.html">get_dataset()</a></code>:</p>
 <div class="sourceCode" id="cb2"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Old way (NO LONGER WORKS):</span></span>
-<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_secovi.html">get_secovi</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">get_secovi</span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_bcb_series.html">get_bcb_series</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"price"</span><span class="op">)</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_abecip_indicators.html">get_abecip_indicators</a></span><span class="op">(</span>table <span class="op">=</span> <span class="st">"sbpe"</span><span class="op">)</span></span>
 <span></span>
@@ -510,7 +514,7 @@
 <h5 id="what-changed-0-6-0-2">What Changed<a class="anchor" aria-label="anchor" href="#what-changed-0-6-0-2"></a></h5>
 <ul><li>
 <strong>Removed</strong>: All <code>@examples</code> blocks from 8 deprecated functions:
-<ul><li><code><a href="../reference/get_secovi.html">get_secovi()</a></code></li>
+<ul><li><code>get_secovi()</code></li>
 <li><code><a href="../reference/get_bcb_realestate.html">get_bcb_realestate()</a></code></li>
 <li><code><a href="../reference/get_abrainc_indicators.html">get_abrainc_indicators()</a></code></li>
 <li><code><a href="../reference/get_abecip_indicators.html">get_abecip_indicators()</a></code></li>
@@ -538,7 +542,7 @@
 <p>These functions were deprecated in v0.4.0. Users should migrate to the modern API:</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="co"># Old way (still works, but no longer documented with examples):</span></span>
-<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_secovi.html">get_secovi</a></span><span class="op">(</span><span class="op">)</span></span>
+<span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu">get_secovi</span><span class="op">(</span><span class="op">)</span></span>
 <span></span>
 <span><span class="co"># New way (recommended):</span></span>
 <span><span class="va">data</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_dataset.html">get_dataset</a></span><span class="op">(</span><span class="st">"secovi"</span><span class="op">)</span></span></code></pre></div>
@@ -1024,7 +1028,7 @@
 <td><code>"bcb_series"</code></td>
 </tr><tr><td><code><a href="../reference/get_rppi_bis.html">get_rppi_bis()</a></code></td>
 <td><code>"rppi_bis"</code></td>
-</tr><tr><td><code><a href="../reference/get_secovi.html">get_secovi()</a></code></td>
+</tr><tr><td><code>get_secovi()</code></td>
 <td><code>"secovi"</code></td>
 </tr><tr><td><code>get_fgv_indicators()</code></td>
 <td><code>"fgv_indicators"</code></td>
@@ -1322,7 +1326,7 @@
 <li>
 <code><a href="../reference/get_rppi.html">get_rppi()</a></code> - Comprehensive RPPI coordinator with all sources</li>
 <li>
-<code><a href="../reference/get_secovi.html">get_secovi()</a></code> - SECOVI-SP real estate data with parallel processing</li>
+<code>get_secovi()</code> - SECOVI-SP real estate data with parallel processing</li>
 </ul></div>
 <div class="section level4">
 <h4 id="legacy-functions-maintained-0-2-0">Legacy Functions (Maintained)<a class="anchor" aria-label="anchor" href="#legacy-functions-maintained-0-2-0"></a></h4>

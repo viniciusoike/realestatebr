@@ -75,6 +75,12 @@ and return related lazy tables. The remaining datasets use
 [`get_dataset()`](https://viniciusoike.github.io/realestatebr/reference/get_dataset.md)
 and return data in memory.
 
+SECOVI-SP retired the pages behind `secovi` and the `secovi_sp` table of
+`rppi`, so both are frozen and no longer updated. The `secovi` series
+end between July 2024 and August 2026 (see
+[`?secovi`](https://viniciusoike.github.io/realestatebr/reference/secovi.md)),
+and `secovi_sp` ends in July 2024.
+
 ### Data Sources
 
 The `source` parameter controls where data comes from.

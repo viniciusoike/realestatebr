@@ -6,7 +6,8 @@ the work.
 
 - `abrainc` for national primary market indicators from the ABRAINC-FIPE
   panel of developers
-- `secovi` for the São Paulo market
+- `secovi` for the São Paulo market, with launches and sales until July
+  2026
 - `fgv_ibre` for construction costs, business sentiment, and consumer
   confidence
 
@@ -244,8 +245,7 @@ status.
 
 São Paulo is Brazil’s largest real estate market, and two sources cover
 it here. The `leading` table from `abrainc` reports building permits in
-the city, while `secovi` reports supply and sales for the city and the
-metropolitan region.
+the city, while `secovi` covers supply and sales until July 2026.
 
 ### A leading indicator
 
@@ -281,7 +281,8 @@ ggplot(leading_index, aes(date, value)) +
 ### Supply and sales
 
 The `launch` and `sale` tables from `secovi` track new supply and sales
-in the city.
+in the city. SECOVI-SP retired the source pages, so the dataset is
+frozen and these tables end in July 2026.
 
 ``` r
 

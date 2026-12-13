@@ -95,7 +95,8 @@ do the work.</p>
 <code>abrainc</code> for national primary market indicators from the
 ABRAINC-FIPE panel of developers</li>
 <li>
-<code>secovi</code> for the São Paulo market</li>
+<code>secovi</code> for the São Paulo market, with launches and
+sales until July 2026</li>
 <li>
 <code>fgv_ibre</code> for construction costs, business sentiment,
 and consumer confidence</li>
@@ -310,8 +311,8 @@ issue</a> tracks its status.</p>
 </h2>
 <p>São Paulo is Brazil’s largest real estate market, and two sources
 cover it here. The <code>leading</code> table from <code>abrainc</code>
-reports building permits in the city, while <code>secovi</code> reports
-supply and sales for the city and the metropolitan region.</p>
+reports building permits in the city, while <code>secovi</code> covers
+supply and sales until July 2026.</p>
 <div class="section level3">
 <h3 id="a-leading-indicator">A leading indicator<a class="anchor" aria-label="anchor" href="#a-leading-indicator"></a>
 </h3>
@@ -344,7 +345,9 @@ into a leading indicator of real estate activity.</p>
 <h3 id="supply-and-sales">Supply and sales<a class="anchor" aria-label="anchor" href="#supply-and-sales"></a>
 </h3>
 <p>The <code>launch</code> and <code>sale</code> tables from
-<code>secovi</code> track new supply and sales in the city.</p>
+<code>secovi</code> track new supply and sales in the city. SECOVI-SP
+retired the source pages, so the dataset is frozen and these tables end
+in July 2026.</p>
 <div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">secovi</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_dataset.html">get_dataset</a></span><span class="op">(</span><span class="st">"secovi"</span><span class="op">)</span></span>
 <span></span>

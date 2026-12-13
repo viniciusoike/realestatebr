@@ -68,7 +68,9 @@ get_dataset(
 
   "fresh"
 
-  :   Fresh download from the original source.
+  :   Fresh download from the original source. Not available for data
+      served only from the release, such as
+      [secovi](https://viniciusoike.github.io/realestatebr/reference/secovi.md).
 
   Use
   [`clear_session_cache`](https://viniciusoike.github.io/realestatebr/reference/clear_session_cache.md)

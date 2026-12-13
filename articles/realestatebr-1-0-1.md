@@ -69,7 +69,7 @@ equivalent.
 | [`get_abrainc_indicators()`](https://viniciusoike.github.io/realestatebr/reference/get_abrainc_indicators.md) | `get_dataset("abrainc")` |
 | [`get_bcb_realestate()`](https://viniciusoike.github.io/realestatebr/reference/get_bcb_realestate.md) | `get_dataset("bcb_realestate")` |
 | `get_bcb_series("price")` | `get_dataset("bcb_series", "core")` |
-| [`get_secovi()`](https://viniciusoike.github.io/realestatebr/reference/get_secovi.md) | `get_dataset("secovi")` |
+| `get_secovi()` | `get_dataset("secovi")` |
 | `get_rppi("fipezap")` | `get_dataset("rppi", "fipezap")` |
 | [`get_rppi_bis()`](https://viniciusoike.github.io/realestatebr/reference/get_rppi_bis.md) | `get_dataset("rppi_bis")` |
 

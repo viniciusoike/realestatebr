@@ -64,9 +64,9 @@ exactly one unit.
 | `property_type` | `txt_tipo_imovel` | VARCHAR | identifier or source label | Source property-type label, preserving capitalization variants. |
 | `fgts_account_holder` | `bln_cotista` | VARCHAR | identifier or source label | Source FGTS account-holder code, retained as character; not a Boolean. |
 | `amortization_system` | `txt_sistema_amortizacao` | VARCHAR | identifier or source label | Source amortization-system label. |
-| `birth_date` | `dte_nascimento` | DATE | calendar date | Reported borrower birth date; unpublished in July analytical layout. |
+| `birth_date` | `dte_nascimento` | DATE | calendar date | Always missing: the package withholds borrower birth dates for privacy. |
 | `income_band` | `txt_compatibilidade_faixa_renda` | VARCHAR | identifier or source label | Source income-band label or code; no undocumented code crosswalk is applied. |
-| `project_name` | `txt_nome_empreendimento` | VARCHAR | identifier or source label | Source development name; unpublished in July financing layout. |
+| `project_name` | `txt_nome_empreendimento` | VARCHAR | identifier or source label | Source development name; unpublished in the July and November financing layouts. |
 | `sex` | `co_sexo` | VARCHAR | identifier or source label | Source sex code; unpublished in March analytical layout. |
 
 ### Categorical values
@@ -183,6 +183,13 @@ The package recognizes the layouts below and rejects any other layout.
 | July 2026 | `financing_summary` | Monthly totals by municipality and income band; decimal-point numbers. |
 | March 2026 | `subsidized_projects` | Decimal-point numbers. |
 | June 2026 | `subsidized_projects` | Same headers as March, but Brazilian number format and thousands separators in municipality codes. |
+| November 2026 | `financing` | Contract hash and birth date added; income bands return to text labels; ISO dates; Latin-1 text. |
+| November 2026 | `financing_summary` | Annual totals again, without month, region, or income band; ISO dates; Latin-1 text. |
+| November 2026 | `subsidized_projects` | Construction end date added; Latin-1 text. |
+
+The package does not publish the contract hash, the construction end
+date, or borrower birth dates. `birth_date` stays in the table as an
+empty column, so the schema is the same in every snapshot.
 
 Columns missing from a release appear as `NA` in every row of that
 snapshot. In annual summaries, a missing `contract_month` means the

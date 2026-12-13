@@ -87,7 +87,7 @@ ds <- list_datasets()
 | pnad_housing | PNAD Contínua Housing | IBGE - Pesquisa Nacional por Amostra de Domicílios Contínua anual | tenure, dwelling_type, household_size, mean_household_size, household_composition | annual |
 | rppi | Brazilian Residential Property Price Indices | Multiple (FIPE/ZAP, IVGR, IGMI, IQA, IQAIW, IVAR, SECOVI-SP) | fipezap, ivgr, igmi, iqa, iqaiw, ivar, secovi_sp, sale, rent, all | monthly |
 | rppi_bis | BIS Residential Property Price Indices | Bank for International Settlements | selected, detailed_monthly, detailed_quarterly, detailed_annual, detailed_halfyearly | quarterly |
-| secovi | SECOVI-SP Real Estate Market Data | SECOVI-SP - Sindicato da Habitação | condo, rent, launch, sale | monthly |
+| secovi | SECOVI-SP Real Estate Market Data | SECOVI-SP - Sindicato da Habitação | condo, rent, launch, sale | monthly (no longer updated) |
 | siconfi_taxes | Municipal IPTU and ITBI Tax Revenue | Tesouro Nacional - SICONFI (DCA, Anexo I-C), FINBRA bulk files, and IBGE population | (single table) | annual |
 | sinapi | SINAPI Construction Costs and Indices | IBGE - Sistema Nacional de Pesquisa de Custos e Índices da Construção Civil | (single table) | monthly |
 
@@ -299,3 +299,9 @@ The available datasets are listed below.
 | `rppi` | FIPE/ZAP, IVG-R, IGMI-R, IQA, IQAIW, IVAR, SECOVI-SP | `sale`, `rent`, `all`, `fipezap`, `ivgr`, `igmi`, `iqa`, `iqaiw`, `ivar`, `secovi_sp` |
 | `rppi_bis` | Bank for International Settlements | `selected`, `detailed_monthly`, `detailed_quarterly`, `detailed_annual`, `detailed_halfyearly` |
 | `secovi` | SECOVI-SP | `condo`, `rent`, `launch`, `sale` |
+
+SECOVI-SP retired the pages behind `secovi` and the `secovi_sp` table of
+`rppi`, so both are frozen and no longer updated. The `secovi` series
+end between July 2024 and August 2026 (see
+[`?secovi`](https://viniciusoike.github.io/realestatebr/reference/secovi.md)),
+and `secovi_sp` ends in July 2024.

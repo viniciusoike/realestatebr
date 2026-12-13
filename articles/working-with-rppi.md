@@ -494,10 +494,11 @@ ggplot(subset(fz_rent, name_muni %in% sel_cities), aes(date, value * 100)) +
 
 ### SECOVI-SP
 
-SECOVI-SP publishes a residential rent index for the city of São Paulo.
-The series tracks median contract prices for residential leases and runs
-from 2008, making it one of the longest rent series for a single
-Brazilian city.
+The SECOVI-SP residential rent index covers the city of São Paulo. The
+series tracks median contract prices for residential leases from
+December 2004 to July 2024, making it one of the longest rent series for
+a single Brazilian city. SECOVI-SP retired the source pages, so this
+table is frozen and no longer updated.
 
 ``` r
 
@@ -677,4 +678,4 @@ ggplot(bis_sub, aes(date, value, color = ref_area_name)) +
 | IVAR | FGV | Major cities + national | Repeat-rent (contracts) | 2019 |
 | IQA | QuintoAndar | São Paulo, Rio | Median contract prices | 2019 |
 | IQAIW | QuintoAndar | São Paulo, Rio | Hedonic (listing + contracts) | 2023 |
-| SECOVI-SP | SECOVI-SP | São Paulo | Median prices (transactions) | 2008 |
+| SECOVI-SP | SECOVI-SP | São Paulo | Median prices (transactions) | 2004 (ends in July 2024) |

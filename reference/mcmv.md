@@ -124,7 +124,8 @@ source has no unique key.
 
 - birth_date:
 
-  Reported borrower birth date; unpublished in July analytical layout.
+  Always missing: the package withholds borrower birth dates for
+  privacy.
 
 - income_band:
 
@@ -133,7 +134,8 @@ source has no unique key.
 
 - project_name:
 
-  Source development name; unpublished in July financing layout.
+  Source development name; unpublished in the July and November
+  financing layouts.
 
 - sex:
 
