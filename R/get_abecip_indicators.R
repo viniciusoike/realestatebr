@@ -322,21 +322,18 @@ download_abecip_file <- function(
         rvest::html_elements("a") |>
         rvest::html_attr("href")
 
-      is_file <- grepl("\\.xlsx$", href) & grepl(file_pattern, basename(href))
       # A page may link the same file from its title and its button
-      href <- unique(href[is_file])
+      href <- unique(xml2::url_absolute(href[!is.na(href)], url_page))
+      file_name <- basename(sub("[?#].*$", "", href))
+      href <- href[
+        grepl("\\.xlsx$", file_name) & grepl(file_pattern, file_name)
+      ]
 
       if (length(href) != 1) {
-        stop(sprintf(
-          "Expected one Excel file matching '%s' on %s, found %d",
-          file_pattern,
-          url_page,
-          length(href)
-        ))
-      }
-
-      if (!stringr::str_detect(href, "^http")) {
-        href <- paste0("https://www.abecip.org.br", href)
+        cli::cli_abort(
+          "Expected one Excel file matching {.val {file_pattern}} on \
+           {.url {url_page}}, found {length(href)}."
+        )
       }
 
       return(href)

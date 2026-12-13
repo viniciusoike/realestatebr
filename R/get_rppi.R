@@ -251,10 +251,11 @@ get_rppi_ivgr <- function(quiet = FALSE, max_retries = 3L) {
 #'
 #' @keywords internal
 get_rppi_igmi <- function(quiet = FALSE, max_retries = 3L) {
+  sheet <- "IGMI-R ABECIP"
   temp_path <- download_abecip_file(
     url_page = "https://www.abecip.org.br/s/serie-historica-igmi-r-abecip",
     file_pattern = "igmi-r-serie-historica",
-    expected_sheets = "IGMI-R ABECIP",
+    expected_sheets = sheet,
     file_prefix = "abecip_igmi",
     quiet = quiet,
     max_retries = max_retries
@@ -292,6 +293,7 @@ get_rppi_igmi <- function(quiet = FALSE, max_retries = 3L) {
 
   igmi <- readxl::read_excel(
     temp_path,
+    sheet = sheet,
     skip = 4,
     .name_repair = janitor::make_clean_names
   )

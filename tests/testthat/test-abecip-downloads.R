@@ -49,11 +49,26 @@ test_that("IGMI requests the historical series linked twice on the page", {
   )
 })
 
-test_that("ABECIP links relative to the site are completed", {
-  html <- '<a href="/2026/financiamento-imobiliario-sbpe.xlsx">Baixar</a>'
+test_that("ABECIP links are resolved against the page before matching", {
+  file_url <- "https://www.abecip.org.br/2026/financiamento-imobiliario-sbpe.xlsx"
+  link <- function(href) sprintf('<a href="%s">Baixar</a>', href)
+
+  from_root <- link("/2026/financiamento-imobiliario-sbpe.xlsx")
+  expect_identical(requested_file(download_abecip_units, from_root), file_url)
+
+  from_page <- link("2026/financiamento-imobiliario-sbpe.xlsx")
+  expect_identical(requested_file(download_abecip_units, from_page), file_url)
+
+  same_file_twice <- paste0(from_root, link(file_url))
   expect_identical(
-    requested_file(download_abecip_units, html),
-    "https://www.abecip.org.br/2026/financiamento-imobiliario-sbpe.xlsx"
+    requested_file(download_abecip_units, same_file_twice),
+    file_url
+  )
+
+  with_query <- link(paste0(file_url, "?v=2"))
+  expect_identical(
+    requested_file(download_abecip_units, with_query),
+    paste0(file_url, "?v=2")
   )
 })
 
@@ -72,4 +87,51 @@ test_that("ABECIP pages without exactly one matching file raise an error", {
     requested_file(download_abecip_units, two_files),
     "found 2"
   )
+})
+
+# Serves the IGMI page and, for the spreadsheet request, a local workbook
+fetch_igmi_from <- function(workbook, on_request = function(...) NULL) {
+  page <- xml2::read_html(read_abecip_fixture("igmi"))
+  local_mocked_bindings(read_html = function(...) page, .package = "xml2")
+  local_mocked_bindings(
+    GET = function(url, ...) {
+      config <- Reduce(c, list(...))
+      on_request(config)
+      file.copy(workbook, config$output$path, overwrite = TRUE)
+      structure(list(url = url, status_code = 200L), class = "response")
+    },
+    .package = "httr"
+  )
+  return(get_rppi_igmi(quiet = TRUE, max_retries = 0L))
+}
+
+test_that("IGMI reads its own sheet when another one comes first", {
+  igmi <- fetch_igmi_from(
+    testthat::test_path("fixtures", "abecip", "igmi_second_sheet.xlsx")
+  )
+
+  expect_setequal(igmi$name_muni, c("Brasil", "S\u00e3o Paulo"))
+  expect_identical(
+    range(igmi$date),
+    as.Date(c("2024-01-01", "2025-01-01"))
+  )
+  latest <- igmi[igmi$date == as.Date("2025-01-01"), ]
+  expect_equal(latest$index[latest$name_muni == "Brasil"], 224)
+  expect_equal(latest$acum12m[latest$name_muni == "Brasil"], 0.12)
+})
+
+test_that("IGMI rejects a workbook without its sheet", {
+  expect_error(
+    fetch_igmi_from(readxl::readxl_example("datasets.xlsx")),
+    "Missing expected sheets: IGMI-R ABECIP"
+  )
+})
+
+test_that("ABECIP spreadsheet requests have a time limit", {
+  timeout_ms <- NULL
+  fetch_igmi_from(
+    testthat::test_path("fixtures", "abecip", "igmi_second_sheet.xlsx"),
+    on_request = function(config) timeout_ms <<- config$options$timeout_ms
+  )
+  expect_gt(timeout_ms, 0)
 })
