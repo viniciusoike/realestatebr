@@ -1,3 +1,7 @@
+# realestatebr (development version)
+
+* Fixed `get_dataset("rppi", table = "iqaiw")`, which stopped at August 2025 because QuintoAndar no longer updates the CSV file it read. The series now come from QuintoAndar's rent index page, and the `rent` and `all` tables are updated as well. QuintoAndar also revised some past values, mostly in the city totals for Brasília and Curitiba. A fresh download now raises an error when any IQAIW series is more than 180 days old.
+
 # realestatebr 1.3.0
 
 * `get_dataset()` now checks that `name`, `table`, and `source` are single strings and reports malformed values with a clear error. `date_start` and `date_end` accept only `Date` objects or `"YYYY-MM-DD"` strings, and they raise an error for datasets without a `date` column instead of returning every row.
