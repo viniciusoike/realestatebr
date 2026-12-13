@@ -957,9 +957,9 @@ datasets:
           property_type: "Source property-type label, preserving capitalization variants."
           fgts_account_holder: "Source FGTS account-holder code, retained as character; not a Boolean."
           amortization_system: "Source amortization-system label."
-          birth_date: "Reported borrower birth date; unpublished in July analytical layout."
+          birth_date: "Always missing: the package withholds borrower birth dates for privacy."
           income_band: "Source income-band label or code; no undocumented code crosswalk is applied."
-          project_name: "Source development name; unpublished in July financing layout."
+          project_name: "Source development name; unpublished in the July and November financing layouts."
           sex: "Source sex code; unpublished in March analytical layout."
         source_columns:
           data_referencia: {name: "reference_date", type: "DATE", unit: "calendar date"}
@@ -988,7 +988,7 @@ datasets:
       financing_summary:
         name: "Financing Summary"
         description: "Official totals by municipality, year, month, and income band"
-        grain: "municipality/year/month/income band; historical annual municipality/year"
+        grain: "municipality/year/month/income band; annual summaries use municipality/year"
         columns:
           reference_date: "Reference date reported inside the source; not retrieval or publication date."
           code_muni_6: "Six-digit IBGE municipality identifier without its check digit."
