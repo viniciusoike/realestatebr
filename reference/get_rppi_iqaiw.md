@@ -5,7 +5,7 @@ Get QuintoAndar ImovelWeb Rental Index (IQAIW)
 ## Usage
 
 ``` r
-get_rppi_iqaiw(quiet = FALSE, max_retries = 3L)
+get_rppi_iqaiw(quiet = FALSE, max_retries = 3L, reference_date = Sys.Date())
 ```
 
 ## Arguments
@@ -18,9 +18,13 @@ get_rppi_iqaiw(quiet = FALSE, max_retries = 3L)
 
   Integer. Maximum retry attempts for downloads
 
+- reference_date:
+
+  Date used to check that the series are recent
+
 ## Value
 
-Tibble with columns: date, name_muni, index, chg, acum12m, price_m2
+Tibble with columns: date, name_muni, rooms, index, chg, acum12m
 
 ## Details
 
@@ -39,3 +43,9 @@ branding purposes. The ImovelWeb brand was purchased by QuintoAndar in
 2021-22 and the IQAIW symbolizes the merging of both brands. In other
 words, the original IQA could've been improved simply by adopting a
 hedonic methodology, without the need to mix data sources.
+
+The series come from the dataset embedded in QuintoAndar's rent index
+page (<https://www.quintoandar.com.br/newsroom/indice-de-aluguel/>).
+QuintoAndar revises past values, so the whole series is replaced on
+every download. The function raises an error if the page layout changes
+or if any series is more than 180 days old.
