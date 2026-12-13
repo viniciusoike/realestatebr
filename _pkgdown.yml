@@ -69,11 +69,6 @@ articles:
     contents:
       - articles/realestatebr-1-0-1
 
-news:
-  releases:
-  - text: "Version 1.0.1"
-    href: articles/realestatebr-1-0-1.html
-
 navbar:
   structure:
     left: [intro, reference, articles, news]
