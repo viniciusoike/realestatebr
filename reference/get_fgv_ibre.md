@@ -1,9 +1,10 @@
-# Get FGV IBRE Confidence Indicators
+# Get FGV IBRE Indicators
 
-Loads construction confidence indicators from FGV IBRE including
-confidence indices, expectation indicators, and INCC price indices. FGV
-data is not available via API; this function fetches the pre-processed
-dataset from the package's GitHub release.
+Returns the FGV IBRE indicators bundled with the package: construction
+confidence, capacity utilization, INCC construction costs, IVAR rents,
+and consumer confidence. FGV data has no public API, so the maintainer
+exports the series manually and rebuilds the bundled copy
+(`data-raw/fgv_clean.R`).
 
 ## Usage
 

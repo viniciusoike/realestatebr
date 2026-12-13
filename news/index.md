@@ -1,5 +1,15 @@
 # Changelog
 
+## realestatebr (development version)
+
+- Added four series to `get_dataset("fgv_ibre")`: seasonally adjusted
+  construction capacity utilization (`nuci_sa`) and the consumer
+  confidence index with its current-situation and expectations
+  components (`icc`, `isa_icc`, `ie_icc`). The `name_series` of `nuci`
+  now states that it is not seasonally adjusted. `source = "fresh"` now
+  returns the copy bundled with the package instead of the GitHub
+  release.
+
 ## realestatebr 1.3.0
 
 CRAN release: 2026-11-30

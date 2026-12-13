@@ -1,6 +1,8 @@
-# FGV IBRE Real Estate Indicators
+# FGV IBRE Construction, Rent, and Consumer Indicators
 
-Real estate market indicators from Fundação Getulio Vargas IBRE.
+Monthly indicators from Fundação Getulio Vargas IBRE: construction
+confidence and capacity utilization, INCC construction costs, IVAR
+residential rents, and consumer confidence.
 
 Retrieve this dataset with
 [`get_dataset()`](https://viniciusoike.github.io/realestatebr/reference/get_dataset.md)
@@ -22,7 +24,7 @@ FGV IBRE
 
 - **Frequency**: monthly
 
-- **Coverage**: 2010-present
+- **Coverage**: 1996-present
 
 - **Access mode**: `materialized`
 
@@ -36,7 +38,8 @@ Technical economic terms; standard translations applied.
 
 - name_simplified:
 
-  Short series identifier (e.g. incc_brasil_di, ivar_brazil, ic_cst).
+  Short series identifier (e.g. incc_brasil_di, ivar_brazil, ic_cst,
+  nuci_sa, icc).
 
 - value:
 
@@ -56,7 +59,9 @@ Technical economic terms; standard translations applied.
 
 - source:
 
-  FGV survey of origin (e.g. FGV-INCC, FGV-SONDA).
+  FGV survey of origin: FGV-INCC for construction costs, FGV-SONDA for
+  the construction and consumer confidence indices, and FGV for IVAR and
+  capacity utilization.
 
 ## See also
 

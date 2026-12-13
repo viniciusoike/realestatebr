@@ -7,7 +7,8 @@ the work.
 - `abrainc` for national primary market indicators from the ABRAINC-FIPE
   panel of developers
 - `secovi` for the São Paulo market
-- `fgv_ibre` for construction costs and business sentiment
+- `fgv_ibre` for construction costs, business sentiment, and consumer
+  confidence
 
 The aim is to show what these datasets hold, not to settle any question
 about the market. Besides the usual `dplyr` and `ggplot2`, we use the
@@ -41,7 +42,9 @@ theme_series <- function() {
 The `fgv_ibre` dataset gathers indicators from Fundação Getulio Vargas
 (FGV). FGV runs a wide range of surveys, and `realestatebr` collects the
 ones most relevant to construction and real estate. The `name_series`
-and `code_series` columns identify each series.
+and `code_series` columns identify each series. The dataset also carries
+the FGV consumer confidence index (`icc`) and its current-situation
+(`isa_icc`) and expectations (`ie_icc`) components.
 
 ``` r
 

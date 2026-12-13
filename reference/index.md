@@ -32,7 +32,7 @@ Table and column documentation for each dataset
 - [`cement`](https://viniciusoike.github.io/realestatebr/reference/cement.md)
   : SNIC Cement: Apparent Consumption and Production
 - [`fgv_ibre`](https://viniciusoike.github.io/realestatebr/reference/fgv_ibre.md)
-  : FGV IBRE Real Estate Indicators
+  : FGV IBRE Construction, Rent, and Consumer Indicators
 - [`mcmv`](https://viniciusoike.github.io/realestatebr/reference/mcmv.md)
   : FGTS/MCMV Housing Finance and Subsidized Projects
 - [`paic`](https://viniciusoike.github.io/realestatebr/reference/paic.md)
