@@ -67,9 +67,14 @@ The manifest records the following for each table.
 - Row counts, reference dates, and file checksums.
 - A profile of missing values, duplicates, and value ranges.
 
-It also records the unit accounting of `subsidized_projects`. For a monthly
-summary, it records the reconciliation between `financing` and
-`financing_summary`.
+It also records the unit accounting of `subsidized_projects`.
+`units_outstanding` may be negative, because some projects deliver more units
+than they contracted.
+
+Finally, it records the reconciliation between `financing` and
+`financing_summary`. A monthly summary must match exactly or the build aborts.
+A November 2026 summary is annual and has its own reference date, so the
+builder compares it by municipality and year and only records the differences.
 
 `financing` is sorted by state, municipality, and contract date, so DuckDB can
 skip row groups when users filter by region.

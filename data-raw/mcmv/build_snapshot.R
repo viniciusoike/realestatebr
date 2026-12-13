@@ -49,7 +49,8 @@ mcmv_layouts <- function(info) {
 }
 
 # Input is always text; locale, date format and encoding are declared parts of
-# the adapter, not guessed. DuckDB aborts on bytes outside the declared encoding.
+# the adapter, not guessed. DuckDB aborts on bytes outside the declared encoding,
+# but UTF-8 read as Latin-1 can pass, so that case has its own check.
 create_mcmv_table <- function(connection, path, layout, info, view) {
   adapter <- mcmv_layouts(info)[[layout]]
   if (is.null(adapter)) cli::cli_abort("Unrecognized MCMV layout {.val {layout}}.")
@@ -82,6 +83,8 @@ create_mcmv_table <- function(connection, path, layout, info, view) {
       } else {
         if (type == "DOUBLE") "[+-]?[0-9]+(\\.[0-9]+)?" else "[0-9]+"
       }
+      # Projects can deliver more units than contracted, which leaves a negative balance.
+      if (target == "units_outstanding") pattern <- paste0("-?(", pattern, ")")
       checks <- c(checks, paste0("(", value, " IS NOT NULL AND NOT regexp_full_match(", value, ", ", qs(pattern), "))"))
       if (adapter$locale == "br") parsed <- paste0("replace(replace(", value, ", '.', ''), ',', '.')")
       if (target == "code_muni_6") {
@@ -96,6 +99,13 @@ create_mcmv_table <- function(connection, path, layout, info, view) {
     }
     if (src %in% adapter$unpublished) parsed <- "NULL"
     expressions <- c(expressions, paste0("CAST(", parsed, " AS ", type, ") AS ", qi(target)))
+  }
+  if (adapter$encoding == "latin-1") {
+    text <- vapply(columns, `[[`, "", "type") == "VARCHAR"
+    text <- stats::na.omit(adapter$columns[vapply(columns[text], `[[`, "", "name")])
+    misread <- query_snapshot_scalar(connection, paste0("SELECT count(*) FROM ", qi(raw), " WHERE ",
+      paste0("regexp_matches(", vapply(text, qi, ""), ", '[\u00c2\u00c3][\\x{80}-\\x{BF}]')", collapse = " OR ")))
+    if (misread > 0) cli::cli_abort("Layout {.val {layout}} expects Latin-1, but {misread} rows look like UTF-8 text.")
   }
   invalid <- query_snapshot_scalar(connection, paste0("SELECT count(*) FROM ", qi(raw), " WHERE ", paste(checks, collapse = " OR ")))
   if (invalid > 0) cli::cli_abort("Layout {.val {layout}} has {invalid} rows with invalid numeric/date values or nonmidnight timestamps.")
@@ -153,21 +163,27 @@ profile_mcmv_table <- function(connection, view, columns) {
     categories = categories, exact_duplicate_rows = duplicates))
 }
 
-reconcile_mcmv <- function(connection, monthly) {
+# November 2026 summaries are annual and carry their own reference date, so they
+# are compared by municipality and year and differences are only recorded.
+reconcile_mcmv <- function(connection, layout) {
+  monthly <- layout == "summary_monthly"
   query <- function(sql) DBI::dbGetQuery(connection, sql)
   refs <- query("SELECT (SELECT min(reference_date) FROM financing) a_min,
     (SELECT max(reference_date) FROM financing) a_max,
     (SELECT min(reference_date) FROM financing_summary) s_min,
     (SELECT max(reference_date) FROM financing_summary) s_max")
-  if (!monthly || anyNA(refs) || length(unique(unlist(refs))) != 1L) {
+  same_reference <- !anyNA(refs) && length(unique(unlist(refs))) == 1L
+  if (layout != "summary_november" && !(monthly && same_reference)) {
     return(list(status = "not comparable", reason = "different reference dates or historical annual grain"))
   }
-  DBI::dbExecute(connection, "CREATE TEMP TABLE analytical_groups AS
-    SELECT code_muni_6, year(contract_date) contract_year, month(contract_date) contract_month,
-    income_band, sum(units_financed) units, sum(amount_financed) amount,
+  groups <- if (monthly) "month(contract_date) contract_month, income_band" else
+    "CAST(NULL AS INTEGER) contract_month, CAST(NULL AS VARCHAR) income_band"
+  DBI::dbExecute(connection, paste0("CREATE TEMP TABLE analytical_groups AS
+    SELECT code_muni_6, year(contract_date) contract_year, ", groups, ",
+    sum(units_financed) units, sum(amount_financed) amount,
     sum(coalesce(subsidy_fgts_discount, 0) + coalesce(subsidy_ogu_discount, 0) +
       coalesce(subsidy_fgts_interest, 0) + coalesce(subsidy_ogu_interest, 0)) subsidy,
-    count(*) records FROM financing GROUP BY ALL")
+    count(*) records FROM financing GROUP BY ALL"))
   DBI::dbExecute(connection, "CREATE TEMP TABLE summary_groups AS
     SELECT code_muni_6, contract_year, contract_month, income_band,
     sum(units_financed) units, sum(amount_financed) amount, sum(subsidy_total) subsidy,
@@ -277,7 +293,7 @@ build_mcmv_snapshot <- function(
     count(*) FILTER (WHERE units_cancelled IS NULL) missing_cancellation_counts,
     count(*) FILTER (WHERE units_contracted <> units_delivered + units_outstanding + units_cancelled) unit_identity_mismatches
     FROM subsidized_projects")
-  reconciliation <- reconcile_mcmv(con, layouts[["financing_summary"]] == "summary_monthly")
+  reconciliation <- reconcile_mcmv(con, layouts[["financing_summary"]])
   if (layouts[["financing_summary"]] == "summary_monthly") {
     if (reconciliation$status != "compared") {
       cli::cli_abort("Monthly MCMV financing reconciliation requires matching reference dates.")

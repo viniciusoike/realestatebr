@@ -99,6 +99,46 @@ test_that("the November layouts reject unknown headers, wrong dates and other en
       "financing_november", "invalid numeric/date")
   }
   expect_rejected(financing, "financing_november", "not latin-1 encoded", encoding = "UTF-8")
+  # UTF-8 lowercase accents are valid Latin-1 bytes, so DuckDB cannot reject them.
+  expect_rejected(projects, "projects_november", "expects Latin-1", encoding = "UTF-8")
+
+  # The source has a project with more units delivered than contracted.
+  negative <- sub(";336;336;0;0;", ";336;416;-80;0;", projects, fixed = TRUE)
+  writeLines(iconv(negative, "UTF-8", "latin1"), path, useBytes = TRUE)
+  b$create_mcmv_table(con, path, "projects_november", info, "fixture")
+  expect_equal(DBI::dbGetQuery(con, "SELECT units_outstanding FROM fixture")[[1]], c(-80L, 0L, 0L))
+  expect_rejected(sub(";336;336;0;0;", ";336;-336;0;0;", projects, fixed = TRUE),
+    "projects_november", "invalid numeric/date")
+})
+
+test_that("the November summary is compared with contracts by municipality and year", {
+  skip_if_not_installed("duckdb", "1.5.5")
+  b <- mcmv_builder()
+  build <- function(summary_lines) {
+    summary_path <- withr::local_tempfile(fileext = ".csv")
+    writeLines(iconv(summary_lines, "UTF-8", "latin1"), summary_path, useBytes = TRUE)
+    path <- b$build_mcmv_snapshot(
+      c(financing = test_path("fixtures/mcmv/financing_november.csv"),
+        financing_summary = summary_path,
+        subsidized_projects = test_path("fixtures/mcmv/projects_november.csv")),
+      output_dir = withr::local_tempfile(), version = "2026-11-19",
+      registry_path = test_path("../../inst/extdata/datasets.yaml"))
+    return(jsonlite::read_json(path)$validation$reconciliation)
+  }
+  header <- readLines(test_path("fixtures/mcmv/summary_november.csv"), n = 1L)
+  matching <- c(header,
+    "2026-11-27;\"110012\";JI-PARAN\u00c1;RO;\"2026\";1;100.000,5;30.000,25",
+    "2026-11-27;\"160030\";MACAP\u00c1;AP;\"2026\";1;110.000;0",
+    "2026-11-27;\"130185\";IRANDUBA;AM;\"2026\";1;120.000;0")
+
+  result <- build(matching)
+  expect_identical(result$status, "compared")
+  expect_identical(result$group_count, 3L)
+  expect_identical(result$unmatched_groups, 0L)
+  expect_identical(result$amount_mismatches, 0L)
+
+  expect_identical(build(sub("110.000;0", "110.001;0", matching, fixed = TRUE))$amount_mismatches, 1L)
+  expect_identical(build(matching[-4])$unmatched_groups, 1L)
 })
 
 test_that("November defaults withhold borrower data and name it in the manifest", {
