@@ -114,6 +114,20 @@ create_mcmv_table <- function(connection, path, layout, info, view) {
   return(adapter)
 }
 
+# DuckDB errors quote the source row, which holds borrower birth dates and
+# contract hashes, and the build log is public. Keep only the safe facts.
+hide_source_rows <- function(expr, table) {
+  tryCatch(expr, error = function(cnd) {
+    if (isTRUE(cnd$use_cli_format)) stop(cnd)
+    message <- conditionMessage(cnd)
+    facts <- unlist(regmatches(message, gregexpr(paste0("CSV Error on Line: [0-9]+|",
+      "Expected Number of Columns: [0-9]+ Found: [0-9]+|File is not [a-z0-9-]+ encoded"), message)))
+    cli::cli_abort(c("DuckDB could not read the MCMV source {.val {table}}.",
+      stats::setNames(facts, rep("x", length(facts))),
+      "i" = "The full error is hidden because it can quote borrower data."), call = NULL)
+  })
+}
+
 extract_mcmv_source <- function(path, directory) {
   if (!file.exists(path)) cli::cli_abort("Missing source {.path {path}}.")
   extension <- tolower(tools::file_ext(path))
@@ -191,8 +205,8 @@ reconcile_mcmv <- function(connection, layout) {
   result <- query("SELECT count(*) AS group_count,
     count(*) FILTER (WHERE a.records IS NULL OR s.records IS NULL) unmatched_groups,
     count(*) FILTER (WHERE a.units IS DISTINCT FROM s.units) unit_mismatches,
-    count(*) FILTER (WHERE abs(a.amount-s.amount) > 0.01 OR ((a.amount IS NULL) <> (s.amount IS NULL))) amount_mismatches,
-    count(*) FILTER (WHERE abs(a.subsidy-s.subsidy) > 0.01 OR ((a.subsidy IS NULL) <> (s.subsidy IS NULL))) subsidy_mismatches,
+    count(*) FILTER (WHERE round(abs(a.amount-s.amount), 2) > 0.01 OR ((a.amount IS NULL) <> (s.amount IS NULL))) amount_mismatches,
+    count(*) FILTER (WHERE round(abs(a.subsidy-s.subsidy), 2) > 0.01 OR ((a.subsidy IS NULL) <> (s.subsidy IS NULL))) subsidy_mismatches,
     max(abs(a.amount-s.amount)) max_amount_difference,
     max(abs(a.subsidy-s.subsidy)) max_subsidy_difference,
     count(*) FILTER (WHERE s.records > 1) repeated_summary_groups
@@ -247,17 +261,18 @@ build_mcmv_snapshot <- function(
   for (table in tables) {
     cli::cli_inform("Building MCMV table {.val {table}} using {.val {layouts[[table]]}}.")
     path <- extract_mcmv_source(sources[[table]], file.path(workspace, table))
-    adapter <- create_mcmv_table(con, path, layouts[[table]], info, table)
+    adapter <- hide_source_rows(create_mcmv_table(con, path, layouts[[table]], info, table), table)
     if (adapter$table != table) cli::cli_abort("Layout does not match requested table.")
-    source_rows <- query_snapshot_scalar(con, paste("SELECT count(*) FROM", paste0(table, "_source")))
+    source_rows <- hide_source_rows(
+      query_snapshot_scalar(con, paste("SELECT count(*) FROM", paste0(table, "_source"))), table)
     if (source_rows == 0) cli::cli_abort("MCMV source {.val {table}} has no rows.")
     parquet <- file.path(staging, paste0(table, ".parquet"))
     order <- c("state", "code_muni_6", if (table == "financing_summary") "contract_year" else "contract_date")
     fingerprint_sql <- paste0("SELECT CAST(sum(CAST(hash(",
       paste(vapply(schema[[table]], function(column) quote_snapshot_identifier(con, column$name), ""), collapse = ", "),
       ") AS HUGEINT)) AS VARCHAR) fingerprint FROM ", table)
-    source_fingerprint <- DBI::dbGetQuery(con, fingerprint_sql)$fingerprint
-    rows <- write_snapshot_parquet(con, table, parquet, order)
+    source_fingerprint <- hide_source_rows(DBI::dbGetQuery(con, fingerprint_sql)$fingerprint, table)
+    rows <- hide_source_rows(write_snapshot_parquet(con, table, parquet, order), table)
     replace_snapshot_view_with_parquet(con, table, parquet)
     parquet_rows <- query_snapshot_scalar(con, paste("SELECT count(*) FROM", table))
     parquet_fingerprint <- DBI::dbGetQuery(con, fingerprint_sql)$fingerprint

@@ -52,6 +52,10 @@ timestamps that are not at midnight, and on text in another encoding. A new
 source release that changes its format fails loudly; add a layout for it rather
 than loosening the checks.
 
+When DuckDB cannot read a row, its error quotes that row. The builder hides the
+quote, because the row can hold borrower data and the workflow logs are public.
+It reports only the line number and the column counts.
+
 ## Validation and output
 
 The output goes to `data-raw/mcmv_output/<version>/`. The builder aborts

@@ -159,7 +159,7 @@ mcmv_reference_version <- function(path) {
   reference <- as.Date(version, format = "%Y-%m-%d")
   if (is.na(reference) || !grepl("^\\d{4}-\\d{2}-\\d{2}$", version)) {
     cli::cli_abort(
-      "Expected {.field data_referencia} as DD/MM/YYYY or YYYY-MM-DD, found {.val {value}}."
+      "Expected {.field data_referencia} as DD/MM/YYYY or YYYY-MM-DD."
     )
   }
   return(version)

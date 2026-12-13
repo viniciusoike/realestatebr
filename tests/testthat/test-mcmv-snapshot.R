@@ -114,12 +114,18 @@ test_that("the November layouts reject unknown headers, wrong dates and other en
 test_that("the November summary is compared with contracts by municipality and year", {
   skip_if_not_installed("duckdb", "1.5.5")
   b <- mcmv_builder()
-  build <- function(summary_lines) {
+  build <- function(summary_lines, financing = NULL) {
+    financing_path <- test_path("fixtures/mcmv/financing_november.csv")
+    if (!is.null(financing)) {
+      lines <- readLines(financing_path, encoding = "latin1")
+      financing_path <- withr::local_tempfile(fileext = ".csv")
+      lines <- sub(financing[1], financing[2], enc2utf8(lines), fixed = TRUE)
+      writeLines(iconv(lines, "UTF-8", "latin1"), financing_path, useBytes = TRUE)
+    }
     summary_path <- withr::local_tempfile(fileext = ".csv")
     writeLines(iconv(summary_lines, "UTF-8", "latin1"), summary_path, useBytes = TRUE)
     path <- b$build_mcmv_snapshot(
-      c(financing = test_path("fixtures/mcmv/financing_november.csv"),
-        financing_summary = summary_path,
+      c(financing = financing_path, financing_summary = summary_path,
         subsidized_projects = test_path("fixtures/mcmv/projects_november.csv")),
       output_dir = withr::local_tempfile(), version = "2026-11-19",
       registry_path = test_path("../../inst/extdata/datasets.yaml"))
@@ -139,6 +145,37 @@ test_that("the November summary is compared with contracts by municipality and y
 
   expect_identical(build(sub("110.000;0", "110.001;0", matching, fixed = TRUE))$amount_mismatches, 1L)
   expect_identical(build(matching[-4])$unmatched_groups, 1L)
+
+  # A one-cent gap is within tolerance whatever its floating-point error.
+  one_cent <- sub("110.000;0", "110.000,01;0", matching, fixed = TRUE)
+  expect_identical(build(one_cent)$amount_mismatches, 0L)
+  binary_gap <- build(sub("110.000;0", "262.144,01;0", matching, fixed = TRUE),
+    financing = c("110.000;0;0;0;0", "262.144;0;0;0;0"))
+  expect_identical(binary_gap$amount_mismatches, 0L)
+  two_cents <- sub("110.000;0", "110.000,02;0", matching, fixed = TRUE)
+  expect_identical(build(two_cents)$amount_mismatches, 1L)
+})
+
+test_that("build errors never print borrower data from a malformed source row", {
+  skip_if_not_installed("duckdb", "1.5.5")
+  b <- mcmv_builder()
+  lines <- readLines(test_path("fixtures/mcmv/financing_november.csv"), encoding = "latin1")
+  # The malformed row sits beyond the rows DuckDB samples to detect the format.
+  bad_row <- sub("1980-01-01", "1981-12-31", sub("0{31}1", "SECRETHASH", lines[2]))
+  lines <- c(lines, rep(lines[2], 30000), paste0(bad_row, ";extra"))
+  financing <- withr::local_tempfile(fileext = ".csv")
+  writeLines(iconv(enc2utf8(lines), "UTF-8", "latin1"), financing, useBytes = TRUE)
+
+  error <- expect_error(b$build_mcmv_snapshot(
+    c(financing = financing, financing_summary = test_path("fixtures/mcmv/summary_november.csv"),
+      subsidized_projects = test_path("fixtures/mcmv/projects_november.csv")),
+    output_dir = withr::local_tempfile(), version = "2026-11-19",
+    registry_path = test_path("../../inst/extdata/datasets.yaml")))
+  printed <- paste(c(conditionMessage(error), format(error), utils::capture.output(print(error))), collapse = " ")
+  expect_no_match(printed, "SECRETHASH|1981-12-31")
+  expect_match(printed, "financing")
+  expect_match(printed, "30005")
+  expect_null(error$parent)
 })
 
 test_that("November defaults withhold borrower data and name it in the manifest", {
