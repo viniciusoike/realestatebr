@@ -1,5 +1,15 @@
 # Suppress R CMD check NOTEs for NSE in dplyr
-utils::globalVariables(c("price_m2"))
+utils::globalVariables(c(
+  "price_m2",
+  # IQAIW source columns
+  "city",
+  "data",
+  "latest_date",
+  "preco_medio",
+  "tipo",
+  "variacao_12m",
+  "variacao_mes"
+))
 
 .rppi_cols <- c("date", "name_muni", "index", "chg", "acum12m")
 
@@ -636,80 +646,211 @@ build_fipezap_col_names <- function() {
 #' been improved simply by adopting a hedonic methodology, without the need to
 #' mix data sources.
 #'
+#' The series come from the dataset embedded in QuintoAndar's rent index page
+#' (\url{https://www.quintoandar.com.br/newsroom/indice-de-aluguel/}). QuintoAndar
+#' revises past values, so the whole series is replaced on every download. The
+#' function raises an error if the page layout changes or if any series is more
+#' than 180 days old.
+#'
 #' @param quiet Logical. If TRUE, suppresses warnings
 #' @param max_retries Integer. Maximum retry attempts for downloads
+#' @param reference_date Date used to check that the series are recent
 #'
-#' @return Tibble with columns: date, name_muni, index, chg, acum12m, price_m2
+#' @return Tibble with columns: date, name_muni, rooms, index, chg, acum12m
 #'
 #' @keywords internal
-get_rppi_iqaiw <- function(quiet = FALSE, max_retries = 3L) {
-  url <- "https://publicfiles.data.quintoandar.com.br/indice_quintoandar_imovelweb/index_quintoandar_imovelweb_serie.csv"
-
-  dat <- download_with_retry(
-    function() {
-      readr::read_csv(url, col_types = "Dccddd", show_col_types = FALSE)
-    },
+get_rppi_iqaiw <- function(
+  quiet = FALSE,
+  max_retries = 3L,
+  reference_date = Sys.Date()
+) {
+  page <- download_with_retry(
+    download_iqaiw_page,
     max_retries = max_retries,
     quiet = quiet,
-    desc = "IQAIW CSV from QuintoAndar"
+    desc = "IQAIW page from QuintoAndar"
   )
 
-  expected_cols <- c(
-    "ts_date",
-    "city_name",
-    "house_room",
-    "est_price",
-    "chg",
-    "acum12m"
+  raw <- parse_iqaiw_page(page)
+
+  city_names <- c(
+    "bhe" = "Belo Horizonte",
+    "bsb" = "Bras\u00edlia",
+    "cur" = "Curitiba",
+    "poa" = "Porto Alegre",
+    "rio" = "Rio de Janeiro",
+    "spo" = "S\u00e3o Paulo"
   )
 
-  cols_rename <- c(
-    "date" = "ts_date",
-    "name_muni" = "city_name",
-    "rooms" = "house_room",
-    "price_m2" = "est_price"
-  )
+  unknown_cities <- setdiff(raw$city, names(city_names))
+  missing_cities <- setdiff(names(city_names), raw$city)
 
-  # City name mapping
-  convert_city_names <- function(city) {
-    vlname <- c(
-      "bhe" = "Belo Horizonte",
-      "bsb" = "Bras\u00edlia",
-      "cur" = "Curitiba",
-      "poa" = "Porto Alegre",
-      "rio" = "Rio de Janeiro",
-      "spo" = "S\u00e3o Paulo"
-    )
-    return(unname(vlname[city]))
-  }
-
-  if (!all(expected_cols %in% names(dat))) {
-    cli::cli_abort(c(
-      "x" = "IQAIW data format has changed",
-      "i" = "Expected columns: {.val {expected_cols}}",
-      "i" = "Found columns: {.val {names(dat)}}",
-      "i" = "Please check the source or contact package maintainer"
+  if (length(c(unknown_cities, missing_cities)) > 0) {
+    abort_iqaiw_format(c(
+      "Unknown city codes: {.val {unknown_cities}}",
+      "Missing city codes: {.val {missing_cities}}"
     ))
   }
 
-  iqaiw <- dat |>
-    dplyr::rename(dplyr::any_of(cols_rename)) |>
-    dplyr::filter(!is.na(price_m2))
+  iqaiw <- raw |>
+    dplyr::filter(!is.na(preco_medio)) |>
+    dplyr::mutate(
+      date = as.Date(data, format = "%Y-%m-%d"),
+      name_muni = unname(city_names[city]),
+      # Standardize with FipeZap: city totals have no `tipo`
+      rooms = dplyr::coalesce(stringr::str_extract(tipo, "^\\d+"), "total"),
+      # The page reports changes in percent
+      chg = variacao_mes / 100,
+      acum12m = variacao_12m / 100
+    )
 
-  .rppi_cols_iqaiw <- c("date", "name_muni", "rooms", "index", "chg", "acum12m")
+  if (anyNA(iqaiw$date)) {
+    abort_iqaiw_format("Some prices come without a valid date")
+  }
+  if (anyDuplicated(iqaiw[c("date", "name_muni", "rooms")]) > 0) {
+    abort_iqaiw_format("Some months are repeated within a series")
+  }
 
   iqaiw <- iqaiw |>
-    dplyr::mutate(
-      name_muni = convert_city_names(name_muni),
-      # Standardize with FipeZap
-      rooms = dplyr::if_else(rooms == "city", "total", as.character(rooms))
-    ) |>
     dplyr::arrange(name_muni, rooms, date) |>
     dplyr::mutate(
-      index = price_m2 / dplyr::first(price_m2) * 100,
+      index = preco_medio / dplyr::first(preco_medio) * 100,
       .by = c("name_muni", "rooms")
-    ) |>
-    dplyr::select(dplyr::all_of(.rppi_cols_iqaiw))
+    )
+
+  validate_iqaiw_freshness(iqaiw, reference_date)
+
+  iqaiw <- iqaiw |>
+    dplyr::select(dplyr::all_of(
+      c("date", "name_muni", "rooms", "index", "chg", "acum12m")
+    ))
 
   return(iqaiw)
+}
+
+#' Download the QuintoAndar rent index page
+#'
+#' @return The page HTML as a single string
+#' @noRd
+download_iqaiw_page <- function() {
+  response <- httr::GET(
+    "https://www.quintoandar.com.br/newsroom/indice-de-aluguel/",
+    httr::user_agent("realestatebr R package"),
+    httr::timeout(60)
+  )
+  httr::stop_for_status(response)
+
+  return(httr::content(response, as = "text", encoding = "UTF-8"))
+}
+
+#' Extract the IQAIW series embedded in the rent index page
+#'
+#' The page logs its whole dataset with `console.log()`. Other scripts log only
+#' the selected city, so the full payload is the one with `relatorios_mensais`.
+#'
+#' @param page The page HTML as a single string
+#' @return Tibble with one row per city, `tipo`, and month, in source columns
+#' @noRd
+parse_iqaiw_page <- function(page) {
+  scripts <- xml2::read_html(page) |>
+    rvest::html_elements("script") |>
+    rvest::html_text()
+
+  payload <- stringr::str_subset(
+    scripts,
+    "^\\s*console\\.log\\(.*\"relatorios_mensais\""
+  )
+
+  if (length(payload) != 1) {
+    abort_iqaiw_format("Found {length(payload)} full datasets in the page")
+  }
+
+  payload <- stringr::str_remove(payload, "^\\s*console\\.log\\(")
+  payload <- stringr::str_remove(payload, "\\);?\\s*$")
+
+  cities <- rlang::try_fetch(
+    jsonlite::fromJSON(payload),
+    error = function(cnd) {
+      abort_iqaiw_format("The embedded JSON is invalid", parent = cnd)
+    }
+  )
+
+  # Check each table before binding, which would fill a missing column with NA
+  expected_cols <- c("data", "preco_medio", "variacao_mes", "variacao_12m")
+  missing_cols <- purrr::map(cities, function(city) {
+    c(
+      setdiff(expected_cols, names(city$series_historicas$cidade)),
+      setdiff(c(expected_cols, "tipo"), names(city$series_historicas$tipologia))
+    )
+  })
+  missing_cols <- unique(unlist(missing_cols))
+
+  if (length(missing_cols) > 0) {
+    abort_iqaiw_format("Missing columns: {.val {missing_cols}}")
+  }
+
+  series <- purrr::map(cities, function(city) {
+    dplyr::bind_rows(city$series_historicas)
+  })
+
+  return(tibble::as_tibble(dplyr::bind_rows(series, .id = "city")))
+}
+
+#' Validate that every IQAIW series is recent
+#'
+#' The previous source, a CSV file, stopped updating without any error.
+#'
+#' @param iqaiw Tibble with `date`, `name_muni`, and `rooms`
+#' @param reference_date Date used to calculate freshness
+#' @param max_age_days Maximum acceptable age in days
+#' @return Invisibly returns `TRUE`; otherwise, raises an error
+#' @noRd
+validate_iqaiw_freshness <- function(
+  iqaiw,
+  reference_date,
+  max_age_days = 180
+) {
+  cutoff_date <- as.Date(reference_date) - max_age_days
+
+  stale <- iqaiw |>
+    dplyr::summarise(
+      latest_date = max(date),
+      .by = c("name_muni", "rooms")
+    ) |>
+    dplyr::filter(latest_date < cutoff_date)
+
+  if (nrow(stale) > 0) {
+    stale_series <- paste0(stale$name_muni, " (", stale$rooms, ")")
+    cli::cli_abort(c(
+      "IQAIW data is older than {max_age_days} days.",
+      "x" = "Stale series: {.val {stale_series}}",
+      "i" = "Use {.code source = \"github\"} to get the last published data."
+    ))
+  }
+
+  return(invisible(TRUE))
+}
+
+#' Raise the error for an unexpected IQAIW page
+#'
+#' @param details Character vector of cli messages that describe the problem
+#' @param parent Optional parent condition
+#' @param .envir Environment used to interpolate `details`
+#' @noRd
+abort_iqaiw_format <- function(
+  details,
+  parent = NULL,
+  .envir = rlang::caller_env()
+) {
+  names(details) <- rep("x", length(details))
+
+  cli::cli_abort(
+    c(
+      "IQAIW data format has changed.",
+      details,
+      "i" = "Please check the source or contact the package maintainer."
+    ),
+    parent = parent,
+    .envir = .envir
+  )
 }
