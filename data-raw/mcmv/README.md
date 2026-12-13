@@ -6,7 +6,7 @@ headers and types but keeps source rows, labels, duplicates, and missing
 values.
 
 Run the builder from the package root. Each input is a CSV, ZIP, or RAR file.
-The `layouts` argument defaults to the July 2026 formats; pass it explicitly
+The `layouts` argument defaults to the November 2026 formats; pass it explicitly
 for other releases.
 
 ```r
@@ -14,11 +14,11 @@ source("data-raw/mcmv/build_snapshot.R")
 
 manifest <- build_mcmv_snapshot(
   sources = c(
-    financing = "data-raw/backlog/fgts/mcmv_financ_analitico_20260724.csv",
-    financing_summary = "data-raw/backlog/fgts/mcmv_financ_sintetico_20260724_v2.csv",
-    subsidized_projects = "data-raw/backlog/fgts/mcmv_subsidiado_20260630.csv"
+    financing = "data-raw/backlog/fgts/view_dados_abertos_fgts_analitico_20261127.zip",
+    financing_summary = "data-raw/backlog/fgts/view_dados_abertos_fgts_sintetico_20261130.zip",
+    subsidized_projects = "data-raw/backlog/fgts/view_dados_abertos_ogu_20261127.zip"
   ),
-  version = "2026-07-24"
+  version = "2026-11-19"
 )
 ```
 
@@ -27,20 +27,30 @@ reconciliation, and project accounting observed for the July 2026 inputs.
 
 ## Layouts
 
-The Ministry changes column sets and number formats between releases, and
-headers alone do not reveal the number format. Each layout in
-`mcmv_layouts()` therefore declares its headers and its format.
+The Ministry changes column sets, number and date formats, and text encoding
+between releases, and headers alone do not reveal them. Each layout in
+`mcmv_layouts()` therefore declares its headers and its formats.
 
 | Table | Layouts |
 |---|---|
-| `financing` | `financing_legacy`, `financing_march`, `financing_july` |
-| `financing_summary` | `summary_annual`, `summary_monthly` |
-| `subsidized_projects` | `projects_march`, `projects_june` |
+| `financing` | `financing_legacy`, `financing_march`, `financing_july`, `financing_november` |
+| `financing_summary` | `summary_annual`, `summary_monthly`, `summary_november` |
+| `subsidized_projects` | `projects_march`, `projects_june`, `projects_november` |
+
+The November files are ISO-8859-1 and the earlier ones are UTF-8. The Parquet
+files are always UTF-8.
+
+A layout also lists its `unpublished` headers, which the builder expects but
+never writes. These are `hash_contrato`, `dt_termino_obra`, and
+`dte_nascimento`. Borrower birth dates are withheld for privacy under every
+layout, so `birth_date` is always `NULL`. The column itself must stay, because
+released package versions reject any change to the Parquet schema.
 
 The builder reads every column as text, then converts it according to the
-layout. It aborts on unexpected headers, on values that fail to parse, and on
-timestamps that are not at midnight. A new source release that changes its
-format fails loudly; add a layout for it rather than loosening the checks.
+layout. It aborts on unexpected headers, on values that fail to parse, on
+timestamps that are not at midnight, and on text in another encoding. A new
+source release that changes its format fails loudly; add a layout for it rather
+than loosening the checks.
 
 ## Validation and output
 
@@ -53,7 +63,7 @@ registry.
 The manifest records the following for each table.
 
 - Source URL, file hashes, layout, and number format.
-- Columns absent from the release.
+- Columns absent from the release, and source columns left unpublished.
 - Row counts, reference dates, and file checksums.
 - A profile of missing values, duplicates, and value ranges.
 
@@ -88,10 +98,11 @@ empty, the workflow uses the `data_referencia` date inside the financing file.
 
 ## Discovering new releases
 
-File names change irregularly between releases (`mcmv_subsidiado_202606302.zip`,
-`mcmv_financ_sintetico_20260724_v2.zip`), so their dates are not reliable.
-`discover_sources.R` instead matches three stable prefixes among the landing
-page's links and requires exactly one link per table.
+The dates in file names differ from the reference dates inside the files.
+`discover_sources.R` matches one name prefix per table among the landing page's
+links. When a prefix matches several files, it takes the newest and warns. The
+prefixes last changed in November 2026, to `view_dados_abertos_`. Discovery
+fails when a prefix matches nothing.
 
 The weekly `Discover MCMV Sources` workflow compares the discovered URLs with
 those in the latest published manifest. When they differ, it starts an

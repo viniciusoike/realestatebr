@@ -12,28 +12,44 @@ mcmv_layouts <- function(info) {
   march["state"] <- "mcmv_fgts_txt_uf"
   july <- legacy[!names(legacy) %in% c("birth_date", "project_name")]
   july["state"] <- "mcmv_fgts_txt_uf"
+  november <- c(hash_contrato = "hash_contrato", legacy[names(legacy) != "project_name"])
+  november[c("state", "subsidy_fgts_interest", "subsidy_ogu_interest")] <- c(
+    "mcmv_fgts_txt_uf", "vlr_subsidio_equilibrio_fgts", "vlr_subsidio_equilibrio_ogu")
   annual <- canonical$financing_summary[!names(canonical$financing_summary) %in%
     c("region", "contract_month", "income_band")]
   annual["state"] <- "txt_uf"
   annual["contract_year"] <- "num_ano_financiamento"
-  adapter <- function(table, columns, locale, grain) {
-    return(list(table = table, columns = columns, locale = locale, grain = grain))
+  projects_november <- c(canonical$subsidized_projects, dt_termino_obra = "dt_termino_obra")
+  # `unpublished` names source headers that are expected but never published.
+  adapter <- function(table, columns, locale, grain, unpublished = character(),
+                      iso_dates = FALSE, encoding = "utf-8") {
+    return(list(table = table, columns = columns, locale = locale, grain = grain,
+      unpublished = unpublished, iso_dates = iso_dates, encoding = encoding))
   }
   return(list(
-    financing_legacy = adapter("financing", legacy, "br", "financing observation"),
-    financing_march = adapter("financing", march, "decimal", "financing observation"),
+    financing_legacy = adapter("financing", legacy, "br", "financing observation",
+      unpublished = "dte_nascimento"),
+    financing_march = adapter("financing", march, "decimal", "financing observation",
+      unpublished = "dte_nascimento"),
     financing_july = adapter("financing", july, "br", "financing observation"),
+    financing_november = adapter("financing", november, "br", "financing observation",
+      unpublished = c("hash_contrato", "dte_nascimento"), iso_dates = TRUE, encoding = "latin-1"),
     summary_annual = adapter("financing_summary", annual, "br", "municipality/year"),
+    summary_november = adapter("financing_summary", annual, "br", "municipality/year",
+      iso_dates = TRUE, encoding = "latin-1"),
     summary_monthly = adapter("financing_summary", canonical$financing_summary,
       "decimal", "municipality/year/month/income_band"),
     projects_march = adapter("subsidized_projects", canonical$subsidized_projects,
       "decimal", "published project record"),
     projects_june = adapter("subsidized_projects", canonical$subsidized_projects,
-      "br", "published project record")
+      "br", "published project record"),
+    projects_november = adapter("subsidized_projects", projects_november,
+      "br", "published project record", unpublished = "dt_termino_obra", encoding = "latin-1")
   ))
 }
 
-# Input is always text; locale is a declared part of the adapter, not guessed.
+# Input is always text; locale, date format and encoding are declared parts of
+# the adapter, not guessed. DuckDB aborts on bytes outside the declared encoding.
 create_mcmv_table <- function(connection, path, layout, info, view) {
   adapter <- mcmv_layouts(info)[[layout]]
   if (is.null(adapter)) cli::cli_abort("Unrecognized MCMV layout {.val {layout}}.")
@@ -42,7 +58,7 @@ create_mcmv_table <- function(connection, path, layout, info, view) {
   raw <- paste0(view, "_source")
   DBI::dbExecute(connection, paste0("CREATE OR REPLACE VIEW ", qi(raw),
     " AS SELECT * FROM read_csv(", qs(path),
-    ", delim = ';', header = true, all_varchar = true, strict_mode = true, nullstr = '')"))
+    ", delim = ';', header = true, all_varchar = true, strict_mode = true, nullstr = '', encoding = ", qs(adapter$encoding), ")"))
   actual <- DBI::dbGetQuery(connection, paste("DESCRIBE", qi(raw)))$column_name
   if (!identical(actual, unname(adapter$columns))) {
     cli::cli_abort("Source headers changed for MCMV layout {.val {layout}}.")
@@ -72,11 +88,13 @@ create_mcmv_table <- function(connection, path, layout, info, view) {
         checks <- c(checks, paste0("(", value, " IS NOT NULL AND length(", parsed, ") <> 6)"))
       }
     } else if (type == "DATE") {
-      format <- if (target == "reference_date" || adapter$table == "subsidized_projects") "%d/%m/%Y" else if (target == "birth_date") "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S.%g"
+      format <- if (adapter$iso_dates) "%Y-%m-%d" else if (target == "reference_date" || adapter$table == "subsidized_projects") "%d/%m/%Y" else if (target == "birth_date") "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S.%g"
       parsed <- paste0("try_strptime(", value, ", ", qs(format), ")")
-      checks <- c(checks, paste0("(", value, " IS NOT NULL AND (", parsed,
-        " IS NULL OR CAST(", parsed, " AS TIME) <> TIME '00:00:00'))"))
+      # DuckDB reads a two-digit year literally, so "26" would become year 26.
+      checks <- c(checks, paste0("(", value, " IS NOT NULL AND (", parsed, " IS NULL OR year(",
+        parsed, ") < 1000 OR CAST(", parsed, " AS TIME) <> TIME '00:00:00'))"))
     }
+    if (src %in% adapter$unpublished) parsed <- "NULL"
     expressions <- c(expressions, paste0("CAST(", parsed, " AS ", type, ") AS ", qi(target)))
   }
   invalid <- query_snapshot_scalar(connection, paste0("SELECT count(*) FROM ", qi(raw), " WHERE ", paste(checks, collapse = " OR ")))
@@ -174,8 +192,8 @@ reconcile_mcmv <- function(connection, monthly) {
 
 build_mcmv_snapshot <- function(
   sources,
-  layouts = c(financing = "financing_july", financing_summary = "summary_monthly",
-    subsidized_projects = "projects_june"),
+  layouts = c(financing = "financing_november", financing_summary = "summary_november",
+    subsidized_projects = "projects_november"),
   output_dir = "data-raw/mcmv_output", version = as.character(Sys.Date()),
   registry_path = "inst/extdata/datasets.yaml", source_urls = NULL,
   source_license = "Unconfirmed; publication requires an explicit license review",
@@ -247,7 +265,8 @@ build_mcmv_snapshot <- function(
       extracted_csv = snapshot_file_metadata(path), layout = layouts[[table]],
       numeric_locale = adapter$locale, source_rows = source_rows,
       source_columns = as.list(unname(adapter$columns)),
-      available_columns = as.list(names(adapter$columns)),
+      available_columns = as.list(names(adapter$columns)[!adapter$columns %in% adapter$unpublished]),
+      unpublished_columns = as.list(adapter$unpublished),
       absent_columns = as.list(setdiff(actual$column_name, names(adapter$columns)))))
   }
   accounting <- DBI::dbGetQuery(con, "SELECT

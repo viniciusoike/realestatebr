@@ -1,6 +1,8 @@
 # realestatebr (development version)
 
 * Added four series to `get_dataset("fgv_ibre")`: seasonally adjusted construction capacity utilization (`nuci_sa`) and the consumer confidence index with its current-situation and expectations components (`icc`, `isa_icc`, `ie_icc`). The `name_series` of `nuci` now states that it is not seasonally adjusted. `source = "fresh"` now returns the copy bundled with the package instead of the GitHub release.
+* Documented that `birth_date` in `query_dataset("mcmv")` is always missing. Snapshots withhold borrower birth dates for privacy, even when the source publishes them.
+* Added support for the November 2026 source files to the `mcmv` snapshot builder and its weekly source check.
 
 # realestatebr 1.3.0
 
