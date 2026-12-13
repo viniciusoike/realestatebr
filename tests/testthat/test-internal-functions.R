@@ -10,6 +10,9 @@ test_that("materialized datasets have internal_function fields", {
     if ((dataset_info$access_mode %||% "materialized") != "materialized") {
       next
     }
+    if (isTRUE(dataset_info$cache_only)) {
+      next
+    }
 
     expect_true(
       !is.null(dataset_info$internal_function) &&
@@ -36,7 +39,6 @@ test_that("internal functions have consistent parameter interface", {
     "get_abrainc_indicators",
     "get_bcb_realestate",
     "get_bcb_series",
-    "get_secovi",
     "get_rppi_bis"
   )
 

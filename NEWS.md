@@ -1,6 +1,8 @@
 # realestatebr (development version)
 
 * Added four series to `get_dataset("fgv_ibre")`: seasonally adjusted construction capacity utilization (`nuci_sa`) and the consumer confidence index with its current-situation and expectations components (`icc`, `isa_icc`, `ie_icc`). The `name_series` of `nuci` now states that it is not seasonally adjusted. `source = "fresh"` now returns the copy bundled with the package instead of the GitHub release.
+* Froze `get_dataset("secovi")` and `get_dataset("rppi", table = "secovi_sp")` at their last published snapshots because SECOVI-SP retired the source pages. Both keep their columns and say that the data is no longer updated. `?secovi` lists where each series ends.
+* Removed the SECOVI-SP scraper. `source = "fresh"` now raises an error for these two tables.
 
 # realestatebr 1.3.0
 

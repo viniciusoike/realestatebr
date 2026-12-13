@@ -16,16 +16,21 @@
 #'
 #' @details
 #' * **Source**: SECOVI-SP - Sindicato da Habitação
-#' * **URL**: <https://indiceseconomicos.secovi.com.br>
+#' * **URL**: <https://datasecovisp.com.br/pesquisas>
 #' * **Geography**: São Paulo
-#' * **Frequency**: monthly
-#' * **Coverage**: 2004-present (varies by category)
+#' * **Frequency**: monthly (no longer updated)
+#' * **Coverage**: 1993 to August 2026 (varies by variable)
 #' * **Access mode**: `materialized`
 #' * **Tables**: `"condo"`, `"rent"`, `"launch"`, `"sale"` (default: `"all"`)
 #'
 #' Regional classifications are specific to the São Paulo metropolitan area.
-#' SECOVI no longer publishes indicators 25 (`launches_rmsp`) and 118
-#' (`sales_rmsp`), so they are not returned.
+#' SECOVI-SP retired the pages behind this dataset, so the data is frozen at
+#' its last snapshot and `source = "fresh"` is not available. The series end
+#' in July 2026 (`supply`, `launches`, `sales`, and `sales_1rooms` to
+#' `sales_4rooms`), August 2026 (`icon`), December 2025 (`default_condominio`
+#' and `acao_locaticia`), and July 2024 (`rent_price` and
+#' `tipos_de_garantia`). The URL above is the SECOVI-SP site that replaced
+#' those pages.
 #'
 #' @section Columns:
 #' All tables share the structure below; the `table` argument filters which

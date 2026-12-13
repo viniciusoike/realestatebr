@@ -26,7 +26,8 @@
 #'   \describe{
 #'     \item{"auto"}{Use the in-session memo if available, otherwise GitHub releases, otherwise fresh download (default).}
 #'     \item{"github"}{Pre-processed asset from the package's GitHub release.}
-#'     \item{"fresh"}{Fresh download from the original source.}
+#'     \item{"fresh"}{Fresh download from the original source. Not available
+#'       for data served only from the release, such as \link{secovi}.}
 #'   }
 #'   Use \code{\link{clear_session_cache}} to drop the in-session memo.
 #' @param date_start,date_end Optional first and last dates to retain, as a
@@ -172,6 +173,14 @@ get_dataset <- function(
 
   if (!is.null(data) && !quiet) {
     show_import_message(name, table_info, result$tier)
+
+    frozen_reason <- get_cache_only_entry(
+      dataset_info,
+      resolved_table
+    )$frozen_reason
+    if (!is.null(frozen_reason)) {
+      cli::cli_inform(c("!" = "{frozen_reason}"))
+    }
   }
 
   return(data)
@@ -197,6 +206,7 @@ get_dataset_with_fallback <- function(
   }
 
   errors <- list()
+  cache_only <- get_cache_only_entry(dataset_info, table)
 
   result <- rlang::try_fetch(
     get_dataset_from_source(
@@ -209,7 +219,7 @@ get_dataset_with_fallback <- function(
     ),
     error = function(cnd) {
       errors$github <<- cnd$message
-      if (!quiet && !isTRUE(dataset_info$cache_only)) {
+      if (!quiet && is.null(cache_only)) {
         cli::cli_warn(
           "GitHub release unavailable for {name}, downloading from the
            original source."
@@ -223,17 +233,16 @@ get_dataset_with_fallback <- function(
     return(result)
   }
 
-  # Cache-only datasets are never rebuilt from the source: the release
-  # snapshot is the only delivery, and running the maintainer's build is
-  # not an option for users, so no source='fresh' advice here either.
-  if (isTRUE(dataset_info$cache_only)) {
-    cli::cli_abort(c(
-      "Dataset {.val {name}} is built by the data-raw pipeline and is \\
-       served only from the release cache.",
-      "x" = "GitHub release: {errors$github %||% 'Not attempted'}",
-      "i" = "Update the package or retry later: the release carries the \\
-             rebuilt snapshot. No fresh download of this dataset exists."
-    ))
+  # Cache-only data is never rebuilt from the source: the release snapshot
+  # is the only delivery, so no source='fresh' advice here either.
+  if (!is.null(cache_only)) {
+    abort_cache_only(
+      name,
+      table,
+      cache_only,
+      advice = "Update the package or retry later.",
+      github_error = errors$github %||% "Not attempted"
+    )
   }
 
   result <- rlang::try_fetch(
@@ -336,7 +345,9 @@ get_from_github_cache <- function(name, dataset_info, table, quiet = FALSE) {
   if (is.null(data)) {
     cli::cli_abort(c(
       "Dataset '{name}' not found in GitHub release",
-      "i" = "Try source='fresh' to download from the original source"
+      "i" = if (is.null(get_cache_only_entry(dataset_info, table))) {
+        "Try source='fresh' to download from the original source"
+      }
     ))
   }
 
@@ -359,15 +370,16 @@ get_from_internal_function <- function(
   quiet = FALSE,
   ...
 ) {
-  # Cache-only datasets have no fresh path at all: the fresh request must
-  # name the pipeline and the release cache instead of a missing function.
-  if (isTRUE(dataset_info$cache_only)) {
-    cli::cli_abort(c(
-      "Dataset {.val {name}} is built by the data-raw pipeline and is \\
-       only served from the release cache.",
-      "i" = "There is no fresh download to run; the data-raw pipeline \\
-             rebuilds it from files that are never in the repository."
-    ))
+  # Cache-only data has no fresh path at all: the fresh request must name
+  # the reason and the release cache instead of a missing function.
+  cache_only <- get_cache_only_entry(dataset_info, table)
+  if (!is.null(cache_only)) {
+    abort_cache_only(
+      name,
+      table,
+      cache_only,
+      advice = "Use the default source, {.code source = \"auto\"}."
+    )
   }
 
   internal_function <- dataset_info$dataset_function
@@ -393,6 +405,55 @@ get_from_internal_function <- function(
   data <- do.call(func, args)
 
   return(data)
+}
+
+#' Find the registry entry that makes a table cache-only
+#'
+#' `cache_only` applies to a whole dataset or to one of its tables. An entry
+#' with a `frozen_reason` holds data that its source no longer updates.
+#'
+#' @return The dataset or table entry, or `NULL` when a fresh download exists.
+#' @noRd
+get_cache_only_entry <- function(dataset_info, table) {
+  if (isTRUE(dataset_info$cache_only)) {
+    return(dataset_info)
+  }
+
+  table_info <- if (!is.null(table)) dataset_info$categories[[table]]
+  if (isTRUE(table_info$cache_only)) {
+    return(table_info)
+  }
+
+  return(NULL)
+}
+
+#' Abort because a table is served only from the release cache
+#'
+#' @noRd
+abort_cache_only <- function(
+  name,
+  table,
+  cache_only,
+  advice,
+  github_error = NULL
+) {
+  reason <- cache_only$frozen_reason %||%
+    "The data-raw pipeline builds it from files that are never in the
+     repository."
+
+  cli::cli_abort(
+    c(
+      if (is.null(table)) {
+        "{name} is served only from the release cache."
+      } else {
+        "{name} table {.val {table}} is served only from the release cache."
+      },
+      "x" = if (!is.null(github_error)) "GitHub release: {github_error}",
+      "i" = "{reason}",
+      "i" = advice
+    ),
+    call = rlang::caller_env()
+  )
 }
 
 #' Normalize a date filter supplied to `get_dataset()`.
@@ -635,7 +696,6 @@ supports_table_all <- function(func_name) {
     "get_abecip_indicators",
     "get_abrainc_indicators",
     "get_bcb_realestate",
-    "get_secovi",
     "get_rppi_bis",
     "get_bcb_series",
     "get_fgv_ibre",

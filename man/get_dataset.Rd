@@ -33,7 +33,8 @@ stack their tables, such as \code{bcb_series}, \code{bcb_realestate}, \code{rppi
 \describe{
 \item{"auto"}{Use the in-session memo if available, otherwise GitHub releases, otherwise fresh download (default).}
 \item{"github"}{Pre-processed asset from the package's GitHub release.}
-\item{"fresh"}{Fresh download from the original source.}
+\item{"fresh"}{Fresh download from the original source. Not available
+for data served only from the release, such as \link{secovi}.}
 }
 Use \code{\link{clear_session_cache}} to drop the in-session memo.}
 
