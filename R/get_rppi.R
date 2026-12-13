@@ -119,8 +119,7 @@ get_rppi <- function(
     "igmi",
     "iqa",
     "iqaiw",
-    "ivar",
-    "secovi_sp"
+    "ivar"
   )
   validate_dataset_params(
     table = table,
@@ -136,8 +135,7 @@ get_rppi <- function(
     igmi = get_rppi_igmi,
     iqa = get_rppi_iqa,
     iqaiw = get_rppi_iqaiw,
-    ivar = get_rppi_ivar,
-    secovi_sp = get_rppi_secovi_sp
+    ivar = get_rppi_ivar
   )
 
   if (table %in% names(rppi_fns)) {
@@ -467,36 +465,6 @@ get_rppi_ivar <- function(quiet = FALSE, max_retries = 3L) {
     dplyr::select(dplyr::all_of(.rppi_cols))
 
   return(ivar)
-}
-
-#' Get Secovi-SP Rent Index
-#'
-#' @details
-#' Secovi-SP rent price index for Sao Paulo. Wrapper around get_secovi() that
-#' extracts and formats rent price data as RPPI.
-#'
-#' @param quiet Logical. If TRUE, suppresses warnings
-#' @param max_retries Integer. Maximum retry attempts
-#'
-#' @return Tibble with columns: date, name_muni, index, chg, acum12m
-#'
-#' @keywords internal
-get_rppi_secovi_sp <- function(quiet = FALSE, max_retries = 3L) {
-  dat <- get_secovi(
-    table = "rent",
-    quiet = quiet,
-    max_retries = max_retries
-  )
-
-  # Get fresh data via get_secovi
-  secovi <- dat |>
-    dplyr::filter(name == "indice_de_locacao_residencial") |>
-    dplyr::rename(index = value) |>
-    dplyr::mutate(name_muni = "S\u00e3o Paulo") |>
-    dplyr::select(date, name_muni, index) |>
-    calculate_rppi_changes(index_col = "index")
-
-  return(secovi)
 }
 
 #' Get FipeZap RPPI

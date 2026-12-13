@@ -182,12 +182,11 @@ datasets:
     name_pt: "Dados do Mercado Imobiliário SECOVI-SP"
     description: "São Paulo real estate market indicators including condominium fees, rentals, launches, and sales"
     source: "SECOVI-SP - Sindicato da Habitação"
-    url: "https://indiceseconomicos.secovi.com.br"
+    url: "https://datasecovisp.com.br/pesquisas"
     geography: "São Paulo"
-    frequency: "monthly"
-    coverage: "2004-present (varies by category)"
-    update_schedule: "weekly"
-    warn_after_days: 14
+    frequency: "monthly (no longer updated)"
+    coverage: "1993 to August 2026 (varies by variable)"
+    update_schedule: "frozen"
     categories:
       condo:
         name: "Condominium Fees"
@@ -207,12 +206,12 @@ datasets:
       variable: "Indicator within the category (e.g. icon, default_condominio, acao_locaticia)."
       name: "Breakdown dimension of the indicator (region, property type, or total)."
       value: "Indicator value; unit varies by variable."
-    internal_function: "fetch_secovi"
-    dataset_function: "get_secovi"
     data_type: "tibble"
     cached_file: "secovi_sp.rds"
+    cache_only: true
+    frozen_reason: "SECOVI-SP retired the source pages, so this data is frozen and no longer updated."
     default_table: "all"
-    translation_notes: "Regional classifications are specific to the São Paulo metropolitan area. SECOVI no longer publishes indicators 25 (`launches_rmsp`) and 118 (`sales_rmsp`), so they are not returned."
+    translation_notes: "Regional classifications are specific to the São Paulo metropolitan area. SECOVI-SP retired the pages behind this dataset, so the data is frozen at its last snapshot and `source = \"fresh\"` is not available. The series end in July 2026 (`supply`, `launches`, `sales`, and `sales_1rooms` to `sales_4rooms`), August 2026 (`icon`), December 2025 (`default_condominio` and `acao_locaticia`), and July 2024 (`rent_price` and `tipos_de_garantia`). The URL above is the SECOVI-SP site that replaced those pages."
     
   cement:
     name: "SNIC Cement: Apparent Consumption and Production"
@@ -608,10 +607,12 @@ datasets:
           acum12m: "Accumulated 12-month change of the index."
       secovi_sp:
         name: "SECOVI-SP Index"
-        description: "São Paulo real estate syndicate index"
-        type: "both"
+        description: "Residential rent index from December 2004 to July 2024. SECOVI-SP retired the source pages, so this table is frozen and `source = \"fresh\"` is not available"
+        type: "rent"
         coverage: "São Paulo"
         source: "SECOVI-SP"
+        cache_only: true
+        frozen_reason: "SECOVI-SP retired the source pages, so this data is frozen and no longer updated."
         columns:
           date: "Reference month."
           name_muni: "City name (São Paulo)."
@@ -716,22 +717,22 @@ datasets:
 
 
   fgv_ibre:
-    name: "FGV IBRE Real Estate Indicators"
-    name_pt: "Indicadores Imobiliários FGV IBRE"
-    description: "Real estate market indicators from Fundação Getulio Vargas IBRE"
+    name: "FGV IBRE Construction, Rent, and Consumer Indicators"
+    name_pt: "Indicadores FGV IBRE de Construção, Aluguel e Consumidor"
+    description: "Monthly indicators from Fundação Getulio Vargas IBRE: construction confidence and capacity utilization, INCC construction costs, IVAR residential rents, and consumer confidence"
     source: "FGV IBRE"
     url: "https://portalibre.fgv.br"
     geography: "Brazil"
     frequency: "monthly"
-    coverage: "2010-present"
+    coverage: "1996-present"
     columns:
       date: "Reference month."
-      name_simplified: "Short series identifier (e.g. incc_brasil_di, ivar_brazil, ic_cst)."
+      name_simplified: "Short series identifier (e.g. incc_brasil_di, ivar_brazil, ic_cst, nuci_sa, icc)."
       value: "Series value."
       name_series: "Full series name in Portuguese."
       code_series: "FGV series code."
       unit: "Unit of the series (index, percent, or indicator)."
-      source: "FGV survey of origin (e.g. FGV-INCC, FGV-SONDA)."
+      source: "FGV survey of origin: FGV-INCC for construction costs, FGV-SONDA for the construction and consumer confidence indices, and FGV for IVAR and capacity utilization."
     internal_function: "fetch_fgv"
     dataset_function: "get_fgv_ibre"
     data_type: "tibble"
@@ -957,9 +958,9 @@ datasets:
           property_type: "Source property-type label, preserving capitalization variants."
           fgts_account_holder: "Source FGTS account-holder code, retained as character; not a Boolean."
           amortization_system: "Source amortization-system label."
-          birth_date: "Reported borrower birth date; unpublished in July analytical layout."
+          birth_date: "Always missing: the package withholds borrower birth dates for privacy."
           income_band: "Source income-band label or code; no undocumented code crosswalk is applied."
-          project_name: "Source development name; unpublished in July financing layout."
+          project_name: "Source development name; unpublished in the July and November financing layouts."
           sex: "Source sex code; unpublished in March analytical layout."
         source_columns:
           data_referencia: {name: "reference_date", type: "DATE", unit: "calendar date"}
@@ -988,7 +989,7 @@ datasets:
       financing_summary:
         name: "Financing Summary"
         description: "Official totals by municipality, year, month, and income band"
-        grain: "municipality/year/month/income band; historical annual municipality/year"
+        grain: "municipality/year/month/income band; annual summaries use municipality/year"
         columns:
           reference_date: "Reference date reported inside the source; not retrieval or publication date."
           code_muni_6: "Six-digit IBGE municipality identifier without its check digit."

@@ -99,7 +99,9 @@
 #' }
 #'
 #' @section Table "secovi_sp" (SECOVI-SP Index):
-#' São Paulo real estate syndicate index.
+#' Residential rent index from December 2004 to July 2024. SECOVI-SP retired
+#' the source pages, so this table is frozen and `source = "fresh"` is not
+#' available.
 #' Coverage: São Paulo.
 #'
 #' \describe{

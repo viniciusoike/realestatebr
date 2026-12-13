@@ -67,8 +67,7 @@ usethis::use_data(real_estate_symbols, internal = TRUE, overwrite = TRUE)
 usethis::use_data(dim_state, internal = TRUE, overwrite = TRUE)
 
 source("data-raw/abecip_cgi.R")
-source("data-raw/fgv_clean.R")
-
-
 usethis::use_data(abecip_cgi, internal = TRUE, overwrite = TRUE)
-usethis::use_data(fgv_data, internal = TRUE, overwrite = TRUE)
+
+# Last: each internal use_data() rewrites R/sysdata.rda, which must hold fgv_data
+source("data-raw/fgv_clean.R")

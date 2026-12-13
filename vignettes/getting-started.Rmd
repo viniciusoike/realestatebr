@@ -300,3 +300,8 @@ The available datasets are listed below.
 | `rppi` | FIPE/ZAP, IVG-R, IGMI-R, IQA, IQAIW, IVAR, SECOVI-SP | `sale`, `rent`, `all`, `fipezap`, `ivgr`, `igmi`, `iqa`, `iqaiw`, `ivar`, `secovi_sp` |
 | `rppi_bis` | Bank for International Settlements | `selected`, `detailed_monthly`, `detailed_quarterly`, `detailed_annual`, `detailed_halfyearly` |
 | `secovi` | SECOVI-SP | `condo`, `rent`, `launch`, `sale` |
+
+SECOVI-SP retired the pages behind `secovi` and the `secovi_sp` table of
+`rppi`, so both are frozen and no longer updated. The `secovi` series end
+between July 2024 and August 2026 (see `?secovi`), and `secovi_sp` ends in
+July 2024.

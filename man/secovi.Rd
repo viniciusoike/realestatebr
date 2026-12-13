@@ -19,17 +19,22 @@ secovi_condo <- get_dataset("secovi", table = "condo")
 \details{
 \itemize{
 \item \strong{Source}: SECOVI-SP - Sindicato da Habitação
-\item \strong{URL}: \url{https://indiceseconomicos.secovi.com.br}
+\item \strong{URL}: \url{https://datasecovisp.com.br/pesquisas}
 \item \strong{Geography}: São Paulo
-\item \strong{Frequency}: monthly
-\item \strong{Coverage}: 2004-present (varies by category)
+\item \strong{Frequency}: monthly (no longer updated)
+\item \strong{Coverage}: 1993 to August 2026 (varies by variable)
 \item \strong{Access mode}: \code{materialized}
 \item \strong{Tables}: \code{"condo"}, \code{"rent"}, \code{"launch"}, \code{"sale"} (default: \code{"all"})
 }
 
 Regional classifications are specific to the São Paulo metropolitan area.
-SECOVI no longer publishes indicators 25 (\code{launches_rmsp}) and 118
-(\code{sales_rmsp}), so they are not returned.
+SECOVI-SP retired the pages behind this dataset, so the data is frozen at
+its last snapshot and \code{source = "fresh"} is not available. The series end
+in July 2026 (\code{supply}, \code{launches}, \code{sales}, and \code{sales_1rooms} to
+\code{sales_4rooms}), August 2026 (\code{icon}), December 2025 (\code{default_condominio}
+and \code{acao_locaticia}), and July 2024 (\code{rent_price} and
+\code{tipos_de_garantia}). The URL above is the SECOVI-SP site that replaced
+those pages.
 }
 \section{Columns}{
 

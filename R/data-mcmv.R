@@ -53,9 +53,9 @@
 #'   \item{property_type}{Source property-type label, preserving capitalization variants.}
 #'   \item{fgts_account_holder}{Source FGTS account-holder code, retained as character; not a Boolean.}
 #'   \item{amortization_system}{Source amortization-system label.}
-#'   \item{birth_date}{Reported borrower birth date; unpublished in July analytical layout.}
+#'   \item{birth_date}{Always missing: the package withholds borrower birth dates for privacy.}
 #'   \item{income_band}{Source income-band label or code; no undocumented code crosswalk is applied.}
-#'   \item{project_name}{Source development name; unpublished in July financing layout.}
+#'   \item{project_name}{Source development name; unpublished in the July and November financing layouts.}
 #'   \item{sex}{Source sex code; unpublished in March analytical layout.}
 #' }
 #'

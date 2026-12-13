@@ -37,21 +37,24 @@ test_that("discovery finds one data file per table on the landing page", {
   d <- mcmv_discovery()
   urls <- d$discover_mcmv_sources(landing_html())
   expect_named(urls, c("financing", "financing_summary", "subsidized_projects"))
-  expect_match(urls[["financing"]], "/mcmv_financ_analitico_20260724[.]zip$")
+  expect_match(
+    urls[["financing"]],
+    "/view_dados_abertos_fgts_analitico_20261127[.]zip$"
+  )
   expect_match(
     urls[["financing_summary"]],
-    "/mcmv_financ_sintetico_20260724_v2[.]zip$"
+    "/view_dados_abertos_fgts_sintetico_20261130[.]zip$"
   )
   expect_match(
     urls[["subsidized_projects"]],
-    "/mcmv_subsidiado_202606302[.]zip$"
+    "/view_dados_abertos_ogu_20261127[.]zip$"
   )
 })
 
 test_that("discovery ignores repeated links to the same file", {
   d <- mcmv_discovery()
   html <- landing_html()
-  repeated <- grep("mcmv_financ_analitico_", html, value = TRUE)
+  repeated <- grep("view_dados_abertos_fgts_analitico_", html, value = TRUE)
   urls <- d$discover_mcmv_sources(c(html[1:4], repeated, html[-(1:4)]))
   expect_length(urls, 3L)
 })
@@ -61,7 +64,7 @@ test_that("discovery fails when a table has no link", {
   html <- landing_html()
   expect_error(
     d$discover_mcmv_sources(grep(
-      "mcmv_subsidiado_",
+      "view_dados_abertos_ogu_",
       html,
       value = TRUE,
       invert = TRUE
@@ -72,41 +75,44 @@ test_that("discovery fails when a table has no link", {
 
 test_that("discovery picks the newest vintage and warns about older ones", {
   d <- mcmv_discovery()
-  newer <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20260930.zip">x</a>'
-  older <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20251231.zip">x</a>'
+  newer <- '<a href="https://www.gov.br/arquivos/view_dados_abertos_ogu_20270131.zip">x</a>'
+  older <- '<a href="https://www.gov.br/arquivos/view_dados_abertos_ogu_20251231.zip">x</a>'
   expect_warning(
     urls <- d$discover_mcmv_sources(landing_html(c(older, newer))),
-    "mcmv_subsidiado_20251231[.]zip"
+    "view_dados_abertos_ogu_20251231[.]zip"
   )
   expect_identical(
     urls[["subsidized_projects"]],
-    "https://www.gov.br/arquivos/mcmv_subsidiado_20260930.zip"
+    "https://www.gov.br/arquivos/view_dados_abertos_ogu_20270131.zip"
   )
-  expect_match(urls[["financing"]], "/mcmv_financ_analitico_20260724[.]zip$")
+  expect_match(
+    urls[["financing"]],
+    "/view_dados_abertos_fgts_analitico_20261127[.]zip$"
+  )
 })
 
 test_that("discovery ignores repeated dates among older vintages", {
   d <- mcmv_discovery()
   older <- c(
-    '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20250101.zip">x</a>',
-    '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20250101_v2.zip">x</a>',
-    '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20260930.zip">x</a>'
+    '<a href="https://www.gov.br/arquivos/view_dados_abertos_ogu_20250101.zip">x</a>',
+    '<a href="https://www.gov.br/arquivos/view_dados_abertos_ogu_20250101_v2.zip">x</a>',
+    '<a href="https://www.gov.br/arquivos/view_dados_abertos_ogu_20270131.zip">x</a>'
   )
   expect_warning(
     urls <- d$discover_mcmv_sources(landing_html(older)),
     "newest"
   )
-  expect_match(urls[["subsidized_projects"]], "_20260930[.]zip$")
+  expect_match(urls[["subsidized_projects"]], "_20270131[.]zip$")
 })
 
 test_that("discovery fails when vintages cannot be ordered by date", {
   d <- mcmv_discovery()
-  same_day <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_20260630.zip">x</a>'
+  same_day <- '<a href="https://www.gov.br/arquivos/view_dados_abertos_ogu_20261127_v2.zip">x</a>'
   expect_error(
     d$discover_mcmv_sources(landing_html(same_day)),
     "subsidized_projects"
   )
-  undated <- '<a href="https://www.gov.br/arquivos/mcmv_subsidiado_final.zip">x</a>'
+  undated <- '<a href="https://www.gov.br/arquivos/view_dados_abertos_ogu_final.zip">x</a>'
   expect_error(
     d$discover_mcmv_sources(landing_html(undated)),
     "subsidized_projects"
@@ -128,7 +134,7 @@ test_that("discovery resolves relative links against the page URL", {
   )
   expect_identical(
     urls[["financing_summary"]],
-    "https://www.gov.br/cidades/mcmv/arquivos/mcmv_financ_sintetico_20260724_v2.zip"
+    "https://www.gov.br/cidades/mcmv/arquivos/view_dados_abertos_fgts_sintetico_20261130.zip"
   )
 })
 
@@ -144,7 +150,7 @@ test_that("changes are detected against the published manifest", {
     )
   )
   expect_false(d$mcmv_sources_changed(urls, manifest))
-  newer <- "https://www.gov.br/arquivos/mcmv_subsidiado_20260930.zip"
+  newer <- "https://www.gov.br/arquivos/view_dados_abertos_ogu_20270131.zip"
   changed <- urls
   changed[["subsidized_projects"]] <- newer
   expect_true(d$mcmv_sources_changed(changed, manifest))
@@ -235,8 +241,12 @@ test_that("a published manifest is read from the latest pointer", {
 
 test_that("snapshot version comes from the reference date inside the file", {
   d <- mcmv_discovery()
-  csv <- test_path("fixtures/mcmv/financing_july.csv")
-  expect_identical(d$mcmv_reference_version(csv), "2026-07-24")
+  expect_identical(
+    d$mcmv_reference_version(test_path("fixtures/mcmv/financing_july.csv")),
+    "2026-07-24"
+  )
+  csv <- test_path("fixtures/mcmv/financing_november.csv")
+  expect_identical(d$mcmv_reference_version(csv), "2026-11-19")
 
   skip_if(!nzchar(Sys.which("bsdtar")), "bsdtar is not installed")
   dir <- withr::local_tempdir()
@@ -246,9 +256,20 @@ test_that("snapshot version comes from the reference date inside the file", {
     dir,
     system2("bsdtar", c("-a", "-cf", "analitico.zip", "analitico.csv"))
   )
-  expect_identical(d$mcmv_reference_version(archive), "2026-07-24")
+  expect_no_warning(version <- d$mcmv_reference_version(archive))
+  expect_identical(version, "2026-11-19")
 
   bad <- file.path(dir, "bad.csv")
-  writeLines(c('"data_referencia";"cod_ibge"', '"2026-07-24";"110020"'), bad)
-  expect_error(d$mcmv_reference_version(bad), "DD/MM/YYYY")
+  for (date in c("11/24/2026", "2026-24-11", "26-11-19", "20261119")) {
+    writeLines(c('"data_referencia";"cod_ibge"', paste0(date, ";110020")), bad)
+    expect_error(d$mcmv_reference_version(bad), "DD/MM/YYYY")
+  }
+
+  # The version is logged publicly, so a birth date must never take its place.
+  header <- '"hash_contrato";"data_referencia";"dte_nascimento"'
+  writeLines(c(header, '"a;1981-12-31";"2026-11-19";1981-12-31'), bad)
+  expect_identical(d$mcmv_reference_version(bad), "2026-11-19")
+  writeLines(c(header, '"a";1981-12-31'), bad)
+  error <- expect_error(d$mcmv_reference_version(bad), "columns")
+  expect_no_match(conditionMessage(error), "1981")
 })
