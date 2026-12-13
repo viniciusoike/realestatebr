@@ -1,6 +1,9 @@
-# realestatebr 1.3.0
+# realestatebr (development version)
 
 * Added four series to `get_dataset("fgv_ibre")`: seasonally adjusted construction capacity utilization (`nuci_sa`) and the consumer confidence index with its current-situation and expectations components (`icc`, `isa_icc`, `ie_icc`). The `name_series` of `nuci` now states that it is not seasonally adjusted. `source = "fresh"` now returns the copy bundled with the package instead of the GitHub release.
+
+# realestatebr 1.3.0
+
 * `get_dataset()` now checks that `name`, `table`, and `source` are single strings and reports malformed values with a clear error. `date_start` and `date_end` accept only `Date` objects or `"YYYY-MM-DD"` strings, and they raise an error for datasets without a `date` column instead of returning every row.
 * Fixed `get_dataset("rppi_bis", table = "all")`, which failed instead of returning every table.
 * Fixed `get_dataset("abrainc")` `radar` and `leading` tables, which repeated a month that the FIPE spreadsheet lists twice (2015-02 and 2011-02) and skewed the `radar` moving averages. Each table's help now states the columns that identify a row.
