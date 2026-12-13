@@ -313,3 +313,16 @@ test_that("the other rppi tables keep their fresh download", {
     expect_equal(auto$table, table)
   }
 })
+
+test_that("a missing release asset of frozen data names the table and what to do", {
+  withr::defer(clear_session_cache())
+  clear_session_cache()
+  local_mocked_bindings(fetch_github_release_asset = function(...) NULL)
+
+  error <- expect_error(
+    get_dataset("rppi", "secovi_sp", source = "github", quiet = TRUE)
+  )
+  message <- conditionMessage(error)
+  expect_match(message, "secovi_sp")
+  expect_match(message, "retry later")
+})

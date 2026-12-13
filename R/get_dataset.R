@@ -344,9 +344,15 @@ get_from_github_cache <- function(name, dataset_info, table, quiet = FALSE) {
 
   if (is.null(data)) {
     cli::cli_abort(c(
-      "Dataset '{name}' not found in GitHub release",
+      if (is.null(table)) {
+        "Dataset '{name}' not found in GitHub release"
+      } else {
+        "Dataset '{name}' table '{table}' not found in GitHub release"
+      },
       "i" = if (is.null(get_cache_only_entry(dataset_info, table))) {
         "Try source='fresh' to download from the original source"
+      } else {
+        "Update the package or retry later"
       }
     ))
   }

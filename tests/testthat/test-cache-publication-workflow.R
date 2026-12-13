@@ -46,7 +46,8 @@ test_that("failed targets do not block publishing the others", {
   expect_no_match(pipeline, "cli_abort", fixed = TRUE)
   expect_match(pipeline, "targets_failed=true", fixed = TRUE)
   # A target removed from the pipeline must not keep failing later runs
-  expect_match(pipeline, "tar_make\\(.*tar_prune\\(.*tar_meta\\(")
+  code <- gsub("(?m)^\\s*#.*$", "", pipeline, perl = TRUE)
+  expect_match(code, "tar_make\\(.*tar_prune\\(.*tar_meta\\(")
   expect_equal(report$`if`, "always()")
   expect_match(report$run, "exit 1", fixed = TRUE)
 })
