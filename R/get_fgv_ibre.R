@@ -1,10 +1,10 @@
-#' Get FGV IBRE Confidence Indicators
+#' Get FGV IBRE Indicators
 #'
 #' @description
-#' Loads construction confidence indicators from FGV IBRE including confidence
-#' indices, expectation indicators, and INCC price indices. FGV data is not
-#' available via API; this function fetches the pre-processed dataset from the
-#' package's GitHub release.
+#' Returns the FGV IBRE indicators bundled with the package: construction
+#' confidence, capacity utilization, INCC construction costs, IVAR rents, and
+#' consumer confidence. FGV data has no public API, so the maintainer exports
+#' the series manually and rebuilds the bundled copy (`data-raw/fgv_clean.R`).
 #'
 #' @param table Character. Which dataset to return: "indicators" (default) or "all".
 #' @param quiet Logical. If `TRUE`, suppresses progress messages.
@@ -27,23 +27,11 @@ get_fgv_ibre <- function(
     allow_all = TRUE
   )
 
-  fgv_data <- fetch_github_release_asset("fgv_ibre", quiet = quiet)
-
-  if (is.null(fgv_data)) {
-    cli::cli_abort(c(
-      "FGV IBRE data is not available",
-      "x" = "Could not fetch the dataset from the GitHub release",
-      "i" = "FGV data is not web-scrapable; the package distributes it via GitHub releases only"
-    ))
-  }
-
-  fgv_data <- attach_dataset_metadata(
+  return(attach_dataset_metadata(
     fgv_data,
-    source = "github",
+    source = "bundled",
     category = table
-  )
-
-  return(fgv_data)
+  ))
 }
 
 # Load FGV Local CSV -------------------------------------------------------
@@ -65,21 +53,44 @@ fetch_fgv_local <- function(path) {
     delim = ";",
     locale = readr::locale(decimal_mark = ",", encoding = "ISO-8859-1"),
     na = " - ",
-    col_types = "cddddddddddddddd",
+    col_types = readr::cols(
+      Data = readr::col_character(),
+      .default = readr::col_double()
+    ),
     show_col_types = FALSE
   )
 
-  fgv_long <- fgv_raw |>
-    dplyr::rename(date = Data) |>
-    dplyr::mutate(date = readr::parse_date(date, format = "%m/%Y")) |>
-    tidyr::pivot_longer(-date, names_to = "name_series")
+  headers <- setdiff(names(fgv_raw), "Data")
+  codes <- as.numeric(stringr::str_extract(headers, "(?<=\\()\\d{7}(?=\\))"))
+  bad <- is.na(codes) | duplicated(codes) | !codes %in% fgv_dict$code_series
 
-  fgv_coded <- fgv_long |>
+  if (any(bad)) {
+    cli::cli_abort(c(
+      "Every FGV export column needs a unique series code listed in {.code fgv_dict}.",
+      "x" = "Problem column{?s}: {.val {headers[bad]}}.",
+      "i" = "Add new codes to {.code fgv_dict} and {.code fgv_key} in {.file R/get_fgv_ibre.R}."
+    ))
+  }
+
+  fgv_raw <- fgv_raw |>
     dplyr::mutate(
-      code_series = stringr::str_extract(name_series, "(?<=\\()\\d{7}(?=\\))"),
-      code_series = as.numeric(code_series)
-    ) |>
-    dplyr::select(-name_series)
+      Data = suppressWarnings(readr::parse_date(Data, format = "%m/%Y"))
+    )
+
+  if (anyNA(fgv_raw$Data)) {
+    cli::cli_abort(
+      "The FGV export has a date that is not in MM/YYYY format."
+    )
+  }
+
+  names(fgv_raw) <- c("date", codes)
+
+  fgv_coded <- fgv_raw |>
+    tidyr::pivot_longer(
+      -date,
+      names_to = "code_series",
+      names_transform = as.numeric
+    )
 
   fgv_data <- fgv_coded |>
     dplyr::left_join(fgv_dict, by = "code_series") |>
@@ -117,14 +128,19 @@ fgv_key <- tibble::tribble(
        1464331,      "incc_brasil_10",
        1000379,    "incc_1o_decendio",
        1000366,    "incc_2o_decendio",
-       1000370,                "incc"
+       1000370,                "incc",
+       1481532,             "nuci_sa",
+       1006982,                 "icc",
+       1006983,             "isa_icc",
+       1006984,              "ie_icc"
 )
 # fmt: skip
 fgv_dict <- tibble::tibble(
-  id_series = 1:15,
+  id_series = 1:19,
   code_series = c(
     1463201, 1463202, 1463203, 1463204, 1463205, 1428409, 1416233, 1416234, 1416232,
-    1464783, 1465235, 1464331, 1000379, 1000366, 1000370
+    1464783, 1465235, 1464331, 1000379, 1000366, 1000370, 1481532, 1006982, 1006983,
+    1006984
   ),
   name_series = c(
     "\u00cdndice de Varia\u00e7\u00e3o de Alugu\u00e9is Residenciais (IVAR) - M\u00e9dia Nacional",
@@ -132,7 +148,7 @@ fgv_dict <- tibble::tibble(
     "\u00cdndice de Varia\u00e7\u00e3o de Alugu\u00e9is Residenciais (IVAR) - Rio de Janeiro",
     "\u00cdndice de Varia\u00e7\u00e3o de Alugu\u00e9is Residenciais (IVAR) - Belo Horizonte",
     "\u00cdndice de Varia\u00e7\u00e3o de Alugu\u00e9is Residenciais (IVAR) - Porto Alegre",
-    "Sondagem da Constru\u00e7\u00e3o \u2013 N\u00edvel de Utiliza\u00e7\u00e3o da Capacidade Instalada",
+    "Sondagem da Constru\u00e7\u00e3o \u2013 N\u00edvel de Utiliza\u00e7\u00e3o da Capacidade Instalada sem ajuste sazonal",
     "IE-CST Com ajuste Sazonal - \u00cdndice de Expectativas da Constru\u00e7\u00e3o",
     "ISA-CST Com ajuste Sazonal - \u00cdndice da Situa\u00e7\u00e3o Atual da Constru\u00e7\u00e3o",
     "ICST Com ajuste Sazonal - \u00cdndice de Confian\u00e7a da Constru\u00e7\u00e3o",
@@ -141,15 +157,20 @@ fgv_dict <- tibble::tibble(
     "INCC - Brasil-10",
     "INCC - 1o Decendio",
     "INCC - 2o Decendio",
-    "INCC - Fechamento Mensal"
+    "INCC - Fechamento Mensal",
+    "Sondagem da Constru\u00e7\u00e3o \u2013 N\u00edvel de Utiliza\u00e7\u00e3o da Capacidade Instalada com ajuste sazonal",
+    "\u00cdndice de Confian\u00e7a do Consumidor com Ajuste Sazonal",
+    "\u00cdndice de Confian\u00e7a do Consumidor - Situa\u00e7\u00e3o Presente com Ajuste Sazonal",
+    "\u00cdndice de Confian\u00e7a do Consumidor - Expectativas com Ajuste Sazonal"
   ),
   source = c(
     "FGV", "FGV", "FGV", "FGV", "FGV", "FGV", "FGV-SONDA", "FGV-SONDA", "FGV-SONDA",
-    "FGV-INCC", "FGV-INCC", "FGV-INCC", "FGV-INCC", "FGV-INCC", "FGV-INCC"
+    "FGV-INCC", "FGV-INCC", "FGV-INCC", "FGV-INCC", "FGV-INCC", "FGV-INCC", "FGV",
+    "FGV-SONDA", "FGV-SONDA", "FGV-SONDA"
   ),
   unit = c(
     "Indice", "Indice", "Indice", "Indice", "Indice", "Percentual", "Indicador",
     "Indicador", "Indicador", "\u00cdndice", "\u00cdndice", "\u00cdndice", "Percentual",
-    "Percentual", "Percentual"
+    "Percentual", "Percentual", "Percentual", "Indicador", "Indicador", "Indicador"
   )
 )

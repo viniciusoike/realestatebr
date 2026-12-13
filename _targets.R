@@ -100,6 +100,8 @@ list(
   # NOTE: FGV data is manually updated (no API available)
   # Update data-raw/xgdvConsulta.csv from https://autenticacao-ibre.fgv.br/ProdutosDigitais/
   # then run tar_make() — the file tracker will detect the change and reprocess.
+  # Also run data-raw/fgv_clean.R to rebuild the bundled copy in R/sysdata.rda,
+  # which get_dataset("fgv_ibre", source = "fresh") and rppi IVAR read.
   tar_target(
     name = fgv_ibre_file,
     command = "data-raw/xgdvConsulta.csv",
