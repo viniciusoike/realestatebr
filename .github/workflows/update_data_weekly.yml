@@ -71,6 +71,10 @@ jobs:
             options(timeout = 600)
             tar_make(callr_function = NULL)
 
+            # Targets removed from the pipeline keep their last error in the
+            # restored store, which would mark every later run as failed
+            tar_prune(callr_function = NULL)
+
             meta <- tar_meta(fields = c("name", "error"))
             errored <- meta[!is.na(meta$error), ]
             if (nrow(errored) > 0) {
@@ -81,8 +85,7 @@ jobs:
               writeLines("true", file.path(Sys.getenv("RUNNER_TEMP"), "targets-failed"))
             }
 
-            # Annotate warnings from targets that ran in this session, such as
-            # series kept from the published cache
+            # Annotate warnings from targets that ran in this session
             ran <- tar_progress()
             ran <- ran$name[ran$progress != "skipped"]
             warned <- tar_meta(fields = "warnings")

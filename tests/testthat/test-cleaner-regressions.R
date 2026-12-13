@@ -1,37 +1,3 @@
-test_that("SECOVI attaches each data table to its preceding year", {
-  year <- function(value) {
-    data.frame(X1 = "", X2 = "", X3 = paste("Ano:", value))
-  }
-  table <- function(value) {
-    data.frame(X1 = c("MÊS", "JAN", "FEV"), X2 = c("Valor", value, value))
-  }
-
-  cleaned <- clean_secovi(list(
-    year(2022),
-    table("1,0"),
-    table("2,0"),
-    year(2023),
-    table("3,0")
-  ))
-
-  expect_equal(
-    cleaned$date,
-    as.Date(c(
-      "2022-01-01",
-      "2022-02-01",
-      "2022-01-01",
-      "2022-02-01",
-      "2023-01-01",
-      "2023-02-01"
-    ))
-  )
-  expect_error(clean_secovi(list(table("1,0"))), "year annotation")
-  expect_error(
-    clean_secovi(list(year("unknown"), table("1,0"))),
-    "year annotation"
-  )
-})
-
 test_that("Abrainc preserves missing series without treating spacers as series", {
   raw <- as.data.frame(rep(list(1), 31))
   raw[[1]] <- as.Date("2025-01-01")

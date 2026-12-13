@@ -11,9 +11,6 @@
 #'
 #' @return List with validation results
 validate_dataset <- function(data, dataset_name, schema = NULL) {
-  if (identical(dataset_name, "secovi_sp")) {
-    dataset_name <- "secovi"
-  }
   checks <- list()
   dataset_type <- class(data)[1]
 
@@ -191,8 +188,6 @@ validate_dataset <- function(data, dataset_name, schema = NULL) {
         names(specific_checks),
         c(
           "source_contract",
-          "all_variables_present",
-          "unique_series_dates",
           "valid_series_codes",
           "valid_series_values"
         )
@@ -286,7 +281,6 @@ get_table_spec <- function(dataset_name) {
 #'
 get_mixed_unit_columns <- function(dataset_name) {
   mixed_unit_columns <- list(
-    "secovi" = "value",
     "sinapi" = "value",
     "paic_activity" = "value",
     "paic_size" = "value",
@@ -386,23 +380,6 @@ validate_dataset_specific <- function(data, dataset_name) {
       tickers <- unique(data$ticker)
       specific_checks$valid_tickers <- all(nchar(as.character(tickers)) >= 4) # Brazilian tickers are usually 4+ chars
     }
-  } else if (dataset_name == "secovi") {
-    # Every registered indicator is published, once per series and month
-    expected_variables <- realestatebr:::secovi_metadata[["label"]]
-    specific_checks$all_variables_present <- all(
-      expected_variables %in% data$variable
-    )
-    specific_checks$unique_series_dates <- !anyDuplicated(
-      data[c("date", "variable", "name")]
-    )
-
-    # Each series should be mostly non-missing
-    missing_by_series <- tapply(
-      is.na(data$value),
-      paste(data$variable, data$name),
-      mean
-    )
-    specific_checks$series_mostly_complete <- all(missing_by_series < 0.05)
   } else if (dataset_name == "rppi_sale" || dataset_name == "rppi_rent") {
     # RPPI data should have reasonable geographic coverage
     if ("city" %in% names(data) || "region" %in% names(data)) {

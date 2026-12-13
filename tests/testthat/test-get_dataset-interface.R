@@ -215,3 +215,114 @@ test_that("source keeps match.arg semantics for NULL and unambiguous prefixes", 
     "tbl_df"
   )
 })
+
+# Frozen data ------------------------------------------------------------------
+
+frozen_calls <- list(
+  list(name = "secovi", table = NULL, asset = "secovi_sp"),
+  list(name = "secovi", table = "rent", asset = "secovi_sp"),
+  list(name = "rppi", table = "secovi_sp", asset = "rppi_secovi_sp")
+)
+
+test_that("frozen data comes from the release with a notice", {
+  withr::defer(clear_session_cache())
+  snapshot <- tibble::tibble(
+    date = as.Date("2024-07-01"),
+    category = "rent",
+    value = 1
+  )
+
+  for (call in frozen_calls) {
+    local_mocked_bindings(
+      fetch_github_release_asset = function(cached_name, ...) {
+        expect_identical(cached_name, call$asset)
+        return(snapshot)
+      }
+    )
+
+    clear_session_cache()
+    messages <- capture_messages(
+      result <- get_dataset(call$name, table = call$table)
+    )
+    expect_equal(result, snapshot)
+    expect_match(messages, "data is frozen", all = FALSE)
+
+    clear_session_cache()
+    expect_silent(get_dataset(call$name, table = call$table, quiet = TRUE))
+  }
+})
+
+test_that("live and snapshot-only data carry no frozen notice", {
+  withr::defer(clear_session_cache())
+  local_mocked_bindings(
+    fetch_github_release_asset = function(...) tibble::tibble(value = 1)
+  )
+
+  for (table in c("fipezap", "sale", "rent", "all")) {
+    messages <- capture_messages(get_dataset("rppi", table = table))
+    expect_no_match(messages, "frozen")
+  }
+  expect_no_match(capture_messages(get_dataset("siconfi_taxes")), "frozen")
+})
+
+test_that("source fresh on frozen data points to the default source", {
+  for (call in frozen_calls) {
+    error <- expect_error(
+      get_dataset(call$name, table = call$table, source = "fresh"),
+      "SECOVI-SP retired the source pages"
+    )
+    expect_match(conditionMessage(error), "frozen")
+    expect_match(conditionMessage(error), "source = \"auto\"", fixed = TRUE)
+    expect_no_match(conditionMessage(error), "data-raw pipeline")
+  }
+})
+
+test_that("a failed release download of frozen data never advises fresh", {
+  withr::defer(clear_session_cache())
+  clear_session_cache()
+  local_mocked_bindings(fetch_github_release_asset = function(...) NULL)
+
+  for (call in frozen_calls) {
+    for (source in c("auto", "github")) {
+      expect_no_warning(
+        error <- expect_error(
+          get_dataset(call$name, table = call$table, source = source),
+          "GitHub release"
+        )
+      )
+      expect_no_match(conditionMessage(error), "source ?= ?['\"]fresh")
+      expect_no_match(conditionMessage(error), "data-raw pipeline")
+    }
+  }
+})
+
+test_that("the other rppi tables keep their fresh download", {
+  withr::defer(clear_session_cache())
+  clear_session_cache()
+  local_mocked_bindings(
+    fetch_github_release_asset = function(...) NULL,
+    get_rppi = function(table, ...) tibble::tibble(table = table)
+  )
+
+  for (table in c("sale", "rent", "all", "ivgr")) {
+    fresh <- get_dataset("rppi", table, source = "fresh", quiet = TRUE)
+    expect_equal(fresh$table, table)
+
+    clear_session_cache()
+    auto <- get_dataset("rppi", table, quiet = TRUE)
+    expect_equal(auto$table, table)
+  }
+})
+
+test_that("a missing release asset of frozen data names the table and what to do", {
+  withr::defer(clear_session_cache())
+  clear_session_cache()
+  local_mocked_bindings(fetch_github_release_asset = function(...) NULL)
+
+  error <- expect_error(
+    get_dataset("rppi", "secovi_sp", source = "github", quiet = TRUE)
+  )
+  message <- conditionMessage(error)
+  expect_match(message, "secovi_sp")
+  expect_match(message, "retry later")
+})
