@@ -2,7 +2,7 @@
 # read from an excerpt of the real one (see fixtures/iqaiw/PROVENANCE.md).
 
 read_iqaiw_fixture <- function() {
-  path <- testthat::test_path("fixtures", "iqaiw", "page_excerpt.html")
+  path <- testthat::test_path("fixtures", "iqaiw", "page_excerpt.html.fixture")
   lines <- readLines(path, encoding = "UTF-8", warn = FALSE)
   return(paste(lines, collapse = "\n"))
 }
