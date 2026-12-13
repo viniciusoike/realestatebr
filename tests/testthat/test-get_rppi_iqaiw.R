@@ -107,3 +107,39 @@ test_that("IQAIW errors when a series has stopped updating", {
   )
   expect_error(fetch_iqaiw_from(stopped_city), "Belo Horizonte")
 })
+
+test_that("IQAIW errors when a column is missing from a single table", {
+  page <- read_iqaiw_fixture()
+
+  # sub() changes only the first table, which holds Belo Horizonte's totals
+  first_table <- regmatches(page, regexpr("\"cidade\":\\[[^]]*\\]", page))
+  renamed <- gsub("variacao_12m", "var_12m", first_table, fixed = TRUE)
+
+  expect_error(
+    fetch_iqaiw_from(sub(first_table, renamed, page, fixed = TRUE)),
+    "IQAIW data format has changed.*variacao_12m"
+  )
+})
+
+test_that("IQAIW errors on undated or repeated observations", {
+  page <- read_iqaiw_fixture()
+  latest <- "{\"data\":\"2026-11-01\",\"preco_medio\":46.85"
+
+  for (bad_date in c("null", "\"nov/2026\"")) {
+    undated <- sub(
+      latest,
+      paste0("{\"data\":", bad_date, ",\"preco_medio\":46.85"),
+      page,
+      fixed = TRUE
+    )
+    expect_error(fetch_iqaiw_from(undated), "without a valid date")
+  }
+
+  repeated <- sub(
+    latest,
+    "{\"data\":\"2026-10-01\",\"preco_medio\":46.85",
+    page,
+    fixed = TRUE
+  )
+  expect_error(fetch_iqaiw_from(repeated), "repeated")
+})

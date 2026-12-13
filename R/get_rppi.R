@@ -705,20 +705,6 @@ get_rppi_iqaiw <- function(
 
   raw <- parse_iqaiw_page(page)
 
-  expected_cols <- c(
-    "city",
-    "data",
-    "tipo",
-    "preco_medio",
-    "variacao_mes",
-    "variacao_12m"
-  )
-  missing_cols <- setdiff(expected_cols, names(raw))
-
-  if (length(missing_cols) > 0) {
-    abort_iqaiw_format("Missing columns: {.val {missing_cols}}")
-  }
-
   city_names <- c(
     "bhe" = "Belo Horizonte",
     "bsb" = "Bras\u00edlia",
@@ -741,14 +727,23 @@ get_rppi_iqaiw <- function(
   iqaiw <- raw |>
     dplyr::filter(!is.na(preco_medio)) |>
     dplyr::mutate(
-      date = as.Date(data),
+      date = as.Date(data, format = "%Y-%m-%d"),
       name_muni = unname(city_names[city]),
       # Standardize with FipeZap: city totals have no `tipo`
       rooms = dplyr::coalesce(stringr::str_extract(tipo, "^\\d+"), "total"),
       # The page reports changes in percent
       chg = variacao_mes / 100,
       acum12m = variacao_12m / 100
-    ) |>
+    )
+
+  if (anyNA(iqaiw$date)) {
+    abort_iqaiw_format("Some prices come without a valid date")
+  }
+  if (anyDuplicated(iqaiw[c("date", "name_muni", "rooms")]) > 0) {
+    abort_iqaiw_format("Some months are repeated within a series")
+  }
+
+  iqaiw <- iqaiw |>
     dplyr::arrange(name_muni, rooms, date) |>
     dplyr::mutate(
       index = preco_medio / dplyr::first(preco_medio) * 100,
@@ -811,6 +806,21 @@ parse_iqaiw_page <- function(page) {
       abort_iqaiw_format("The embedded JSON is invalid", parent = cnd)
     }
   )
+
+  # Check each table before binding, which would fill a missing column with NA
+  expected_cols <- c("data", "preco_medio", "variacao_mes", "variacao_12m")
+  missing_cols <- purrr::map(cities, function(city) {
+    c(
+      setdiff(expected_cols, names(city$series_historicas$cidade)),
+      setdiff(c(expected_cols, "tipo"), names(city$series_historicas$tipologia))
+    )
+  })
+  missing_cols <- unique(unlist(missing_cols))
+
+  if (length(missing_cols) > 0) {
+    abort_iqaiw_format("Missing columns: {.val {missing_cols}}")
+  }
+
   series <- purrr::map(cities, function(city) {
     dplyr::bind_rows(city$series_historicas)
   })
