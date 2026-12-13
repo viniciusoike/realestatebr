@@ -251,32 +251,13 @@ get_rppi_ivgr <- function(quiet = FALSE, max_retries = 3L) {
 #'
 #' @keywords internal
 get_rppi_igmi <- function(quiet = FALSE, max_retries = 3L) {
-  temp_path <- download_with_retry(
-    function() {
-      base_url <- "https://www.abecip.org.br/igmi-r-abecip/serie-historica"
-      parsed <- xml2::read_html(base_url)
-      node <- rvest::html_element(
-        parsed,
-        xpath = "//div[@class='bloco_anexo']/a"
-      )
-      download_url <- rvest::html_attr(node, "href")
-
-      if (is.na(download_url)) {
-        stop("Could not find Excel download link on ABECIP website")
-      }
-
-      temp_path <- tempfile(fileext = ".xlsx")
-      utils::download.file(download_url, temp_path, mode = "wb", quiet = TRUE)
-
-      if (!file.exists(temp_path) || file.size(temp_path) == 0) {
-        stop("Downloaded file is empty")
-      }
-
-      temp_path
-    },
-    max_retries = max_retries,
+  temp_path <- download_abecip_file(
+    url_page = "https://www.abecip.org.br/s/serie-historica-igmi-r-abecip",
+    file_pattern = "igmi-r-serie-historica",
+    expected_sheets = "IGMI-R ABECIP",
+    file_prefix = "abecip_igmi",
     quiet = quiet,
-    desc = "IGMI Excel from ABECIP"
+    max_retries = max_retries
   )
 
   # City name mapping
