@@ -6,7 +6,9 @@ sources <- c(
   financing_summary = "data-raw/backlog/fgts/mcmv_financ_sintetico_20260724_v2.csv",
   subsidized_projects = "data-raw/backlog/fgts/mcmv_subsidiado_20260630.csv"
 )
-manifest_path <- build_mcmv_snapshot(sources, version = "2026-07-24")
+layouts <- c(financing = "financing_july", financing_summary = "summary_monthly",
+  subsidized_projects = "projects_june")
+manifest_path <- build_mcmv_snapshot(sources, layouts, version = "2026-07-24")
 manifest <- jsonlite::read_json(manifest_path, simplifyVector = FALSE)
 observed <- vapply(manifest$tables, `[[`, numeric(1), "rows")
 expected <- c(financing = 7849882, financing_summary = 795684, subsidized_projects = 26111)

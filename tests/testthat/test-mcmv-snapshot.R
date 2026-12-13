@@ -28,9 +28,11 @@ test_that("known MCMV layouts preserve schema and parse explicit locales", {
     dat <- DBI::dbGetQuery(con, "SELECT * FROM fixture")
     expect_equal(nrow(dat), 3L)
     expect_named(dat, unname(vapply(registry$categories[[adapter$table]]$source_columns, `[[`, "", "name")))
+    if (adapter$table == "financing") {
+      expect_equal(dat$birth_date, as.Date(rep(NA_character_, 3)))
+    }
     if (layout == "financing_july") {
       expect_equal(dat$amount_financed[1], 144415.57)
-      expect_equal(dat$birth_date, as.Date(rep(NA_character_, 3)))
       expect_equal(dat$project_name, rep(NA_character_, 3))
     }
     if (layout == "financing_march") expect_equal(dat$sex, rep(NA_character_, 3))
@@ -40,8 +42,190 @@ test_that("known MCMV layouts preserve schema and parse explicit locales", {
       expect_equal(dat$contract_month, rep(NA_integer_, 3))
     }
     if (grepl("projects_", layout)) expect_equal(dat$amount_contracted[1], 13898046.25)
+    if (layout == "financing_november") {
+      expect_equal(dat$reference_date, as.Date(rep("2026-11-19", 3)))
+      expect_equal(dat$contract_date, as.Date(c("2026-01-01", "2026-01-02", "2026-01-03")))
+      expect_equal(dat$name_muni, c("JI-PARAN\u00c1", "MACAP\u00c1", "IRANDUBA"))
+      expect_equal(dat$subsidy_fgts_interest, c(20000.25, 0, 0))
+      expect_equal(dat$project_name, rep(NA_character_, 3))
+    }
+    if (layout == "summary_november") {
+      expect_equal(dat$reference_date, as.Date(rep("2026-11-27", 3)))
+      expect_equal(dat$contract_year, c(2025L, 2026L, 2026L))
+      expect_equal(dat$amount_financed, c(151340.11, 100000.5, 1009911.05))
+      expect_equal(dat$income_band, rep(NA_character_, 3))
+    }
+    if (layout == "projects_november") {
+      expect_equal(dat$reference_date, as.Date(rep("2026-10-31", 3)))
+      expect_equal(dat$code_muni_6, c("520140", "330330", "330455"))
+      expect_equal(dat$name_muni[1:2], c("Aparecida de Goi\u00e2nia", "Niter\u00f3i"))
+    }
   }
 })
+
+test_that("the MCMV schema matches the one released clients accept", {
+  # realestatebr 1.3.0 rejects snapshots with any other schema hash.
+  b <- mcmv_builder()
+  info <- yaml::read_yaml(test_path("../../inst/extdata/datasets.yaml"))$datasets$mcmv
+  released <- "c833f97a3205d0b7890b2508bfcd51de47fef354b810eb25543f7c58f15007f9"
+  expect_identical(b$snapshot_schema_hash(b$snapshot_schema(info$categories)), released)
+  expect_identical(info$query_manifest$schema_sha256, released)
+})
+
+test_that("the November layouts reject unknown headers, wrong dates and other encodings", {
+  skip_if_not_installed("duckdb", "1.5.5")
+  b <- mcmv_builder()
+  con <- DBI::dbConnect(duckdb::duckdb())
+  withr::defer(DBI::dbDisconnect(con, shutdown = TRUE))
+  info <- yaml::read_yaml(test_path("../../inst/extdata/datasets.yaml"))$datasets$mcmv
+  path <- withr::local_tempfile(fileext = ".csv")
+  read_latin1 <- function(layout) {
+    lines <- readLines(test_path("fixtures/mcmv", paste0(layout, ".csv")), encoding = "latin1")
+    return(enc2utf8(lines))
+  }
+  expect_rejected <- function(lines, layout, message, encoding = "latin1") {
+    writeLines(iconv(lines, "UTF-8", encoding), path, useBytes = TRUE)
+    expect_error(b$create_mcmv_table(con, path, layout, info, "fixture"), message)
+  }
+  financing <- read_latin1("financing_november")
+  projects <- read_latin1("projects_november")
+
+  expect_rejected(sub("hash_contrato", "cpf_mutuario", financing), "financing_november", "headers changed")
+  expect_rejected(paste0(financing, ";x"), "financing_november", "headers changed")
+  expect_rejected(sub("dt_termino_obra", "dt_entrega", projects), "projects_november", "headers changed")
+  for (replacement in list(c("2026-11-19", "19/11/2026"), c("2026-01-01", "26-01-01"),
+    c("2026-01-01", "2026-02-30"), c("1980-01-01", "01/01/1980"))) {
+    expect_rejected(sub(replacement[1], replacement[2], financing, fixed = TRUE),
+      "financing_november", "invalid numeric/date")
+  }
+  expect_rejected(financing, "financing_november", "not latin-1 encoded", encoding = "UTF-8")
+  # UTF-8 lowercase accents are valid Latin-1 bytes, so DuckDB cannot reject them.
+  expect_rejected(projects, "projects_november", "expects Latin-1", encoding = "UTF-8")
+
+  # The source has a project with more units delivered than contracted.
+  negative <- sub(";336;336;0;0;", ";336;416;-80;0;", projects, fixed = TRUE)
+  writeLines(iconv(negative, "UTF-8", "latin1"), path, useBytes = TRUE)
+  b$create_mcmv_table(con, path, "projects_november", info, "fixture")
+  expect_equal(DBI::dbGetQuery(con, "SELECT units_outstanding FROM fixture")[[1]], c(-80L, 0L, 0L))
+  expect_rejected(sub(";336;336;0;0;", ";336;-336;0;0;", projects, fixed = TRUE),
+    "projects_november", "invalid numeric/date")
+})
+
+test_that("the November summary is compared with contracts by municipality and year", {
+  skip_if_not_installed("duckdb", "1.5.5")
+  b <- mcmv_builder()
+  build <- function(summary_lines, financing = NULL) {
+    financing_path <- test_path("fixtures/mcmv/financing_november.csv")
+    if (!is.null(financing)) {
+      lines <- readLines(financing_path, encoding = "latin1")
+      financing_path <- withr::local_tempfile(fileext = ".csv")
+      lines <- sub(financing[1], financing[2], enc2utf8(lines), fixed = TRUE)
+      writeLines(iconv(lines, "UTF-8", "latin1"), financing_path, useBytes = TRUE)
+    }
+    summary_path <- withr::local_tempfile(fileext = ".csv")
+    writeLines(iconv(summary_lines, "UTF-8", "latin1"), summary_path, useBytes = TRUE)
+    path <- b$build_mcmv_snapshot(
+      c(financing = financing_path, financing_summary = summary_path,
+        subsidized_projects = test_path("fixtures/mcmv/projects_november.csv")),
+      output_dir = withr::local_tempfile(), version = "2026-11-19",
+      registry_path = test_path("../../inst/extdata/datasets.yaml"))
+    return(jsonlite::read_json(path)$validation$reconciliation)
+  }
+  header <- readLines(test_path("fixtures/mcmv/summary_november.csv"), n = 1L)
+  matching <- c(header,
+    "2026-11-27;\"110012\";JI-PARAN\u00c1;RO;\"2026\";1;100.000,5;30.000,25",
+    "2026-11-27;\"160030\";MACAP\u00c1;AP;\"2026\";1;110.000;0",
+    "2026-11-27;\"130185\";IRANDUBA;AM;\"2026\";1;120.000;0")
+
+  result <- build(matching)
+  expect_identical(result$status, "compared")
+  expect_identical(result$group_count, 3L)
+  expect_identical(result$unmatched_groups, 0L)
+  expect_identical(result$amount_mismatches, 0L)
+
+  expect_identical(build(sub("110.000;0", "110.001;0", matching, fixed = TRUE))$amount_mismatches, 1L)
+  expect_identical(build(matching[-4])$unmatched_groups, 1L)
+
+  # A one-cent gap is within tolerance whatever its floating-point error.
+  one_cent <- sub("110.000;0", "110.000,01;0", matching, fixed = TRUE)
+  expect_identical(build(one_cent)$amount_mismatches, 0L)
+  binary_gap <- build(sub("110.000;0", "262.144,01;0", matching, fixed = TRUE),
+    financing = c("110.000;0;0;0;0", "262.144;0;0;0;0"))
+  expect_identical(binary_gap$amount_mismatches, 0L)
+  two_cents <- sub("110.000;0", "110.000,02;0", matching, fixed = TRUE)
+  expect_identical(build(two_cents)$amount_mismatches, 1L)
+})
+
+test_that("build errors never print borrower data from a malformed source row", {
+  skip_if_not_installed("duckdb", "1.5.5")
+  b <- mcmv_builder()
+  lines <- readLines(test_path("fixtures/mcmv/financing_november.csv"), encoding = "latin1")
+  # The malformed row sits beyond the rows DuckDB samples to detect the format.
+  bad_row <- sub("1980-01-01", "1981-12-31", sub("0{31}1", "SECRETHASH", lines[2]))
+  # Row content that imitates DuckDB's own diagnostics must not get through either.
+  bad_row <- sub("SECRETHASH", "File is not secrethash encoded", bad_row)
+  bad_row <- sub("IRANDUBA|JI-PARAN.", "CSV Error on Line: 19811231", bad_row)
+  lines <- c(lines, rep(lines[2], 30000), paste0(bad_row, ";extra"))
+  financing <- withr::local_tempfile(fileext = ".csv")
+  writeLines(iconv(enc2utf8(lines), "UTF-8", "latin1"), financing, useBytes = TRUE)
+
+  error <- expect_error(b$build_mcmv_snapshot(
+    c(financing = financing, financing_summary = test_path("fixtures/mcmv/summary_november.csv"),
+      subsidized_projects = test_path("fixtures/mcmv/projects_november.csv")),
+    output_dir = withr::local_tempfile(), version = "2026-11-19",
+    registry_path = test_path("../../inst/extdata/datasets.yaml")))
+  printed <- paste(c(conditionMessage(error), format(error), utils::capture.output(print(error))), collapse = " ")
+  expect_no_match(printed, "secrethash|1981-12-31|19811231", ignore.case = TRUE)
+  expect_match(printed, "financing")
+  expect_match(printed, "30005")
+  expect_null(error$parent)
+})
+
+test_that("November defaults withhold borrower data and name it in the manifest", {
+  skip_if_not_installed("duckdb", "1.5.5")
+  b <- mcmv_builder()
+  output <- withr::local_tempfile()
+  sources <- c(financing = "financing", financing_summary = "summary", subsidized_projects = "projects")
+  sources[] <- test_path("fixtures/mcmv", paste0(sources, "_november.csv"))
+  path <- b$build_mcmv_snapshot(sources, output_dir = output, version = "2026-11-19",
+    registry_path = test_path("../../inst/extdata/datasets.yaml"))
+  files <- jsonlite::read_json(path)$source$files
+  expect_equal(unlist(files$financing$unpublished_columns), c("hash_contrato", "dte_nascimento"))
+  expect_equal(unlist(files$financing$absent_columns), "project_name")
+  expect_false(any(c("birth_date", "hash_contrato") %in% unlist(files$financing$available_columns)))
+  expect_length(files$financing_summary$unpublished_columns, 0L)
+  expect_equal(unlist(files$subsidized_projects$unpublished_columns), "dt_termino_obra")
+  expect_equal(unlist(files$financing_summary$absent_columns), c("region", "contract_month", "income_band"))
+
+  withr::local_options(realestatebr.query_manifest_urls = c(mcmv = path))
+  catalog <- query_dataset("mcmv", version = "2026-11-19", quiet = TRUE)
+  withr::defer(close(catalog))
+  expect_false(any(c("hash_contrato", "dte_nascimento") %in% colnames(catalog$financing)))
+  expect_false("dt_termino_obra" %in% colnames(catalog$subsidized_projects))
+  financing <- dplyr::collect(catalog$financing)
+  expect_true(all(is.na(financing$birth_date)))
+  expect_setequal(financing$name_muni, c("JI-PARAN\u00c1", "MACAP\u00c1", "IRANDUBA"))
+})
+
+test_that("the build workflow offers every layout and defaults to the builder's", {
+  b <- mcmv_builder()
+  workflow <- test_path("../../.github/workflows/build_mcmv_snapshot.yml")
+  skip_if_not(file.exists(workflow))
+  # YAML 1.1 reads the `on` key as TRUE.
+  inputs <- yaml::read_yaml(workflow)[["TRUE"]]$workflow_dispatch$inputs
+  info <- yaml::read_yaml(test_path("../../inst/extdata/datasets.yaml"))$datasets$mcmv
+  defaults <- eval(formals(b$build_mcmv_snapshot)$layouts)
+  tables <- vapply(b$mcmv_layouts(info), `[[`, "", "table")
+  keys <- c(financing = "financing_layout", financing_summary = "summary_layout",
+    subsidized_projects = "projects_layout")
+  for (table in names(keys)) {
+    expect_identical(inputs[[keys[[table]]]]$default, defaults[[table]])
+    expect_setequal(inputs[[keys[[table]]]]$options, names(tables)[tables == table])
+  }
+})
+
+mcmv_july_layouts <- c(financing = "financing_july",
+  financing_summary = "summary_monthly", subsidized_projects = "projects_june")
 
 mcmv_fixture_sources <- function() {
   return(c(financing = test_path("fixtures/mcmv/financing_july.csv"),
@@ -103,7 +287,7 @@ test_that("MCMV snapshots use existing lazy catalog and manifest contracts", {
   b <- mcmv_builder()
   output <- tempfile("mcmv-snapshot-")
   withr::defer(unlink(output, recursive = TRUE))
-  path <- b$build_mcmv_snapshot(mcmv_fixture_sources(), output_dir = output,
+  path <- b$build_mcmv_snapshot(mcmv_fixture_sources(), mcmv_july_layouts, output_dir = output,
     version = "2026-07-24", registry_path = test_path("../../inst/extdata/datasets.yaml"))
   withr::local_options(realestatebr.query_manifest_urls = c(mcmv = path))
   catalog <- query_dataset("mcmv", version = "2026-07-24", quiet = TRUE)
@@ -127,7 +311,7 @@ test_that("MCMV snapshots use existing lazy catalog and manifest contracts", {
   manifest$schema_sha256 <- paste(rep("0", 64), collapse = "")
   jsonlite::write_json(manifest, path, auto_unbox = TRUE)
   expect_error(query_dataset("mcmv"), "not compatible")
-  expect_error(b$build_mcmv_snapshot(mcmv_fixture_sources(), output_dir = output,
+  expect_error(b$build_mcmv_snapshot(mcmv_fixture_sources(), mcmv_july_layouts, output_dir = output,
     version = "2026-07-24", registry_path = test_path("../../inst/extdata/datasets.yaml")), "already exists")
 })
 
@@ -138,7 +322,7 @@ test_that("failed MCMV builds clean staging", {
   withr::defer(unlink(output, recursive = TRUE))
   sources <- mcmv_fixture_sources()
   sources[1] <- "missing.csv"
-  expect_error(b$build_mcmv_snapshot(sources, output_dir = output,
+  expect_error(b$build_mcmv_snapshot(sources, mcmv_july_layouts, output_dir = output,
     registry_path = test_path("../../inst/extdata/datasets.yaml")), "Missing source")
   expect_length(list.files(output, all.files = FALSE), 0L)
 })
@@ -154,7 +338,7 @@ test_that("MCMV snapshots reject empty source tables", {
     changed <- sources
     changed[[table]] <- empty
     expect_error(
-      b$build_mcmv_snapshot(changed, output_dir = output,
+      b$build_mcmv_snapshot(changed, mcmv_july_layouts, output_dir = output,
         version = "2026-07-24", registry_path = test_path("../../inst/extdata/datasets.yaml")),
       "no rows|empty"
     )
@@ -178,7 +362,7 @@ test_that("monthly MCMV summaries must reconcile before finalization", {
     inputs <- sources
     inputs[["financing_summary"]] <- changed
     expect_error(
-      b$build_mcmv_snapshot(inputs, output_dir = output,
+      b$build_mcmv_snapshot(inputs, mcmv_july_layouts, output_dir = output,
         version = "2026-07-24", registry_path = test_path("../../inst/extdata/datasets.yaml")),
       "reconciliation|reference dates"
     )

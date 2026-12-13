@@ -18,18 +18,18 @@ on:
       financing_layout:
         description: Analytical layout and numeric convention
         type: choice
-        options: [financing_july, financing_march, financing_legacy]
-        default: financing_july
+        options: [financing_november, financing_july, financing_march, financing_legacy]
+        default: financing_november
       summary_layout:
         description: Summary layout and numeric convention
         type: choice
-        options: [summary_monthly, summary_annual]
-        default: summary_monthly
+        options: [summary_november, summary_monthly, summary_annual]
+        default: summary_november
       projects_layout:
-        description: Identical headers; June uses Brazilian numbers, March decimal points
+        description: Subsidized-project layout and numeric convention
         type: choice
-        options: [projects_june, projects_march]
-        default: projects_june
+        options: [projects_november, projects_june, projects_march]
+        default: projects_november
       snapshot_version:
         description: Immutable snapshot version (YYYY-MM-DD); leave empty to use the financing reference date
         required: false

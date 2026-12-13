@@ -154,6 +154,13 @@ package recognizes the layouts below and rejects any other layout.
 | July 2026 | `financing_summary` | Monthly totals by municipality and income band; decimal-point numbers. |
 | March 2026 | `subsidized_projects` | Decimal-point numbers. |
 | June 2026 | `subsidized_projects` | Same headers as March, but Brazilian number format and thousands separators in municipality codes. |
+| November 2026 | `financing` | Contract hash and birth date added; income bands return to text labels; ISO dates; Latin-1 text. |
+| November 2026 | `financing_summary` | Annual totals again, without month, region, or income band; ISO dates; Latin-1 text. |
+| November 2026 | `subsidized_projects` | Construction end date added; Latin-1 text. |
+
+The package does not publish the contract hash, the construction end date, or
+borrower birth dates. `birth_date` stays in the table as an empty column, so
+the schema is the same in every snapshot.
 
 Columns missing from a release appear as `NA` in every row of that snapshot.
 In annual summaries, a missing `contract_month` means the source did not
