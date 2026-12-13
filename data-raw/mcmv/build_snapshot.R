@@ -119,9 +119,9 @@ create_mcmv_table <- function(connection, path, layout, info, view) {
 hide_source_rows <- function(expr, table) {
   tryCatch(expr, error = function(cnd) {
     if (isTRUE(cnd$use_cli_format)) stop(cnd)
-    message <- conditionMessage(cnd)
-    facts <- unlist(regmatches(message, gregexpr(paste0("CSV Error on Line: [0-9]+|",
-      "Expected Number of Columns: [0-9]+ Found: [0-9]+|File is not [a-z0-9-]+ encoded"), message)))
+    # Text from "Original Line" on can contain anything, so it is never searched.
+    message <- sub("(?s)Original Line.*", "", conditionMessage(cnd), perl = TRUE)
+    facts <- unlist(regmatches(message, gregexpr("CSV Error on Line: [0-9]+|File is not latin-1 encoded", message)))
     cli::cli_abort(c("DuckDB could not read the MCMV source {.val {table}}.",
       stats::setNames(facts, rep("x", length(facts))),
       "i" = "The full error is hidden because it can quote borrower data."), call = NULL)

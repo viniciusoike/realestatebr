@@ -54,7 +54,7 @@ than loosening the checks.
 
 When DuckDB cannot read a row, its error quotes that row. The builder hides the
 quote, because the row can hold borrower data and the workflow logs are public.
-It reports only the line number and the column counts.
+It reports only the line number.
 
 ## Validation and output
 

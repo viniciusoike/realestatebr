@@ -162,6 +162,9 @@ test_that("build errors never print borrower data from a malformed source row", 
   lines <- readLines(test_path("fixtures/mcmv/financing_november.csv"), encoding = "latin1")
   # The malformed row sits beyond the rows DuckDB samples to detect the format.
   bad_row <- sub("1980-01-01", "1981-12-31", sub("0{31}1", "SECRETHASH", lines[2]))
+  # Row content that imitates DuckDB's own diagnostics must not get through either.
+  bad_row <- sub("SECRETHASH", "File is not secrethash encoded", bad_row)
+  bad_row <- sub("IRANDUBA|JI-PARAN.", "CSV Error on Line: 19811231", bad_row)
   lines <- c(lines, rep(lines[2], 30000), paste0(bad_row, ";extra"))
   financing <- withr::local_tempfile(fileext = ".csv")
   writeLines(iconv(enc2utf8(lines), "UTF-8", "latin1"), financing, useBytes = TRUE)
@@ -172,7 +175,7 @@ test_that("build errors never print borrower data from a malformed source row", 
     output_dir = withr::local_tempfile(), version = "2026-11-19",
     registry_path = test_path("../../inst/extdata/datasets.yaml")))
   printed <- paste(c(conditionMessage(error), format(error), utils::capture.output(print(error))), collapse = " ")
-  expect_no_match(printed, "SECRETHASH|1981-12-31")
+  expect_no_match(printed, "secrethash|1981-12-31|19811231", ignore.case = TRUE)
   expect_match(printed, "financing")
   expect_match(printed, "30005")
   expect_null(error$parent)

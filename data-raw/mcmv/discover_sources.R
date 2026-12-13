@@ -143,14 +143,23 @@ read_mcmv_manifest <- function(latest_url) {
 
 mcmv_reference_version <- function(path) {
   lines <- read_mcmv_head(path)
-  # Releases differ in encoding, and the field needed here is ASCII.
-  fields <- lapply(
-    strsplit(lines, ";", fixed = TRUE, useBytes = TRUE),
-    function(x) {
-      return(gsub('"', "", x, fixed = TRUE, useBytes = TRUE))
-    }
-  )
+  # Releases differ in encoding. The field needed here is ASCII, so reading
+  # everything as Latin-1 is safe.
+  fields <- lapply(iconv(lines, "latin1", "UTF-8"), function(line) {
+    return(scan(
+      text = line,
+      what = "",
+      sep = ";",
+      quote = "\"",
+      quiet = TRUE,
+      encoding = "UTF-8"
+    ))
+  })
   header <- fields[[1]]
+  # The version is logged publicly. A shifted row could put a birth date there.
+  if (length(fields[[2]]) != length(header)) {
+    cli::cli_abort("The first row of {.path {path}} does not match its columns.")
+  }
   value <- fields[[2]][match("data_referencia", header)]
   if (is.na(value)) {
     cli::cli_abort("{.path {path}} has no {.field data_referencia} column.")

@@ -264,4 +264,12 @@ test_that("snapshot version comes from the reference date inside the file", {
     writeLines(c('"data_referencia";"cod_ibge"', paste0(date, ";110020")), bad)
     expect_error(d$mcmv_reference_version(bad), "DD/MM/YYYY")
   }
+
+  # The version is logged publicly, so a birth date must never take its place.
+  header <- '"hash_contrato";"data_referencia";"dte_nascimento"'
+  writeLines(c(header, '"a;1981-12-31";"2026-11-19";1981-12-31'), bad)
+  expect_identical(d$mcmv_reference_version(bad), "2026-11-19")
+  writeLines(c(header, '"a";1981-12-31'), bad)
+  error <- expect_error(d$mcmv_reference_version(bad), "columns")
+  expect_no_match(conditionMessage(error), "1981")
 })
