@@ -224,38 +224,6 @@ list(
     command = validate_dataset(abrainc_indicator_data, "abrainc")
   ),
 
-  # ---- SECOVI-SP - São Paulo Market Data ----
-  tar_target(
-    name = secovi_data,
-    command = fetch_dataset("secovi"),
-    cue = tar_cue_age(
-      name = secovi_data,
-      age = as.difftime(6, units = "days")
-    )
-  ),
-  # If the whole download fails, secovi_data errors and the current release
-  # asset stays published. Series missing from a partial download are kept
-  # from the release asset.
-  tar_target(
-    name = secovi_publish,
-    command = fill_missing_series(
-      secovi_data,
-      cache_name = "secovi_sp",
-      key_cols = c("variable", "name")
-    )
-  ),
-  tar_target(
-    name = secovi_cache,
-    command = {
-      realestatebr:::validate_secovi_freshness(secovi_publish)
-      save_to_cache(secovi_publish, "secovi_sp")
-    }
-  ),
-  tar_target(
-    name = secovi_validation,
-    command = validate_dataset(secovi_publish, "secovi")
-  ),
-
   # ---- RPPI Sale - Residential Property Price Index (Sale) ----
   tar_target(
     name = rppi_sale_data,
@@ -311,14 +279,13 @@ list(
   # ---- RPPI Individual Indices ----
   tar_map(
     values = tibble::tribble(
-      ~table      , ~cache_name      ,
-      "fipezap"   , "rppi_fipe"      ,
-      "ivgr"      , "rppi_ivgr"      ,
-      "igmi"      , "rppi_igmi"      ,
-      "iqa"       , "rppi_iqa"       ,
-      "iqaiw"     , "rppi_iqaiw"     ,
-      "ivar"      , "rppi_ivar"      ,
-      "secovi_sp" , "rppi_secovi_sp"
+      ~table    , ~cache_name  ,
+      "fipezap" , "rppi_fipe"  ,
+      "ivgr"    , "rppi_ivgr"  ,
+      "igmi"    , "rppi_igmi"  ,
+      "iqa"     , "rppi_iqa"   ,
+      "iqaiw"   , "rppi_iqaiw" ,
+      "ivar"    , "rppi_ivar"
     ),
     names = table,
     # tar_map() cannot take an age cue (it would look up the unsuffixed
@@ -639,7 +606,6 @@ list(
         fgv_ibre_cache,
         abecip_cache,
         abrainc_cache,
-        secovi_cache,
         rppi_sale_cache,
         rppi_rent_cache,
         rppi_all_cache,
@@ -649,7 +615,6 @@ list(
         rppi_cache_iqa,
         rppi_cache_iqaiw,
         rppi_cache_ivar,
-        rppi_cache_secovi_sp,
         bis_rppi_cache,
         bis_detailed_cache_monthly,
         bis_detailed_cache_quarterly,
@@ -669,7 +634,6 @@ list(
         abecip = abecip_validation,
         abecip_cgi = abecip_cgi_validation,
         abrainc = abrainc_validation,
-        secovi = secovi_validation,
         rppi_sale = rppi_sale_validation,
         rppi_rent = rppi_rent_validation,
         rppi_all = rppi_all_validation,
@@ -695,7 +659,6 @@ list(
           "abecip",
           "abecip_cgi",
           "abrainc",
-          "secovi",
           "rppi_sale",
           "rppi_rent",
           "rppi_all",
@@ -705,7 +668,6 @@ list(
           "rppi_iqa",
           "rppi_iqaiw",
           "rppi_ivar",
-          "rppi_secovi_sp",
           "bis_rppi",
           "rppi_bis_detailed_monthly",
           "rppi_bis_detailed_quarterly",
@@ -728,7 +690,6 @@ list(
           "fgv_ibre",
           "abecip",
           "abrainc",
-          "secovi",
           "rppi_sale",
           "rppi_rent",
           "rppi_all",
@@ -738,7 +699,6 @@ list(
           "rppi_iqa",
           "rppi_iqaiw",
           "rppi_ivar",
-          "rppi_secovi_sp",
           "sinapi",
           "pim_pf_construction"
         ),
