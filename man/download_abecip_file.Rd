@@ -6,7 +6,8 @@
 \usage{
 download_abecip_file(
   url_page,
-  xpath,
+  file_pattern,
+  expected_sheets,
   file_prefix,
   quiet = FALSE,
   max_retries = 3L
@@ -15,7 +16,9 @@ download_abecip_file(
 \arguments{
 \item{url_page}{URL of the Abecip page containing the download link}
 
-\item{xpath}{XPath to locate the download link}
+\item{file_pattern}{Regular expression matching part of the Excel file name}
+
+\item{expected_sheets}{Sheets that the downloaded file must contain}
 
 \item{file_prefix}{Prefix used in retry-attempt messages}
 
@@ -27,7 +30,8 @@ download_abecip_file(
 Path to the downloaded temporary file
 }
 \description{
-Scrapes the given page to find the download link, then downloads the Excel
-file using the shared \code{download_excel()} helper.
+Finds the spreadsheet linked on the given page by its file name, then
+downloads it using the shared \code{download_excel()} helper. Aborts unless
+exactly one file matches, so a page change cannot select the wrong file.
 }
 \keyword{internal}

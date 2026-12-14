@@ -99,7 +99,8 @@ download_excel <- function(
       # Download
       response <- httr::GET(
         url = url,
-        httr::write_disk(path = temp_path, overwrite = TRUE)
+        httr::write_disk(path = temp_path, overwrite = TRUE),
+        httr::timeout(max(300, getOption("timeout")))
       )
 
       # Check HTTP status

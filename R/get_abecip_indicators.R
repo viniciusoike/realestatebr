@@ -113,8 +113,9 @@ get_abecip_indicators <- function(
 #' @keywords internal
 download_abecip_sbpe <- function(quiet = FALSE, max_retries = 3L) {
   download_abecip_file(
-    url_page = "https://www.abecip.org.br/credito-imobiliario/indicadores/caderneta-de-poupanca",
-    xpath = '//*[@id="tab37"]/div/div/div/div/a',
+    url_page = "https://www.abecip.org.br/caderneta-de-poupanca",
+    file_pattern = "poupanca-saldo",
+    expected_sheets = c("SBPE_Mensal", "Rural_Mensal"),
     file_prefix = "abecip_poupanca",
     quiet = quiet,
     max_retries = max_retries
@@ -224,8 +225,9 @@ clean_abecip_sbpe <- function(temp_path) {
 #' @keywords internal
 download_abecip_units <- function(quiet = FALSE, max_retries = 3L) {
   download_abecip_file(
-    url_page = "https://www.abecip.org.br/credito-imobiliario/indicadores/financiamento",
-    xpath = '/html/body/section/div/div/div[3]/div/div/a',
+    url_page = "https://www.abecip.org.br/financiamento-imobiliario",
+    file_pattern = "financiamento-imobiliario",
+    expected_sheets = "BD_Unidades",
     file_prefix = "abecip_financiamento",
     quiet = quiet,
     max_retries = max_retries
@@ -292,11 +294,13 @@ clean_abecip_units <- function(temp_path) {
 
 #' Download Abecip Excel File
 #'
-#' Scrapes the given page to find the download link, then downloads the Excel
-#' file using the shared `download_excel()` helper.
+#' Finds the spreadsheet linked on the given page by its file name, then
+#' downloads it using the shared `download_excel()` helper. Aborts unless
+#' exactly one file matches, so a page change cannot select the wrong file.
 #'
 #' @param url_page URL of the Abecip page containing the download link
-#' @param xpath XPath to locate the download link
+#' @param file_pattern Regular expression matching part of the Excel file name
+#' @param expected_sheets Sheets that the downloaded file must contain
 #' @param file_prefix Prefix used in retry-attempt messages
 #' @param quiet Logical controlling messages
 #' @param max_retries Maximum number of retry attempts
@@ -305,7 +309,8 @@ clean_abecip_units <- function(temp_path) {
 #' @keywords internal
 download_abecip_file <- function(
   url_page,
-  xpath,
+  file_pattern,
+  expected_sheets,
   file_prefix,
   quiet = FALSE,
   max_retries = 3L
@@ -313,18 +318,22 @@ download_abecip_file <- function(
   # Scrape page to find download URL ----
   url <- download_with_retry(
     fn = function() {
-      page <- xml2::read_html(url_page)
-      href <- rvest::html_elements(page, xpath = xpath) |>
+      href <- xml2::read_html(url_page) |>
+        rvest::html_elements("a") |>
         rvest::html_attr("href")
 
-      if (length(href) == 0) {
-        stop("Could not find download link on page")
-      }
+      # A page may link the same file from its title and its button
+      href <- unique(xml2::url_absolute(href[!is.na(href)], url_page))
+      file_name <- basename(sub("[?#].*$", "", href))
+      href <- href[
+        grepl("\\.xlsx$", file_name) & grepl(file_pattern, file_name)
+      ]
 
-      href <- href[1]
-
-      if (!stringr::str_detect(href, "^http")) {
-        href <- paste0("https://www.abecip.org.br", href)
+      if (length(href) != 1) {
+        cli::cli_abort(
+          "Expected one Excel file matching {.val {file_pattern}} on \
+           {.url {url_page}}, found {length(href)}."
+        )
       }
 
       return(href)
@@ -335,7 +344,12 @@ download_abecip_file <- function(
   )
 
   # Download the Excel file ----
-  download_excel(url, max_retries = max_retries, quiet = quiet)
+  download_excel(
+    url,
+    expected_sheets = expected_sheets,
+    max_retries = max_retries,
+    quiet = quiet
+  )
 }
 
 #' Clean a Single SBPE-Format Table
