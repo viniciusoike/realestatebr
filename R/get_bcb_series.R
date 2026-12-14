@@ -227,7 +227,7 @@ request_sgs_window <- function(code, start, end) {
 
   date <- as.Date(observations$data, "%d/%m/%Y")
   value <- suppressWarnings(as.numeric(observations$valor))
-  # SGS publishes some observations with an empty value
+  # An empty value is a missing observation, unlike text that fails to parse
   has_value <- !is.na(observations$valor) & observations$valor != ""
   if (anyNA(date) || anyNA(value[has_value])) {
     cli::cli_abort("The BCB API returned a date or value that is not valid.")
