@@ -125,47 +125,106 @@ resolve_bcb_hierarchy <- function(table) {
 # Fallback start date for series with no recorded first observation.
 BCB_SERIES_FLOOR <- as.Date("1980-01-01")
 
+# Seconds to wait before each request, to stay clear of API rate limits.
+SGS_PAUSE <- 1.5
+
 #' Fetch a Single Series from the BCB SGS API
 #'
-#' Wraps `GetBCBData::gbcbd_get_series()`, which splits long spans into
-#' windows the API accepts. SGS rejects requests covering more than ten years
-#' of a daily series, so the split is what makes full history reachable.
-#'
-#' A window that returns no data yields a row with no reference date, which
-#' happens for discontinued series whose last window falls after the final
-#' observation. Those rows are dropped.
+#' SGS rejects requests covering more than ten years of a daily series, so the
+#' full history is requested in windows. A window that still fails after the
+#' retries raises an error, because returning the remaining windows would
+#' silently shorten the series.
 #'
 #' @param code Numeric. BCB series code.
 #' @param first_date Date. First period to request.
+#' @param max_retries Integer. Maximum retry attempts per window.
+#' @param quiet Logical. If `TRUE`, suppresses retry warnings.
 #'
 #' @return A tibble with columns `date`, `value`, and `code_bcb`.
 #' @keywords internal
-fetch_sgs_series <- function(code, first_date) {
-  # An empty window warns from the connection layer. Discontinued series warn
-  # on every run, so the empty result below is the signal we act on.
-  raw <- suppressWarnings(
-    GetBCBData::gbcbd_get_series(
-      id = code,
-      first_date = first_date,
-      last_date = Sys.Date(),
-      be_quiet = TRUE,
-      use_memoise = FALSE
+fetch_sgs_series <- function(
+  code,
+  first_date,
+  max_retries = 3L,
+  quiet = TRUE
+) {
+  windows <- sgs_windows(first_date, Sys.Date())
+
+  results <- lapply(seq_len(nrow(windows)), function(i) {
+    start <- windows$start[i]
+    end <- windows$end[i]
+    download_with_retry(
+      fn = function() request_sgs_window(code, start, end),
+      max_retries = max_retries,
+      quiet = quiet,
+      desc = paste0("BCB series ", code, " (", start, " to ", end, ")")
     )
-  )
+  })
 
-  cols_rename <- c("date" = "ref_date", "code_bcb" = "id_num")
-  cols_select <- c("date", "value", "code_bcb")
-
-  series <- raw |>
-    dplyr::rename(dplyr::any_of(cols_rename)) |>
-    dplyr::select(dplyr::all_of(cols_select)) |>
-    dplyr::filter(!is.na(.data$date))
+  series <- dplyr::bind_rows(results) |>
+    dplyr::distinct() |>
+    dplyr::mutate(code_bcb = code)
 
   if (nrow(series) == 0) {
     cli::cli_abort("BCB series {code} returned no observations.")
   }
 
   return(series)
+}
+
+#' Split a Period into Windows the SGS API Accepts
+#'
+#' @param first_date,last_date Date. Limits of the period.
+#'
+#' @return A tibble with columns `start` and `end`, one row per window.
+#' @keywords internal
+sgs_windows <- function(first_date, last_date) {
+  start <- seq(first_date, last_date, by = "10 years")
+  end <- c(start[-1] - 1, last_date)
+
+  return(tibble::tibble(start = start, end = end))
+}
+
+#' Request One Window of a BCB Series
+#'
+#' SGS answers 404 with a JSON body when a window has no observations, which
+#' happens on every run for discontinued series. Any other failure, including
+#' an HTML error page from the gateway, raises an error.
+#'
+#' @param code Numeric. BCB series code.
+#' @param start,end Date. Limits of the window.
+#'
+#' @return A tibble with columns `date` and `value`, empty when the window has
+#'   no observations.
+#' @keywords internal
+request_sgs_window <- function(code, start, end) {
+  Sys.sleep(SGS_PAUSE)
+  response <- httr::GET(
+    paste0("https://api.bcb.gov.br/dados/serie/bcdata.sgs.", code, "/dados"),
+    query = list(
+      formato = "json",
+      dataInicial = format(start, "%d/%m/%Y"),
+      dataFinal = format(end, "%d/%m/%Y")
+    ),
+    httr::user_agent("realestatebr R package"),
+    httr::timeout(60)
+  )
+  text <- httr::content(response, as = "text", encoding = "UTF-8")
+
+  if (httr::status_code(response) == 404 && jsonlite::validate(text)) {
+    return(tibble::tibble(date = as.Date(character()), value = numeric()))
+  }
+  httr::stop_for_status(response)
+
+  observations <- jsonlite::fromJSON(text)
+  if (!all(c("data", "valor") %in% names(observations))) {
+    cli::cli_abort("The BCB API returned an unexpected response.")
+  }
+
+  return(tibble::tibble(
+    date = as.Date(observations$data, "%d/%m/%Y"),
+    value = as.numeric(observations$valor)
+  ))
 }
 
 #' Look Up the First Observation Date of a Series
@@ -192,13 +251,12 @@ bcb_series_first_date <- function(code) {
 
 #' Download BCB Series Data
 #'
-#' Downloads BCB series data with per-series retry logic. Uses
-#' `purrr::possibly()` to collect failures without aborting, then reports
+#' Uses `purrr::possibly()` to collect failures without aborting, then reports
 #' any failed series after the full map completes.
 #'
 #' @param codes_bcb Vector of BCB series codes.
 #' @param quiet Logical controlling messages.
-#' @param max_retries Maximum number of retry attempts per series.
+#' @param max_retries Maximum number of retry attempts per request.
 #'
 #' @return A long-format tibble with columns `date`, `value`, and `code_bcb`.
 #' @keywords internal
@@ -209,20 +267,7 @@ download_bcb_series <- function(
 ) {
   safe_get <- purrr::possibly(
     function(code) {
-      download_with_retry(
-        fn = function() {
-          result <- suppressMessages(
-            fetch_sgs_series(code, bcb_series_first_date(code))
-          )
-          if (!is.data.frame(result)) {
-            stop("result is not a data frame")
-          }
-          result
-        },
-        max_retries = max_retries,
-        quiet = TRUE,
-        desc = paste0("BCB series ", code)
-      )
+      fetch_sgs_series(code, bcb_series_first_date(code), max_retries)
     },
     otherwise = NULL
   )

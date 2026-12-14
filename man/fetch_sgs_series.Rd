@@ -4,24 +4,24 @@
 \alias{fetch_sgs_series}
 \title{Fetch a Single Series from the BCB SGS API}
 \usage{
-fetch_sgs_series(code, first_date)
+fetch_sgs_series(code, first_date, max_retries = 3L, quiet = TRUE)
 }
 \arguments{
 \item{code}{Numeric. BCB series code.}
 
 \item{first_date}{Date. First period to request.}
+
+\item{max_retries}{Integer. Maximum retry attempts per window.}
+
+\item{quiet}{Logical. If \code{TRUE}, suppresses retry warnings.}
 }
 \value{
 A tibble with columns \code{date}, \code{value}, and \code{code_bcb}.
 }
 \description{
-Wraps \code{GetBCBData::gbcbd_get_series()}, which splits long spans into
-windows the API accepts. SGS rejects requests covering more than ten years
-of a daily series, so the split is what makes full history reachable.
-}
-\details{
-A window that returns no data yields a row with no reference date, which
-happens for discontinued series whose last window falls after the final
-observation. Those rows are dropped.
+SGS rejects requests covering more than ten years of a daily series, so the
+full history is requested in windows. A window that still fails after the
+retries raises an error, because returning the remaining windows would
+silently shorten the series.
 }
 \keyword{internal}

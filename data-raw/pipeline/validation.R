@@ -189,6 +189,7 @@ validate_dataset <- function(data, dataset_name, schema = NULL) {
         c(
           "source_contract",
           "valid_series_codes",
+          "complete_series",
           "valid_series_values"
         )
       )]
@@ -370,6 +371,10 @@ validate_dataset_specific <- function(data, dataset_name) {
     if ("code_bcb" %in% names(data)) {
       specific_checks$valid_series_codes <- is.numeric(data$code_bcb) &&
         all(!is.na(data$code_bcb) & data$code_bcb > 0)
+      # get_bcb_series() only warns when a series fails to download
+      specific_checks$complete_series <- all(
+        realestatebr::bcb_metadata$code_bcb %in% data$code_bcb
+      )
     }
     if ("value" %in% names(data)) {
       specific_checks$valid_series_values <- is.numeric(data$value)

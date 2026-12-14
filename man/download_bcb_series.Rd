@@ -11,14 +11,13 @@ download_bcb_series(codes_bcb, quiet, max_retries)
 
 \item{quiet}{Logical controlling messages.}
 
-\item{max_retries}{Maximum number of retry attempts per series.}
+\item{max_retries}{Maximum number of retry attempts per request.}
 }
 \value{
 A long-format tibble with columns \code{date}, \code{value}, and \code{code_bcb}.
 }
 \description{
-Downloads BCB series data with per-series retry logic. Uses
-\code{purrr::possibly()} to collect failures without aborting, then reports
+Uses \code{purrr::possibly()} to collect failures without aborting, then reports
 any failed series after the full map completes.
 }
 \keyword{internal}

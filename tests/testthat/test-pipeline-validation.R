@@ -7,6 +7,16 @@ pipeline_validation_env <- function() {
   return(env)
 }
 
+# One observation for each BCB series the package publishes
+complete_bcb_series <- function() {
+  return(tibble::tibble(
+    date = as.Date("1982-01-01"),
+    code_bcb = realestatebr::bcb_metadata$code_bcb,
+    name_simplified = "rate",
+    value = 1
+  ))
+}
+
 test_that("pipeline required columns follow the current catalog", {
   env <- pipeline_validation_env()
   expect_identical(
@@ -40,12 +50,8 @@ test_that("malformed data cannot overwrite an existing cache", {
 
 test_that("valid historical negative and missing observations are preserved", {
   env <- pipeline_validation_env()
-  dat <- tibble::tibble(
-    date = as.Date(c("1982-01-01", "1982-02-01")),
-    code_bcb = 1,
-    name_simplified = "rate",
-    value = c(-0.2, NA_real_)
-  )
+  dat <- complete_bcb_series()
+  dat$value[1:2] <- c(-0.2, NA_real_)
   validation <- env$validate_dataset(dat, "bcb_series")
   expect_true(validation$structural_passed)
   expect_no_error(env$assert_validation_passed(validation))
@@ -60,12 +66,8 @@ test_that("valid historical negative and missing observations are preserved", {
 
 test_that("missing and non-Date observation dates block cache writes", {
   env <- pipeline_validation_env()
-  dat <- tibble::tibble(
-    date = as.Date(NA),
-    code_bcb = 1,
-    name_simplified = "rate",
-    value = 1
-  )
+  dat <- complete_bcb_series()
+  dat$date[1] <- NA
   expect_error(env$save_to_cache(dat, "bcb_series"), "Validation failed")
   dat$date <- "not a date"
   expect_error(env$save_to_cache(dat, "bcb_series"), "Validation failed")
@@ -93,12 +95,7 @@ test_that("malformed BCB types cannot overwrite an existing cache", {
   env$save_dataset_to_cache <- function(...) {
     wrote <<- TRUE
   }
-  dat <- tibble::tibble(
-    date = as.Date("2024-01-01"),
-    code_bcb = 1,
-    name_simplified = "rate",
-    value = -0.2
-  )
+  dat <- complete_bcb_series()
   for (column in c("code_bcb", "value")) {
     invalid <- dat
     invalid[[column]] <- "not numeric"
@@ -106,6 +103,15 @@ test_that("malformed BCB types cannot overwrite an existing cache", {
     expect_error(env$save_to_cache(invalid, "bcb_series"), "Validation failed")
     expect_false(wrote)
   }
+})
+
+test_that("a missing BCB series blocks cache writes", {
+  env <- pipeline_validation_env()
+  env$save_dataset_to_cache <- function(...) "cache.rds"
+  dat <- complete_bcb_series()
+
+  expect_identical(env$save_to_cache(dat, "bcb_series"), "cache.rds")
+  expect_error(env$save_to_cache(dat[-1, ], "bcb_series"), "Validation failed")
 })
 
 test_that("tables declare their keys in the catalog", {
@@ -153,12 +159,8 @@ test_that("exact duplicate rows block tables without a declared key", {
   env$save_dataset_to_cache <- function(...) {
     wrote <<- TRUE
   }
-  dat <- tibble::tibble(
-    date = as.Date(c("2024-01-01", "2024-01-01")),
-    code_bcb = 1,
-    name_simplified = "rate",
-    value = 1
-  )
+  dat <- complete_bcb_series()
+  dat <- dplyr::bind_rows(dat, dat[1, ])
   expect_null(env$get_key_columns("bcb_series"))
   expect_error(env$save_to_cache(dat, "bcb_series"), "Validation failed")
   expect_false(wrote)
