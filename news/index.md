@@ -2,6 +2,9 @@
 
 ## realestatebr (development version)
 
+- Fixed fresh downloads of `get_dataset("abecip")` tables `sbpe` and
+  `units` and `get_dataset("rppi")` tables `igmi`, `sale`, and `all`,
+  which failed after ABECIP redesigned its website.
 - Documented that `birth_date` in `query_dataset("mcmv")` is always
   missing. Snapshots withhold borrower birth dates for privacy, even
   when the source publishes them.

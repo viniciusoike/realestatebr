@@ -1,16 +1,18 @@
 # Download Abecip Excel File
 
-Scrapes the given page to find the download link, then downloads the
-Excel file using the shared
+Finds the spreadsheet linked on the given page by its file name, then
+downloads it using the shared
 [`download_excel()`](https://viniciusoike.github.io/realestatebr/reference/download_excel.md)
-helper.
+helper. Aborts unless exactly one file matches, so a page change cannot
+select the wrong file.
 
 ## Usage
 
 ``` r
 download_abecip_file(
   url_page,
-  xpath,
+  file_pattern,
+  expected_sheets,
   file_prefix,
   quiet = FALSE,
   max_retries = 3L
@@ -23,9 +25,13 @@ download_abecip_file(
 
   URL of the Abecip page containing the download link
 
-- xpath:
+- file_pattern:
 
-  XPath to locate the download link
+  Regular expression matching part of the Excel file name
+
+- expected_sheets:
+
+  Sheets that the downloaded file must contain
 
 - file_prefix:
 
