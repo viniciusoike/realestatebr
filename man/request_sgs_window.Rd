@@ -16,8 +16,9 @@ A tibble with columns \code{date} and \code{value}, empty when the window has
 no observations.
 }
 \description{
-SGS answers 404 with a JSON body when a window has no observations, which
-happens on every run for discontinued series. Any other failure, including
-an HTML error page from the gateway, raises an error.
+SGS answers 404 with "Value(s) not found" when a window has no observations,
+which happens on every run for discontinued series. Any other failure,
+including a 404 from the gateway or an observation that cannot be parsed,
+raises an error.
 }
 \keyword{internal}

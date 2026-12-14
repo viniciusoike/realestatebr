@@ -83,10 +83,13 @@ test_that("fetch_sgs_series skips windows the API reports as empty", {
 test_that("fetch_sgs_series raises an error when any window fails", {
   failures <- list(
     sgs_outage,
-    # A gateway page, unlike the API's own JSON answer for an empty window
+    # Gateway errors, unlike the API's own answer for an empty window
     list(status = 404L, body = "<html>Not Found</html>"),
+    list(status = 404L, body = '{"error":"route not found"}'),
     list(status = 200L, body = "<html>Indisponivel</html>"),
-    list(status = 200L, body = '{"erro":{"detail":"Erro interno"}}')
+    list(status = 200L, body = '{"erro":{"detail":"Erro interno"}}'),
+    list(status = 200L, body = '[{"data":"2011-03-01","valor":"1"}]'),
+    list(status = 200L, body = '[{"data":"01/03/2011","valor":"n/d"}]')
   )
 
   for (failure in failures) {
@@ -98,6 +101,20 @@ test_that("fetch_sgs_series raises an error when any window fails", {
       "21340.*2011-03-01"
     )
   }
+})
+
+test_that("fetch_sgs_series keeps observations published without a value", {
+  local_sgs_api(function(start) {
+    list(
+      status = 200L,
+      body = '[{"data":"01/01/2026","valor":null},{"data":"01/02/2026","valor":""},
+        {"data":"01/03/2026","valor":"-0.2"}]'
+    )
+  })
+
+  series <- fetch_sgs_series(21340, Sys.Date() - 30)
+
+  expect_equal(series$value, c(NA, NA, -0.2))
 })
 
 test_that("fetch_sgs_series retries a failed window", {

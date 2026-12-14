@@ -187,9 +187,10 @@ sgs_windows <- function(first_date, last_date) {
 
 #' Request One Window of a BCB Series
 #'
-#' SGS answers 404 with a JSON body when a window has no observations, which
-#' happens on every run for discontinued series. Any other failure, including
-#' an HTML error page from the gateway, raises an error.
+#' SGS answers 404 with "Value(s) not found" when a window has no observations,
+#' which happens on every run for discontinued series. Any other failure,
+#' including a 404 from the gateway or an observation that cannot be parsed,
+#' raises an error.
 #'
 #' @param code Numeric. BCB series code.
 #' @param start,end Date. Limits of the window.
@@ -211,7 +212,10 @@ request_sgs_window <- function(code, start, end) {
   )
   text <- httr::content(response, as = "text", encoding = "UTF-8")
 
-  if (httr::status_code(response) == 404 && jsonlite::validate(text)) {
+  if (
+    httr::status_code(response) == 404 &&
+      grepl("Value(s) not found", text, fixed = TRUE)
+  ) {
     return(tibble::tibble(date = as.Date(character()), value = numeric()))
   }
   httr::stop_for_status(response)
@@ -221,10 +225,15 @@ request_sgs_window <- function(code, start, end) {
     cli::cli_abort("The BCB API returned an unexpected response.")
   }
 
-  return(tibble::tibble(
-    date = as.Date(observations$data, "%d/%m/%Y"),
-    value = as.numeric(observations$valor)
-  ))
+  date <- as.Date(observations$data, "%d/%m/%Y")
+  value <- suppressWarnings(as.numeric(observations$valor))
+  # SGS publishes some observations with an empty value
+  has_value <- !is.na(observations$valor) & observations$valor != ""
+  if (anyNA(date) || anyNA(value[has_value])) {
+    cli::cli_abort("The BCB API returned a date or value that is not valid.")
+  }
+
+  return(tibble::tibble(date = date, value = value))
 }
 
 #' Look Up the First Observation Date of a Series
