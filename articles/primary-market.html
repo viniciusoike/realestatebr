@@ -50,15 +50,7 @@
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul>
 </li>
-<li class="nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-news">
-<li><h6 class="dropdown-header" data-toc-skip>Releases</h6></li>
-    <li><a class="dropdown-item" href="../articles/realestatebr-1-0-1.html">Version 1.0.1</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../news/index.html">Changelog</a></li>
-  </ul>
-</li>
+<li class="nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul>
 <ul class="navbar-nav">
 <li class="nav-item"><form class="form-inline" role="search">
@@ -136,24 +128,28 @@ current-situation (<code>isa_icc</code>) and expectations
 <code class="sourceCode R"><span><span class="va">fgv</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/get_dataset.html">get_dataset</a></span><span class="op">(</span><span class="st">"fgv_ibre"</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://dplyr.tidyverse.org/reference/count.html" class="external-link">count</a></span><span class="op">(</span><span class="va">fgv</span>, <span class="va">name_series</span>, <span class="va">name_simplified</span><span class="op">)</span></span>
-<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 15 × 3</span></span></span>
+<span><span class="co">#&gt; <span style="color: #949494;"># A tibble: 19 × 3</span></span></span>
 <span><span class="co">#&gt;    name_series                                             name_simplified     n</span></span>
 <span><span class="co">#&gt;    <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>                                                   <span style="color: #949494; font-style: italic;">&lt;chr&gt;</span>           <span style="color: #949494; font-style: italic;">&lt;int&gt;</span></span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> ICST Com ajuste Sazonal - Índice de Confiança da Const… ic_cst            194</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> IE-CST Com ajuste Sazonal - Índice de Expectativas da … ie_cst            194</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> INCC - 1o Decendio                                      incc_1o_decend…   261</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> INCC - 2o Decendio                                      incc_2o_decend…   260</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> INCC - Brasil                                           incc_brasil       362</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> INCC - Brasil - DI                                      incc_brasil_di    362</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> INCC - Brasil-10                                        incc_brasil_10    362</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> INCC - Fechamento Mensal                                incc              362</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> ISA-CST Com ajuste Sazonal - Índice da Situação Atual … isa_cst           194</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Sondagem da Construção – Nível de Utilização da Capaci… nuci              161</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> Índice de Variação de Aluguéis Residenciais (IVAR) - B… ivar_belo_hori…    93</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> Índice de Variação de Aluguéis Residenciais (IVAR) - M… ivar_brazil        93</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> Índice de Variação de Aluguéis Residenciais (IVAR) - P… ivar_porto_ale…    93</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> Índice de Variação de Aluguéis Residenciais (IVAR) - R… ivar_rio_de_ja…    93</span></span>
-<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> Índice de Variação de Aluguéis Residenciais (IVAR) - S… ivar_sao_paulo     93</span></span></code></pre></div>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 1</span> ICST Com ajuste Sazonal - Índice de Confiança da Const… ic_cst            197</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 2</span> IE-CST Com ajuste Sazonal - Índice de Expectativas da … ie_cst            197</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 3</span> INCC - 1o Decendio                                      incc_1o_decend…   264</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 4</span> INCC - 2o Decendio                                      incc_2o_decend…   263</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 5</span> INCC - Brasil                                           incc_brasil       365</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 6</span> INCC - Brasil - DI                                      incc_brasil_di    365</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 7</span> INCC - Brasil-10                                        incc_brasil_10    365</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 8</span> INCC - Fechamento Mensal                                incc              365</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;"> 9</span> ISA-CST Com ajuste Sazonal - Índice da Situação Atual … isa_cst           197</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">10</span> Sondagem da Construção – Nível de Utilização da Capaci… nuci_sa           164</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">11</span> Sondagem da Construção – Nível de Utilização da Capaci… nuci              164</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">12</span> Índice de Confiança do Consumidor - Expectativas com A… ie_icc            255</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">13</span> Índice de Confiança do Consumidor - Situação Presente … isa_icc           255</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">14</span> Índice de Confiança do Consumidor com Ajuste Sazonal    icc               255</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">15</span> Índice de Variação de Aluguéis Residenciais (IVAR) - B… ivar_belo_hori…    96</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">16</span> Índice de Variação de Aluguéis Residenciais (IVAR) - M… ivar_brazil        96</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">17</span> Índice de Variação de Aluguéis Residenciais (IVAR) - P… ivar_porto_ale…    96</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">18</span> Índice de Variação de Aluguéis Residenciais (IVAR) - R… ivar_rio_de_ja…    96</span></span>
+<span><span class="co">#&gt; <span style="color: #BCBCBC;">19</span> Índice de Variação de Aluguéis Residenciais (IVAR) - S… ivar_sao_paulo     96</span></span></code></pre></div>
 <p>The plot below shows the confidence indicators of the construction
 sector. ICST is the overall index, which averages the IE-CST
 (expectations) and the ISA-CST (current situation). Although these

@@ -33,13 +33,7 @@
     <li><hr class="dropdown-divider"></li>
     <li><a class="dropdown-item" href="../articles/index.html">More articles...</a></li>
   </ul></li>
-<li class="active nav-item dropdown">
-  <button class="nav-link dropdown-toggle" type="button" id="dropdown-news" data-bs-toggle="dropdown" aria-expanded="false" aria-haspopup="true">News</button>
-  <ul class="dropdown-menu" aria-labelledby="dropdown-news"><li><h6 class="dropdown-header" data-toc-skip>Releases</h6></li>
-    <li><a class="dropdown-item" href="../articles/realestatebr-1-0-1.html">Version 1.0.1</a></li>
-    <li><hr class="dropdown-divider"></li>
-    <li><a class="dropdown-item" href="../news/index.html">Changelog</a></li>
-  </ul></li>
+<li class="active nav-item"><a class="nav-link" href="../news/index.html">Changelog</a></li>
       </ul><ul class="navbar-nav"><li class="nav-item"><form class="form-inline" role="search">
  <input class="form-control" type="search" name="search-input" id="search-input" autocomplete="off" aria-label="Search site" placeholder="Search for" data-search-index="../search.json"></form></li>
 <li class="nav-item"><a class="external-link nav-link" href="https://github.com/viniciusoike/realestatebr" aria-label="GitHub"><span class="fa fab fa-github"></span></a></li>
@@ -87,13 +81,16 @@
 </ul></div>
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="1.2.0" id="realestatebr-120">realestatebr 1.2.0<a class="anchor" aria-label="anchor" href="#realestatebr-120"></a></h2><p class="text-muted">CRAN release: 2026-10-01</p>
-<ul><li><p>Added <code>query_dataset("mcmv")</code>, with Minha Casa, Minha Vida financing contracts, official financing totals, and federally subsidized housing projects from the Ministério das Cidades. A new article covers the three tables, and a data dictionary documents their columns and source changes.</p></li>
-<li><p>Added <code>get_dataset("paic")</code>, with annual IBGE construction-industry data for the new series starting in 2024 (SIDRA tables 10463, 10441, and 10442). The <code>activity</code>, <code>size</code>, and <code>state</code> tables cover enterprises, employment, revenue, costs, and output; values publish in original units with a <code>value_status</code> column for SIDRA symbols. Do not compare with the 2007-2023 series (see IBGE Nota técnica 01/2026). # realestatebr 1.1.0</p></li>
-<li><p>Added <code>get_dataset("pim_pf_construction")</code>, a linked monthly IBGE production index for construction inputs from January 1991.</p></li>
-<li><p>Added <code>get_dataset("sinapi")</code>, with monthly IBGE construction costs and indices by state, region, and Brazil, both with and without payroll-tax relief.</p></li>
-<li><p>Added <code><a href="../reference/query_dataset.html">query_dataset()</a></code> for lazy, joinable DuckDB access to large relational datasets. Its first dataset is <code>cno</code>, with annual snapshots of the Federal Revenue Service construction registry published as Parquet files on GitHub Releases.</p></li>
+<ul><li>Added <code>query_dataset("mcmv")</code>, with Minha Casa, Minha Vida financing contracts, official financing totals, and federally subsidized housing projects from the Ministério das Cidades. A new article covers the three tables, and a data dictionary documents their columns and source changes.</li>
+<li>Added <code>get_dataset("paic")</code>, with annual IBGE construction-industry data for the new series starting in 2024 (SIDRA tables 10463, 10441, and 10442). The <code>activity</code>, <code>size</code>, and <code>state</code> tables cover enterprises, employment, revenue, costs, and output; values publish in original units with a <code>value_status</code> column for SIDRA symbols. Do not compare with the 2007-2023 series (see IBGE Nota técnica 01/2026).</li>
+</ul></div>
+    <div class="section level2">
+<h2 class="pkg-version" data-toc-text="1.1.0" id="realestatebr-110">realestatebr 1.1.0<a class="anchor" aria-label="anchor" href="#realestatebr-110"></a></h2>
+<ul><li>Added <code>get_dataset("pim_pf_construction")</code>, a linked monthly IBGE production index for construction inputs from January 1991.</li>
+<li>Added <code>get_dataset("sinapi")</code>, with monthly IBGE construction costs and indices by state, region, and Brazil, both with and without payroll-tax relief.</li>
+<li>Added <code><a href="../reference/query_dataset.html">query_dataset()</a></code> for lazy, joinable DuckDB access to large relational datasets. Its first dataset is <code>cno</code>, with annual snapshots of the Federal Revenue Service construction registry published as Parquet files on GitHub Releases.</li>
 </ul><div class="section level3">
-<h3 id="bug-fixes-1-2-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-2-0"></a></h3>
+<h3 id="bug-fixes-1-1-0">Bug fixes<a class="anchor" aria-label="anchor" href="#bug-fixes-1-1-0"></a></h3>
 <ul><li>Unknown-dataset errors from <code><a href="../reference/get_dataset.html">get_dataset()</a></code> now list only materialized datasets in alphabetical order.</li>
 <li>
 <code>get_dataset("secovi", source = "fresh")</code> and <code>get_dataset("bcb_realestate", source = "fresh")</code> now raise an error when the original source is unavailable instead of silently returning the GitHub release cache.</li>
@@ -108,7 +105,7 @@
 <code>get_dataset("secovi")</code> once again downloads current SECOVI-SP data after <code>xml2</code> 1.6.0 changed its default HTML encoding. SECOVI responses are now parsed explicitly as ISO-8859-1, and upstream indicators 25 (<code>launches_rmsp</code>) and 118 (<code>sales_rmsp</code>) are no longer requested because SECOVI has discontinued them.</li>
 </ul></div>
 <div class="section level3">
-<h3 id="other-changes-1-2-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-1-2-0"></a></h3>
+<h3 id="other-changes-1-1-0">Other changes<a class="anchor" aria-label="anchor" href="#other-changes-1-1-0"></a></h3>
 <ul><li>Replaced the <code>rbcb</code> dependency with <code>GetBCBData</code>, which splits long requests into windows the BCB SGS API accepts.</li>
 <li>
 <code>get_dataset("bcb_series")</code> now returns each series in full, from its first published observation instead of 2010-01-01. Daily series such as SELIC (code 432) were previously dropped, since SGS rejects requests spanning more than ten years.</li>

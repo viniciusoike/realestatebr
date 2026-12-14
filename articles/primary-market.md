@@ -52,24 +52,28 @@ the FGV consumer confidence index (`icc`) and its current-situation
 fgv <- get_dataset("fgv_ibre")
 
 count(fgv, name_series, name_simplified)
-#> # A tibble: 15 × 3
+#> # A tibble: 19 × 3
 #>    name_series                                             name_simplified     n
 #>    <chr>                                                   <chr>           <int>
-#>  1 ICST Com ajuste Sazonal - Índice de Confiança da Const… ic_cst            194
-#>  2 IE-CST Com ajuste Sazonal - Índice de Expectativas da … ie_cst            194
-#>  3 INCC - 1o Decendio                                      incc_1o_decend…   261
-#>  4 INCC - 2o Decendio                                      incc_2o_decend…   260
-#>  5 INCC - Brasil                                           incc_brasil       362
-#>  6 INCC - Brasil - DI                                      incc_brasil_di    362
-#>  7 INCC - Brasil-10                                        incc_brasil_10    362
-#>  8 INCC - Fechamento Mensal                                incc              362
-#>  9 ISA-CST Com ajuste Sazonal - Índice da Situação Atual … isa_cst           194
-#> 10 Sondagem da Construção – Nível de Utilização da Capaci… nuci              161
-#> 11 Índice de Variação de Aluguéis Residenciais (IVAR) - B… ivar_belo_hori…    93
-#> 12 Índice de Variação de Aluguéis Residenciais (IVAR) - M… ivar_brazil        93
-#> 13 Índice de Variação de Aluguéis Residenciais (IVAR) - P… ivar_porto_ale…    93
-#> 14 Índice de Variação de Aluguéis Residenciais (IVAR) - R… ivar_rio_de_ja…    93
-#> 15 Índice de Variação de Aluguéis Residenciais (IVAR) - S… ivar_sao_paulo     93
+#>  1 ICST Com ajuste Sazonal - Índice de Confiança da Const… ic_cst            197
+#>  2 IE-CST Com ajuste Sazonal - Índice de Expectativas da … ie_cst            197
+#>  3 INCC - 1o Decendio                                      incc_1o_decend…   264
+#>  4 INCC - 2o Decendio                                      incc_2o_decend…   263
+#>  5 INCC - Brasil                                           incc_brasil       365
+#>  6 INCC - Brasil - DI                                      incc_brasil_di    365
+#>  7 INCC - Brasil-10                                        incc_brasil_10    365
+#>  8 INCC - Fechamento Mensal                                incc              365
+#>  9 ISA-CST Com ajuste Sazonal - Índice da Situação Atual … isa_cst           197
+#> 10 Sondagem da Construção – Nível de Utilização da Capaci… nuci_sa           164
+#> 11 Sondagem da Construção – Nível de Utilização da Capaci… nuci              164
+#> 12 Índice de Confiança do Consumidor - Expectativas com A… ie_icc            255
+#> 13 Índice de Confiança do Consumidor - Situação Presente … isa_icc           255
+#> 14 Índice de Confiança do Consumidor com Ajuste Sazonal    icc               255
+#> 15 Índice de Variação de Aluguéis Residenciais (IVAR) - B… ivar_belo_hori…    96
+#> 16 Índice de Variação de Aluguéis Residenciais (IVAR) - M… ivar_brazil        96
+#> 17 Índice de Variação de Aluguéis Residenciais (IVAR) - P… ivar_porto_ale…    96
+#> 18 Índice de Variação de Aluguéis Residenciais (IVAR) - R… ivar_rio_de_ja…    96
+#> 19 Índice de Variação de Aluguéis Residenciais (IVAR) - S… ivar_sao_paulo     96
 ```
 
 The plot below shows the confidence indicators of the construction
