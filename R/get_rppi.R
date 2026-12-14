@@ -215,17 +215,13 @@ get_rppi <- function(
 #'
 #' @keywords internal
 get_rppi_ivgr <- function(quiet = FALSE, max_retries = 3L) {
-  ivgr <- download_with_retry(
-    function() {
-      series <- suppressMessages(
-        fetch_sgs_series(21340, as.Date("2001-03-01"))
-      )
-      dplyr::rename(series, index = "value")
-    },
+  ivgr <- fetch_sgs_series(
+    21340,
+    as.Date("2001-03-01"),
     max_retries = max_retries,
-    quiet = quiet,
-    desc = "IVGR data from BCB"
+    quiet = quiet
   )
+  ivgr <- dplyr::rename(ivgr, index = "value")
 
   # Clean and calculate changes
   ivgr <- ivgr |>

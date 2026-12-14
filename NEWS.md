@@ -1,6 +1,7 @@
 # realestatebr (development version)
 
 * Fixed fresh downloads of `get_dataset("abecip")` tables `sbpe` and `units` and `get_dataset("rppi")` tables `igmi`, `sale`, and `all`, which failed after ABECIP redesigned its website.
+* Fixed fresh downloads of `get_dataset("bcb_series")` and `get_dataset("rppi")` tables `ivgr`, `sale`, and `all`, which returned shortened series without a warning when the Central Bank API failed partway. A failed request now raises an error, or leaves the whole series out of `bcb_series` with a warning. The package no longer depends on `GetBCBData`.
 * Documented that `birth_date` in `query_dataset("mcmv")` is always missing. Snapshots withhold borrower birth dates for privacy, even when the source publishes them.
 * Added support for the November 2026 source files to the `mcmv` snapshot builder and its weekly source check.
 * Added four series to `get_dataset("fgv_ibre")`: seasonally adjusted construction capacity utilization (`nuci_sa`) and the consumer confidence index with its current-situation and expectations components (`icc`, `isa_icc`, `ie_icc`). The `name_series` of `nuci` now states that it is not seasonally adjusted. `source = "fresh"` now returns the copy bundled with the package instead of the GitHub release.
