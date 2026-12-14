@@ -1,6 +1,6 @@
 # Download BCB Series Data
 
-Downloads BCB series data with per-series retry logic. Uses
+Uses
 [`purrr::possibly()`](https://purrr.tidyverse.org/reference/possibly.html)
 to collect failures without aborting, then reports any failed series
 after the full map completes.
@@ -23,7 +23,7 @@ download_bcb_series(codes_bcb, quiet, max_retries)
 
 - max_retries:
 
-  Maximum number of retry attempts per series.
+  Maximum number of retry attempts per request.
 
 ## Value
 
