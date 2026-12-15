@@ -42,6 +42,20 @@ test_that("ABECIP units requests the financing file", {
   )
 })
 
+test_that("ABECIP units finds the file under its December 2026 name", {
+  # Link as published on abecip.org.br/financiamento-imobiliario, 2026-12-15
+  page <- paste0(
+    '<a href="/financiamento-imobiliario">Financiamento</a>',
+    '<a class="ind__baixar" href="https://storage.googleapis.com/',
+    'abeciporgbrbasico/2026/12/99b5f521-unidades_site.xlsx">',
+    'Baixar planilha</a>'
+  )
+  expect_identical(
+    requested_file(download_abecip_units, page),
+    "https://storage.googleapis.com/abeciporgbrbasico/2026/12/99b5f521-unidades_site.xlsx"
+  )
+})
+
 test_that("IGMI requests the historical series linked twice on the page", {
   expect_identical(
     requested_file(get_rppi_igmi, read_abecip_fixture("igmi")),

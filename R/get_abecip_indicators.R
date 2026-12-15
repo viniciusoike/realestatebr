@@ -226,7 +226,9 @@ clean_abecip_sbpe <- function(temp_path) {
 download_abecip_units <- function(quiet = FALSE, max_retries = 3L) {
   download_abecip_file(
     url_page = "https://www.abecip.org.br/financiamento-imobiliario",
-    file_pattern = "financiamento-imobiliario",
+    # ABECIP renames this file: "financiamento-imobiliario-sbpe-<month>.xlsx"
+    # in October 2026, "unidades_site.xlsx" in December 2026
+    file_pattern = "financiamento-imobiliario|unidades",
     expected_sheets = "BD_Unidades",
     file_prefix = "abecip_financiamento",
     quiet = quiet,
