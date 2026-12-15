@@ -124,7 +124,7 @@ twelve months.
 abrainc <- get_dataset("abrainc", table = "indicator")
 
 glimpse(abrainc)
-#> Rows: 3,648
+#> Rows: 3,672
 #> Columns: 6
 #> $ date           <date> 2014-01-01, 2014-01-01, 2014-01-01, 2014-01-01, 2014-0…
 #> $ year           <dbl> 2014, 2014, 2014, 2014, 2014, 2014, 2014, 2014, 2014, 2…
