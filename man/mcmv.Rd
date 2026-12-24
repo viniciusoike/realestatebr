@@ -22,7 +22,7 @@ mcmv$financing
 \item \strong{URL}: \url{https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/bases-de-dados-do-programa-minha-casa-minha-vida}
 \item \strong{Geography}: Brazil
 \item \strong{Frequency}: dated full snapshots
-\item \strong{Coverage}: Contracts signed from 2009 onward; each snapshot reports its own reference dates
+\item \strong{Coverage}: Contracts signed mostly from 2009 onward; each snapshot reports its own reference dates
 \item \strong{Access mode}: \code{query}
 \item \strong{Tables}: \code{"financing"}, \code{"financing_summary"}, \code{"subsidized_projects"}
 }
@@ -65,7 +65,8 @@ has no unique key.
 
 \section{Table "financing_summary" (Financing Summary)}{
 
-Official totals by municipality, year, month, and income band.
+Official totals by municipality and year; some snapshots also separate
+months and income bands.
 
 \describe{
 \item{reference_date}{Reference date reported inside the source; not retrieval or publication date.}

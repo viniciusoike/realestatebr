@@ -15,7 +15,7 @@ knitr::opts_chunk$set(
 The Ministério das Cidades publishes open data on Minha Casa, Minha Vida
 (MCMV) as three files. `realestatebr` normalizes them into three lazy tables
 and queries them with DuckDB, so filters and aggregations run before any data
-enter R memory. The financing table alone holds almost eight million rows.
+enter R memory. The financing table alone holds about eight million rows.
 
 The data are published by the Secretaria Nacional de Habitação (SNH) under a
 [Creative Commons Attribution](https://dadosabertos.cidades.gov.br/dataset/dados-do-programa-minha-casa-minha-vida-pmcmv)
@@ -24,7 +24,7 @@ license. Cite the Ministério das Cidades when you use them.
 | Table | Grain |
 |---|---|
 | `financing` | One published financing contract, usually one housing unit |
-| `financing_summary` | Official totals by municipality, year, month, and income band |
+| `financing_summary` | Official totals by municipality and year, with month and income band in some snapshots |
 | `subsidized_projects` | One published project record financed by the federal budget (OGU) |
 
 The [MCMV data dictionary](mcmv-data-dictionary.html) defines every column
@@ -56,6 +56,7 @@ credit volume.
 
 ```{r yearly}
 yearly <- mcmv$financing |>
+  filter(!is.na(contract_date)) |>
   mutate(year = year(contract_date)) |>
   group_by(year) |>
   summarise(
@@ -71,12 +72,13 @@ tail(yearly, 4)
 #>   <dbl>  <dbl>     <dbl>
 #> 1  2023 491209      74.4
 #> 2  2024 605554      99.2
-#> 3  2025 668553     116.
-#> 4  2026 398641      74.5
+#> 3  2025 668555     116.
+#> 4  2026 632047     119.
 ```
 
-The last year is partial: it ends at the snapshot's reference date. Amounts
-are nominal BRL. Deflate them before comparing years.
+The last year is partial: it ends at the snapshot's reference date. The filter
+drops the few contracts that the source publishes without a date. Amounts are
+nominal BRL. Deflate them before comparing years.
 
 Filter on `state` or `code_muni_6` to restrict the query to a region. The
 financing Parquet file is sorted by state and municipality, so DuckDB reads
@@ -96,55 +98,73 @@ mcmv$financing |>
 #> # A tibble: 3 × 3
 #>   name_muni       units amount_mn
 #>   <chr>           <dbl>     <dbl>
-#> 1 SÃO PAULO      250441    50224.
-#> 2 SOROCABA        18421     3211.
-#> 3 RIBEIRÃO PRETO  18378     3153.
+#> 1 SÃO PAULO      279807    56705.
+#> 2 RIBEIRÃO PRETO  20314     3515.
+#> 3 SOROCABA        20284     3568.
 ```
 
-## Income bands are source codes
+## Income band labels change between snapshots
 
-Recent releases publish income bands as codes `1` to `4`, without labels, and
-the official dictionary does not define them. `realestatebr` keeps the codes
-as published instead of guessing a crosswalk. Code `4` appears only in
-contracts signed from 2025 onward.
+`realestatebr` keeps income bands as published, and the Ministry changed the
+labels in November 2026. A filter written for one snapshot can therefore
+return zero rows in another, without an error.
+
+| July 2026 (`2026-07-24`) | November 2026 (`2026-11-19`) |
+|---|---|
+| `1` | `Faixa 1` |
+| `2` | `Faixa 2` |
+| `3` | `Faixa 3` |
+| `4` and missing | `FORA MCMV/CVA` |
+
+The source does not document this correspondence. It is inferred from the
+unit counts of contracts signed in 2025, which are nearly identical in the
+two snapshots. The November snapshot no longer separates code `4` from
+contracts without a band. In July, code `4` appeared only in contracts signed
+from 2025 onward. To study that group, pin the July snapshot as shown in
+[Snapshot versions](#snapshot-versions).
 
 ```{r income-band}
-mcmv$financing_summary |>
-  filter(contract_year >= 2025) |>
-  group_by(contract_year, income_band) |>
+mcmv$financing |>
+  filter(contract_date >= as.Date("2025-01-01")) |>
+  mutate(year = year(contract_date)) |>
+  group_by(year, income_band) |>
   summarise(units = sum(units_financed, na.rm = TRUE), .groups = "drop") |>
-  arrange(contract_year, income_band) |>
+  arrange(year, income_band) |>
   collect()
-#> # A tibble: 10 × 3
-#>    contract_year income_band  units
-#>            <int> <chr>        <dbl>
-#>  1          2025 1           238421
-#>  2          2025 2           194023
-#>  3          2025 3           199630
-#>  4          2025 4            29969
-#>  5          2025 <NA>          6510
-#>  6          2026 1           132237
-#>  7          2026 2            92587
-#>  8          2026 3           147466
-#>  9          2026 4            25341
-#> 10          2026 <NA>          1010
+#> # A tibble: 8 × 3
+#>    year income_band    units
+#>   <dbl> <chr>          <dbl>
+#> 1  2025 FORA MCMV/CVA  36479
+#> 2  2025 Faixa 1       238421
+#> 3  2025 Faixa 2       194023
+#> 4  2025 Faixa 3       199632
+#> 5  2026 FORA MCMV/CVA  40760
+#> 6  2026 Faixa 1       210905
+#> 7  2026 Faixa 2       142530
+#> 8  2026 Faixa 3       237852
 ```
 
-A missing income band is not the same as a contract outside MCMV. The
-`financing_program` column carries the source's program labels, including
-`Fundo Social` and `Classe Média`.
+Check the labels with `count(income_band)` before filtering on them.
 
 ## Use the summary for aggregate series
 
-`financing_summary` holds the Ministry's own totals. For the July 2026
-release, these totals agree with the sums of `financing` in every
-municipality, month, and income band, to within BRL 0.01. The summary is
-about ten times smaller, so it answers aggregate questions faster.
+`financing_summary` holds the Ministry's own totals. It is much smaller than
+`financing`, so it answers aggregate questions faster. Its detail depends on
+the snapshot.
 
-`subsidy_total` in the summary equals the sum of all four subsidy columns in
-`financing`: the FGTS and OGU discounts plus the FGTS and OGU interest
-subsidies. This relationship was checked for the July 2026 release; verify it
-again when using a different snapshot.
+| Snapshot | Detail |
+|---|---|
+| `2026-07-24` | Municipality, year, month, and income band |
+| `2026-11-19` | Municipality and year |
+
+In the November snapshot, `contract_month`, `income_band`, and `region` are
+missing in every row of the summary. Use `financing` for monthly series or
+income bands.
+
+In both snapshots, the summary agrees with the sums of `financing` at the
+detail it publishes, to within BRL 0.01. `subsidy_total` equals the sum of all
+four subsidy columns in `financing`: the FGTS and OGU discounts plus the FGTS
+and OGU interest subsidies.
 
 ## Harmonize labels in your query
 
@@ -160,13 +180,14 @@ mcmv$financing |>
 #> # A tibble: 3 × 2
 #>   property_type       n
 #>   <chr>           <dbl>
-#> 1 usado         1504065
-#> 2 <NA>             6565
-#> 3 novo          6339252
+#> 1 usado         1576707
+#> 2 <NA>            13864
+#> 3 novo          6529510
 ```
 
-`fgts_account_holder` mixes `S`/`N` with `1`/`0` and is missing in most
-rows. It is stored as text, not as a logical column.
+`fgts_account_holder` mixes `S`/`N` with `1`/`0`, and most rows are `X` or
+missing, depending on the snapshot. It is stored as text, not as a logical
+column.
 
 ## Subsidized projects contain duplicates
 
@@ -188,9 +209,9 @@ mcmv$subsidized_projects |>
 #> # A tibble: 3 × 4
 #>   project_status       projects units_contracted units_delivered
 #>   <chr>                   <dbl>            <dbl>           <dbl>
-#> 1 Concluído               15588          1648140         1646858
-#> 2 Distratado/Cancelado      395            48268             686
-#> 3 Não Concluído            6847           410701           36606
+#> 1 Concluído               15776          1662858         1661476
+#> 2 Não Concluído            7971           430937           36942
+#> 3 Distratado/Cancelado      437            51791             713
 ```
 
 `distinct()` removes only identical rows. Records that repeat an operation
@@ -199,7 +220,7 @@ between them.
 
 The unit columns satisfy `units_contracted = units_delivered +
 units_outstanding + units_cancelled` in every row where all four are
-reported. A few rows lack `units_cancelled`; the package keeps it missing
+reported. Some rows lack `units_cancelled`; the package keeps it missing
 rather than filling in zero.
 
 ## Joining tables
@@ -218,7 +239,8 @@ digit of the seven-digit code.
 
 Every MCMV release replaces the full history, so the package publishes each
 release as an immutable snapshot. `query_dataset("mcmv")` opens the latest
-one. Pin a version when an analysis must be reproducible.
+one, and its labels and detail can differ from the previous one. Pin a version
+when an analysis must be reproducible.
 
 ```{r version}
 mcmv_2026_07 <- query_dataset("mcmv", version = "2026-07-24")
