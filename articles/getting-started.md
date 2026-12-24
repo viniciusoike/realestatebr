@@ -75,7 +75,7 @@ ds <- list_datasets()
 | name | title | source | available_tables | frequency |
 |:---|:---|:---|:---|:---|
 | abecip | ABECIP Housing Credit Indicators | ABECIP - Associação Brasileira das Entidades de Crédito Imobiliário | sbpe, units, cgi | monthly |
-| abrainc | ABRAINC-FIPE Primary Market Indicators | ABRAINC/FIPE | indicator, radar, leading | quarterly |
+| abrainc | ABRAINC-FIPE Primary Market Indicators | ABRAINC/FIPE | indicator, radar, leading | monthly |
 | bcb_realestate | BCB Real Estate Market Data | Banco Central do Brasil | accounting, application, indices, sources, units | monthly |
 | bcb_series | BCB Economic Series | Banco Central do Brasil - SGS | core, primary, secondary, tertiary, full | varies (daily/monthly/quarterly) |
 | cement | SNIC Cement: Apparent Consumption and Production | SNIC - Sindicato Nacional da Indústria do Cimento | consumption, production | monthly |
@@ -304,4 +304,6 @@ SECOVI-SP retired the pages behind `secovi` and the `secovi_sp` table of
 `rppi`, so both are frozen and no longer updated. The `secovi` series
 end between July 2024 and September 2026 (see
 [`?secovi`](https://viniciusoike.github.io/realestatebr/reference/secovi.md)),
-and `secovi_sp` ends in July 2024.
+and `secovi_sp` ends in July 2024. ABRAINC and FIPE no longer update the
+`radar` and `leading` tables of `abrainc`, which end in June 2023 and
+December 2022.

@@ -240,10 +240,8 @@ ggplot(radar_sel, aes(date, ma6)) +
 
 ![](primary-market_files/figure-html/unnamed-chunk-9-1.png)
 
-The radar indicator has been discontinued upstream, so the series ends
-at its last published month. The [GitHub
-issue](https://github.com/viniciusoike/realestatebr/issues/6) tracks its
-status.
+ABRAINC and FIPE discontinued the Radar, so this table ends in June 2023
+and is no longer updated.
 
 ## São Paulo
 
@@ -255,7 +253,8 @@ the city, while `secovi` covers supply and sales until September 2026.
 
 Building permits anticipate construction activity. The `leading` table
 compiles permits in the city of São Paulo into a leading indicator of
-real estate activity.
+real estate activity. ABRAINC and FIPE no longer update it, and the
+series end in December 2022.
 
 ``` r
 

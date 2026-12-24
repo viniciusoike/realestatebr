@@ -2,6 +2,14 @@
 
 ## realestatebr (development version)
 
+- Marked the `radar` and `leading` tables of `get_dataset("abrainc")` as
+  discontinued because ABRAINC/FIPE no longer updates them. `radar` ends
+  in June 2023 and `leading` in December 2022. Both keep their data and
+  columns, and
+  [`get_dataset()`](https://viniciusoike.github.io/realestatebr/reference/get_dataset.md)
+  now says where each one ends. The `indicator` table is still updated
+  every month
+  ([\#6](https://github.com/viniciusoike/realestatebr/issues/6)).
 - Published the November 2026 snapshot of `query_dataset("mcmv")`, with
   contracts signed up to 2026-11-19. It is now the default, including
   for version 1.3.0, and the Ministry changed two things in it.
