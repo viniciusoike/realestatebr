@@ -23,14 +23,32 @@ The script needs `pdftools` and R 4.5 or later.
 
 ## Publish
 
-Every installed version from 1.3.0 reads `secovi_sp.rds` from the `cache-latest` release, so the upload reaches users at once. Keep a dated copy first.
+Every installed version from 1.3.0 reads `secovi_sp.rds` from the `cache-latest` release, so the upload reaches users at once. `--clobber` deletes the old file before it uploads the new one, so have the rollback file ready first.
 
-```sh
-gh release create secovi-2026-09 <dir>/new/secovi_sp.rds --latest=false --title "SECOVI-SP data to September 2026"
-gh release upload cache-latest <dir>/new/secovi_sp.rds --clobber
-```
+1. Download the rollback file and check that it is the one being served. The two hashes must be equal.
 
-To roll back, upload `secovi_sp.rds` from release `secovi-2026-11-29` to `cache-latest`.
+    ```sh
+    gh release download secovi-2026-11-29 -p secovi_sp.rds -D <dir>/rollback
+    gh release download cache-latest -p secovi_sp.rds -D <dir>/live
+    shasum -a 256 <dir>/rollback/secovi_sp.rds <dir>/live/secovi_sp.rds
+    ```
+
+2. Keep a dated copy of the new file, then replace the one in `cache-latest`.
+
+    ```sh
+    gh release create secovi-2026-09 <dir>/new/secovi_sp.rds --latest=false --title "SECOVI-SP data to September 2026"
+    gh release upload cache-latest <dir>/new/secovi_sp.rds --clobber
+    ```
+
+3. Check the result in a new R session, since open sessions keep the data they already loaded.
+
+    ```r
+    secovi <- realestatebr::get_dataset("secovi", source = "github")
+    nrow(secovi) # 9770
+    max(secovi$date[secovi$variable == "sales"]) # "2026-09-01"
+    ```
+
+If the upload or the check fails, restore the old file at once with `gh release upload cache-latest <dir>/rollback/secovi_sp.rds --clobber`.
 
 ## Notes on the reports
 

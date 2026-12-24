@@ -98,6 +98,56 @@ test_that("a report without the expected tables is refused", {
   )
 })
 
+test_that("a report with a changed layout is refused", {
+  b <- secovi_builder()
+  pages <- september_pages()
+  swap <- function(from, to) {
+    changed <- sub(from, to, pages)
+    expect_false(identical(changed, pages))
+    return(changed)
+  }
+
+  bedrooms <- swap("1 dorm     2 dorms", "2 dorms    1 dorm ")
+  expect_error(b$parse_secovi_report(bedrooms), "bedroom")
+
+  summary <- swap("MENSAL       NO ANO", "NO ANO       MENSAL")
+  expect_error(b$parse_secovi_report(summary), "summary")
+})
+
+test_that("a summary that disagrees with the market table is refused", {
+  b <- secovi_builder()
+  pages <- september_pages()
+
+  # Monthly and year-to-date launches trade places.
+  launches <- sub(
+    "14.547      105.908",
+    "105.908     14.547 ",
+    pages,
+    fixed = TRUE
+  )
+  expect_false(identical(launches, pages))
+  expect_error(b$parse_secovi_report(launches), "summary")
+
+  # The launch VGV is only in the summary, so it has to fit the year to date.
+  vgl <- sub(
+    "5.702,7     51.480,5",
+    "51.480,5    5.702,7 ",
+    pages,
+    fixed = TRUE
+  )
+  expect_false(identical(vgl, pages))
+  expect_error(b$parse_secovi_report(vgl), "summary")
+})
+
+test_that("a month printed before the summary is ignored", {
+  pages <- september_pages()
+  pages[1] <- paste0("Compared with (ago/26)\n", pages[1])
+
+  report <- secovi_builder()$parse_secovi_report(pages)
+
+  expect_equal(unique(report$date), as.Date("2026-09-01"))
+})
+
 # Extending the frozen data ----------------------------------------------------
 
 test_that("new months extend their series and leave the rest unchanged", {
@@ -155,6 +205,37 @@ test_that("published amounts with more decimals than the report still match", {
 
   published <- extended[extended$date == as.Date("2026-08-01"), ]
   expect_equal(published$value, frozen$value)
+})
+
+test_that("counts and rates have to match exactly", {
+  b <- secovi_builder()
+  report <- b$parse_secovi_report(september_pages())
+  august <- shift_month(report, "2026-08-01")
+  frozen <- august
+  vso <- frozen$name == "vso_vendas_sobre_oferta"
+  frozen$value[vso] <- frozen$value[vso] + 0.04
+
+  expect_error(
+    b$extend_secovi(frozen, dplyr::bind_rows(august, report)),
+    "differ"
+  )
+})
+
+test_that("a published month without one of the series is refused", {
+  b <- secovi_builder()
+  report <- b$parse_secovi_report(september_pages())
+  august <- shift_month(report, "2026-08-01")
+  july <- shift_month(report, "2026-07-01")
+  frozen <- dplyr::bind_rows(july, august)
+  frozen <- frozen[
+    !(frozen$name == "vgv_potencial_em_r_milhoes" &
+      frozen$date == as.Date("2026-07-01")),
+  ]
+
+  expect_error(
+    b$extend_secovi(frozen, dplyr::bind_rows(july, august, report)),
+    "missing"
+  )
 })
 
 test_that("reports that leave a gap or overlap no month are refused", {

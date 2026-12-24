@@ -47,23 +47,63 @@ read_secovi_row <- function(table, label, position = 1L, rows = 1L) {
   return(read_secovi_numbers(found[[position]], 5L, label))
 }
 
-# The summary heads its first column with the month, as in "(set/26)". The dates
-# in the stock rows are not reliable: the May 2026 report prints April's.
-read_secovi_month <- function(lines) {
-  pattern <- "\\(([a-z]{3})/([0-9]{2})\\)"
-  header <- grep(pattern, lines, value = TRUE)
-  if (length(header) == 0L) {
-    cli::cli_abort("Cannot find the month of the SECOVI report.")
-  }
-  found <- regmatches(header[[1]], regexec(pattern, header[[1]]))[[1]]
+# The month as the summary heads its first column, "(set/26)". The dates in the
+# stock rows are not reliable: the May 2026 report prints April's.
+read_secovi_month <- function(line) {
+  pattern <- "^ *\\(([a-z]{3})/([0-9]{2})\\)"
+  found <- regmatches(line, regexec(pattern, line))[[1]]
   months <- strsplit("jan fev mar abr mai jun jul ago set out nov dez", " ")[[
     1
   ]]
-  month <- match(found[[2]], months)
+  month <- match(found[2], months)
   if (is.na(month)) {
-    cli::cli_abort("Unknown month {.val {found[[2]]}} in the SECOVI report.")
+    cli::cli_abort("Cannot read the month of the SECOVI summary.")
   }
   return(as.Date(sprintf("20%s-%02d-01", found[[3]], month)))
+}
+
+# The summary table: month, year to date, 12 months, and average of the year.
+# Labels sit one line above their figures. Stocks and rates have only a month.
+read_secovi_summary <- function(lines) {
+  header <- grep("^ *MENSAL +NO ANO +12 MESES", lines)
+  if (length(header) != 1L) {
+    cli::cli_abort("Cannot find the summary table in the SECOVI report.")
+  }
+  lines <- lines[-seq_len(header)]
+  lines <- lines[grepl("[^ ]", lines)]
+
+  read_figures <- function(label, n) {
+    at <- grep(paste0("^ *", label), lines)
+    if (length(at) == 0L) {
+      cli::cli_abort("Cannot find {.val {label}} in the SECOVI summary.")
+    }
+    # Drops the unit, such as "(unidades)", that opens the line.
+    figures <- sub("^.*\\)", "", lines[[at[[1]] + 1L]])
+    figures <- strsplit(trimws(figures), " +")[[1]]
+    return(read_secovi_numbers(
+      paste(utils::head(figures, n), collapse = " "),
+      n,
+      label
+    ))
+  }
+
+  launch_vgv <- read_figures("VGL ", 3L)
+  if (is.unsorted(launch_vgv)) {
+    cli::cli_abort(
+      "The launch VGV in the SECOVI summary is above its year or 12-month total."
+    )
+  }
+  return(list(
+    month = read_secovi_month(lines[[1]]),
+    launch_vgv = launch_vgv[[1]],
+    totals = c(
+      read_figures("Lan", 1L),
+      read_figures("Vendas", 1L),
+      read_figures("Oferta Final", 1L),
+      read_figures("VSO - mensal", 1L),
+      read_figures("VGV ", 1L)
+    )
+  ))
 }
 
 # The report prints totals and bedrooms, opening and closing stock, so a
@@ -89,10 +129,11 @@ check_secovi_report <- function(opening, launches, sales, closing, vgv, vso) {
 parse_secovi_report <- function(pages) {
   lines <- unlist(strsplit(pages, "\n", fixed = TRUE))
 
+  summary <- read_secovi_summary(lines)
+
   start <- grep("DESEMPENHO DO MERCADO - TOTAL", lines, fixed = TRUE)
-  vgl <- grep("VGL (INCC)", lines, fixed = TRUE)
-  if (length(start) != 1L || length(vgl) != 1L) {
-    cli::cli_abort("Cannot find the market tables in the SECOVI report.")
+  if (length(start) != 1L) {
+    cli::cli_abort("Cannot find the market table in the SECOVI report.")
   }
 
   # The next table splits the same rows by project age and starts right after.
@@ -103,6 +144,13 @@ parse_secovi_report <- function(pages) {
   }
   table <- table[seq_len(end[[1]] - 1L)]
 
+  # One header for units, one for rates, and one for projects.
+  headers <- grep(" dorm", table, value = TRUE)
+  expected <- "1 dorm +2 dorms +3 dorms +4 dorms +Total *$"
+  if (length(headers) != 3L || !all(grepl(expected, headers))) {
+    cli::cli_abort("The bedroom columns of the SECOVI report changed.")
+  }
+
   opening <- read_secovi_row(table, "OF", position = 1L, rows = 2L)
   closing <- read_secovi_row(table, "OF", position = 2L, rows = 2L)
   launches <- read_secovi_row(table, "UL")
@@ -111,15 +159,16 @@ parse_secovi_report <- function(pages) {
   vgv <- read_secovi_row(table, "VGV")
   check_secovi_report(opening, launches, sales, closing, vgv, vso)
 
-  # Launch VGV appears only in the summary: month, year to date, 12 months,
-  # and average of the year.
-  launch_vgv <- read_secovi_numbers(lines[[vgl + 1L]], 4L, "VGL")[[1]]
+  totals <- c(launches[[5]], sales[[5]], closing[[5]], vso[[5]], vgv[[5]])
+  if (!identical(totals, summary$totals)) {
+    cli::cli_abort("The SECOVI market table and summary show different totals.")
+  }
 
   launch <- tibble::tribble(
-    ~variable  , ~name                        , ~value        ,
-    "supply"   , "saldo_unidades"             , closing[[5]]  ,
-    "launches" , "unidades"                   , launches[[5]] ,
-    "launches" , "vgv_potencial_em_r_milhoes" , launch_vgv
+    ~variable  , ~name                        , ~value             ,
+    "supply"   , "saldo_unidades"             , closing[[5]]       ,
+    "launches" , "unidades"                   , launches[[5]]      ,
+    "launches" , "vgv_potencial_em_r_milhoes" , summary$launch_vgv
   )
   sale <- tibble::tibble(
     variable = rep(c(paste0("sales_", 1:4, "rooms"), "sales"), each = 3),
@@ -130,20 +179,16 @@ parse_secovi_report <- function(pages) {
     value = c(rbind(sales, vso, vgv))
   )
   report <- dplyr::bind_rows(launch = launch, sale = sale, .id = "category")
-  report <- dplyr::mutate(
-    report,
-    date = read_secovi_month(lines[seq_len(vgl)]),
-    .before = 1
-  )
+  report <- dplyr::mutate(report, date = summary$month, .before = 1)
   return(report)
 }
 
 # Extend the published data ----
 
 # Appends the months of `reports` that `published` does not have. Published rows
-# never change, and months in both must match. The tolerance covers amounts
-# published with two decimals, since the report prints one. Unit counts and VSO
-# have to be equal.
+# never change, and months in both must match in every series. Amounts have a
+# tolerance because some were published with two decimals and the report prints
+# one. Unit counts and VSO have to be equal.
 extend_secovi <- function(published, reports) {
   overlap <- dplyr::inner_join(
     reports,
@@ -154,7 +199,8 @@ extend_secovi <- function(published, reports) {
   if (nrow(overlap) == 0L) {
     cli::cli_abort("The SECOVI reports overlap no published month.")
   }
-  differs <- abs(overlap$value_report - overlap$value_published) > 0.051
+  tolerance <- ifelse(grepl("^vgv_", overlap$name), 0.051, 1e-6)
+  differs <- abs(overlap$value_report - overlap$value_published) > tolerance
   if (anyNA(differs) || any(differs)) {
     cli::cli_abort(
       "{sum(is.na(differs) | differs)} value{?s} in the SECOVI reports differ from the published data."
@@ -162,6 +208,12 @@ extend_secovi <- function(published, reports) {
   }
 
   new <- dplyr::anti_join(reports, published, by = secovi_key)
+  absent <- sum(new$date <= max(overlap$date))
+  if (absent > 0L) {
+    cli::cli_abort(
+      "{absent} value{?s} from the SECOVI reports {?is/are} missing in months already published."
+    )
+  }
   extended <- dplyr::bind_rows(published, new)
   extended <- dplyr::arrange(
     extended,
