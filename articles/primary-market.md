@@ -298,16 +298,16 @@ count(secovi, category, variable)
 #>    <chr>    <chr>              <int>
 #>  1 condo    default_condominio   240
 #>  2 condo    icon                1782
-#>  3 launch   launches             542
-#>  4 launch   supply               271
+#>  3 launch   launches             546
+#>  4 launch   supply               273
 #>  5 rent     acao_locaticia      1980
 #>  6 rent     rent_price           236
 #>  7 rent     tipos_de_garantia    618
-#>  8 sale     sales                813
-#>  9 sale     sales_1rooms         813
-#> 10 sale     sales_2rooms         813
-#> 11 sale     sales_3rooms         813
-#> 12 sale     sales_4rooms         813
+#>  8 sale     sales                819
+#>  9 sale     sales_1rooms         819
+#> 10 sale     sales_2rooms         819
+#> 11 sale     sales_3rooms         819
+#> 12 sale     sales_4rooms         819
 ```
 
 ``` r
