@@ -99,3 +99,16 @@ test_that("index labels state the current base period", {
 test_that("the retail sales label names Brazil correctly", {
   expect_match(bcb_row(28473)$name_pt, "Brasil", fixed = TRUE)
 })
+
+test_that("bcb_metadata matches its source CSV", {
+  csv <- test_path("../../data-raw/bcb_metadata.csv")
+  skip_if_not(file.exists(csv), "Source data unavailable in installed package")
+
+  # A mismatch means the CSV was edited without rebuilding the .rda
+  source_table <- readr::read_csv(csv, col_types = "dccccccDDci")
+  expect_equal(
+    as.data.frame(realestatebr::bcb_metadata),
+    as.data.frame(source_table),
+    ignore_attr = TRUE
+  )
+})
