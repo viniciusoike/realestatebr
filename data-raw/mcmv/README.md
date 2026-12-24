@@ -102,6 +102,37 @@ workflow with the same version and source inputs. It checks the existing
 manifest and asset inventory before retrying verification and updating the
 pointer; conflicting inputs cannot replace the release.
 
+The Ministry's server has refused downloads from GitHub runners with HTTP 403.
+When that happens, publish from a local build, in the same order.
+
+1. Download the three files and run `build_mcmv_snapshot()` as shown above,
+   also passing `source_urls`, `source_license`, and the financing reference
+   date as `version`. Review the manifest.
+2. Create the immutable release, targeting the commit that built it.
+
+   ```sh
+   VERSION=2026-11-19
+   DIR=data-raw/mcmv_output/$VERSION
+   gh release create "mcmv-$VERSION" "$DIR"/*.parquet "$DIR/manifest.json" \
+     --target "$(git rev-parse HEAD)" --title "MCMV snapshot $VERSION" \
+     --notes "Validated full MCMV snapshot. Source attribution, license, dates, and anomalies are in manifest.json." \
+     --latest=false
+   ```
+
+3. Query the release with the CRAN version of the package and compare the row
+   counts with the manifest. Point the option
+   `realestatebr.query_manifest_urls = c(mcmv = "<manifest URL>")` at the new
+   release.
+4. Only then update the pointer. Write `latest.json` with `dataset`, `version`,
+   and `manifest_url`, and upload it.
+
+   ```sh
+   gh release upload mcmv-v1-latest latest.json --clobber
+   ```
+
+To undo a bad publication, upload a `latest.json` that names the previous
+version.
+
 Publishing requires a license with an evidence URL. When the version is left
 empty, the workflow uses the `data_referencia` date inside the financing file.
 
