@@ -122,16 +122,37 @@ When that happens, publish from a local build, in the same order.
 3. Query the release with the CRAN version of the package and compare the row
    counts with the manifest. Point the option
    `realestatebr.query_manifest_urls = c(mcmv = "<manifest URL>")` at the new
-   release.
-4. Only then update the pointer. Write `latest.json` with `dataset`, `version`,
-   and `manifest_url`, and upload it.
+   release. If this check fails, do not create the release again. Compare the
+   published manifest and assets with the local build, then repeat the check.
 
    ```sh
+   gh release download "mcmv-$VERSION" -p manifest.json -O published.json
+   gh release view "mcmv-$VERSION" --json assets > release.json
+   ```
+
+   ```r
+   source("data-raw/mcmv/build_snapshot.R")
+   validate_mcmv_existing_release(
+     jsonlite::read_json("data-raw/mcmv_output/2026-11-19/manifest.json"),
+     jsonlite::read_json("published.json"),
+     jsonlite::read_json("release.json")$assets
+   )
+   ```
+
+4. Only then update the pointer. Save the current one, write `latest.json` with
+   `dataset`, `version`, and `manifest_url`, and upload it.
+
+   ```sh
+   gh release download mcmv-v1-latest -p latest.json -O latest.previous.json
    gh release upload mcmv-v1-latest latest.json --clobber
    ```
 
-To undo a bad publication, upload a `latest.json` that names the previous
-version.
+`--clobber` deletes the old pointer before uploading the new one. If the
+upload fails, `query_dataset("mcmv")` stops working, so repeat it at once.
+
+To undo a bad publication, rename `latest.previous.json` to `latest.json` and
+upload it the same way. The package follows `manifest_url` and ignores
+`version`, so changing only the version does not roll back.
 
 Publishing requires a license with an evidence URL. When the version is left
 empty, the workflow uses the `data_referencia` date inside the financing file.

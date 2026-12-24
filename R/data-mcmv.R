@@ -19,7 +19,7 @@
 #' * **URL**: <https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/bases-de-dados-do-programa-minha-casa-minha-vida>
 #' * **Geography**: Brazil
 #' * **Frequency**: dated full snapshots
-#' * **Coverage**: Contracts signed from 2009 onward; each snapshot reports its own reference dates
+#' * **Coverage**: Contracts signed mostly from 2009 onward; each snapshot reports its own reference dates
 #' * **Access mode**: `query`
 #' * **Tables**: `"financing"`, `"financing_summary"`, `"subsidized_projects"`
 #'
@@ -60,7 +60,8 @@
 #' }
 #'
 #' @section Table "financing_summary" (Financing Summary):
-#' Official totals by municipality, year, month, and income band.
+#' Official totals by municipality and year; some snapshots also separate
+#' months and income bands.
 #'
 #' \describe{
 #'   \item{reference_date}{Reference date reported inside the source; not retrieval or publication date.}
