@@ -19,18 +19,20 @@
 #' * **URL**: <https://datasecovisp.com.br/pesquisas>
 #' * **Geography**: São Paulo
 #' * **Frequency**: monthly (no longer updated)
-#' * **Coverage**: 1993 to August 2026 (varies by variable)
+#' * **Coverage**: 1993 to September 2026 (varies by variable)
 #' * **Access mode**: `materialized`
 #' * **Tables**: `"condo"`, `"rent"`, `"launch"`, `"sale"` (default: `"all"`)
 #'
 #' Regional classifications are specific to the São Paulo metropolitan area.
 #' SECOVI-SP retired the pages behind this dataset, so the data is frozen at
 #' its last snapshot and `source = "fresh"` is not available. The series end
-#' in July 2026 (`supply`, `launches`, `sales`, and `sales_1rooms` to
+#' in September 2026 (`supply`, `launches`, `sales`, and `sales_1rooms` to
 #' `sales_4rooms`), August 2026 (`icon`), December 2025 (`default_condominio`
 #' and `acao_locaticia`), and July 2024 (`rent_price` and
-#' `tipos_de_garantia`). The URL above is the SECOVI-SP site that replaced
-#' those pages.
+#' `tipos_de_garantia`). For the launch and sale series, August and September
+#' 2026 come from the monthly market reports that SECOVI-SP published, whose
+#' figures for January to July 2026 match the retired pages. The URL above is
+#' the SECOVI-SP site that replaced those pages.
 #'
 #' @section Columns:
 #' All tables share the structure below; the `table` argument filters which
