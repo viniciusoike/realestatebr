@@ -6,11 +6,12 @@
 #' level for more macroeconomic context (see \code{\link{get_dataset}}).
 #'
 #' @format ## `bcb_metadata`
-#' A data frame with 140 rows and 11 columns:
+#' A data frame with 143 rows and 11 columns:
 #' \describe{
 #'   \item{code_bcb}{Numeric code identifying the series.}
 #'   \item{bcb_category}{Category of the series.}
-#'   \item{name_simplified}{Simplified name of the series.}
+#'   \item{name_simplified}{Simplified name of the series. Despite its suffix,
+#'     `pms_total_dessaz` (23982) is not seasonally adjusted.}
 #'   \item{name_pt}{Full name of the series in Portuguese.}
 #'   \item{name}{Full name of the series in English.}
 #'   \item{unit}{Unit of the series.}

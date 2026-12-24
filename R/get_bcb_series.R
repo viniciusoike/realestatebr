@@ -14,8 +14,8 @@
 #'   \describe{
 #'     \item{"core"}{Core real estate credit series (default, ~40 series).}
 #'     \item{"primary"}{Core plus key macro series such as inflation rate (~59 series).}
-#'     \item{"secondary"}{Primary plus broader macro context such as GDP, unemployment (~109 series).}
-#'     \item{"tertiary"}{All series including less relevant and discontinued ones (~141 series).}
+#'     \item{"secondary"}{Primary plus broader macro context such as GDP, unemployment (~111 series).}
+#'     \item{"tertiary"}{All series including less relevant and discontinued ones (~143 series).}
 #'     \item{"full"}{Equivalent to "tertiary". Returns all available series.}
 #'   }
 #' @param quiet Logical. If `TRUE`, suppresses progress messages.
