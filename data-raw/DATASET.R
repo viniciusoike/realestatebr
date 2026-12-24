@@ -71,3 +71,13 @@ usethis::use_data(abecip_cgi, internal = TRUE, overwrite = TRUE)
 
 # Last: each internal use_data() rewrites R/sysdata.rda, which must hold fgv_data
 source("data-raw/fgv_clean.R")
+
+# BCB series metadata. Edit data-raw/bcb_metadata.csv, then rebuild from here.
+bcb_metadata <- readr::read_csv(
+  "data-raw/bcb_metadata.csv",
+  col_types = "dccccccDDci"
+)
+# Subsetting drops the column specification that readr attaches
+bcb_metadata <- bcb_metadata[]
+
+usethis::use_data(bcb_metadata, overwrite = TRUE)
