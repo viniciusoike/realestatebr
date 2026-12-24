@@ -267,10 +267,9 @@ test_that("live and snapshot-only data carry no frozen notice", {
 
 test_that("discontinued abrainc tables say when they end and keep fresh downloads", {
   withr::defer(clear_session_cache())
-  data <- tibble::tibble(value = 1)
   local_mocked_bindings(
-    fetch_github_release_asset = function(...) data,
-    get_abrainc_indicators = function(...) data
+    fetch_github_release_asset = function(...) tibble::tibble(from = "github"),
+    get_abrainc_indicators = function(...) tibble::tibble(from = "fresh")
   )
   ends <- c(radar = "June 2023", leading = "December 2022")
 
@@ -279,7 +278,7 @@ test_that("discontinued abrainc tables say when they end and keep fresh download
       messages <- capture_messages(
         result <- get_dataset("abrainc", table, source = source)
       )
-      expect_equal(result, data)
+      expect_equal(result$from, source)
       expect_match(messages, "no\\s+longer\\s+updated", all = FALSE)
       expect_match(messages, sub(" ", "\\\\s+", ends[[table]]), all = FALSE)
       expect_silent(get_dataset("abrainc", table, quiet = TRUE))
