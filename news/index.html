@@ -46,12 +46,13 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/viniciusoike/realestatebr/blob/mcmv-2026-11-19/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/viniciusoike/realestatebr/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
 <h2 class="pkg-version" data-toc-text="development version" id="realestatebr-development-version">realestatebr (development version)<a class="anchor" aria-label="anchor" href="#realestatebr-development-version"></a></h2>
-<ul><li>Added three series to <code>get_dataset("bcb_series")</code>, available from the <code>secondary</code> table onwards: labor force (<code>forca_trabalho</code>), employed people (<code>pessoas_ocupadas</code>), and real household disposable income, seasonally adjusted, as a 3-month moving average (<code>renda_disponivel_dessaz</code>).</li>
+<ul><li>Published the November 2026 snapshot of <code>query_dataset("mcmv")</code>, with contracts signed up to 2026-11-19. It is now the default, including for version 1.3.0, and the Ministry changed two things in it. <code>income_band</code> now contains <code>Faixa 1</code>, <code>Faixa 2</code>, <code>Faixa 3</code>, and <code>FORA MCMV/CVA</code> instead of the codes <code>1</code> to <code>4</code> and missing values, so filters such as <code>income_band == "1"</code> return no rows. <code>financing_summary</code> is annual again, without <code>contract_month</code>, <code>income_band</code>, or <code>region</code>. Use <code>query_dataset("mcmv", version = "2026-07-24")</code> to keep the previous snapshot.</li>
+<li>Added three series to <code>get_dataset("bcb_series")</code>, available from the <code>secondary</code> table onwards: labor force (<code>forca_trabalho</code>), employed people (<code>pessoas_ocupadas</code>), and real household disposable income, seasonally adjusted, as a 3-month moving average (<code>renda_disponivel_dessaz</code>).</li>
 <li>Corrected <code>name</code> and <code>name_pt</code> labels in <code>bcb_metadata</code>. Average earnings (<code>rendimento_medio</code>) now state that they cover the main job only, and the industrial production indices (<code>ipi_geral</code>, <code>ipi_duraveis</code>, <code>ipi_civil</code>) now state their 2022=100 base, instead of 2012=100, wherever the label names one. Other fixes remove typos and stray control characters. No <code>name_simplified</code> changed.</li>
 <li>Documented that <code>pms_total_dessaz</code> in <code>get_dataset("bcb_series")</code> is not seasonally adjusted, despite its short name. The short name stays the same so that existing code keeps working.</li>
 <li>Fixed fresh downloads of <code>get_dataset("abecip")</code> tables <code>sbpe</code> and <code>units</code> and <code>get_dataset("rppi")</code> tables <code>igmi</code>, <code>sale</code>, and <code>all</code>, which failed after ABECIP redesigned its website.</li>

@@ -73,7 +73,7 @@
       <h1>Working with MCMV</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/viniciusoike/realestatebr/blob/mcmv-2026-11-19/vignettes/articles/working-with-mcmv.Rmd" class="external-link"><code>vignettes/articles/working-with-mcmv.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/viniciusoike/realestatebr/blob/main/vignettes/articles/working-with-mcmv.Rmd" class="external-link"><code>vignettes/articles/working-with-mcmv.Rmd</code></a></small>
       <div class="d-none name"><code>working-with-mcmv.Rmd</code></div>
     </div>
 
@@ -83,7 +83,7 @@
 Vida (MCMV) as three files. <code>realestatebr</code> normalizes them
 into three lazy tables and queries them with DuckDB, so filters and
 aggregations run before any data enter R memory. The financing table
-alone holds almost eight million rows.</p>
+alone holds about eight million rows.</p>
 <p>The data are published by the Secretaria Nacional de Habitação (SNH)
 under a <a href="https://dadosabertos.cidades.gov.br/dataset/dados-do-programa-minha-casa-minha-vida-pmcmv" class="external-link">Creative
 Commons Attribution</a> license. Cite the Ministério das Cidades when
@@ -104,7 +104,8 @@ you use them.</p>
 </tr>
 <tr class="even">
 <td><code>financing_summary</code></td>
-<td>Official totals by municipality, year, month, and income band</td>
+<td>Official totals by municipality and year, with month and income band
+in some snapshots</td>
 </tr>
 <tr class="odd">
 <td><code>subsidized_projects</code></td>
@@ -138,6 +139,7 @@ releases.</p>
 <code>amount_financed</code> gives the nominal credit volume.</p>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">yearly</span> <span class="op">&lt;-</span> <span class="va">mcmv</span><span class="op">$</span><span class="va">financing</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/NA.html" class="external-link">is.na</a></span><span class="op">(</span><span class="va">contract_date</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fu">year</span><span class="op">(</span><span class="va">contract_date</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">year</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span></span>
@@ -153,10 +155,11 @@ releases.</p>
 <span><span class="co">#&gt;   &lt;dbl&gt;  &lt;dbl&gt;     &lt;dbl&gt;</span></span>
 <span><span class="co">#&gt; 1  2023 491209      74.4</span></span>
 <span><span class="co">#&gt; 2  2024 605554      99.2</span></span>
-<span><span class="co">#&gt; 3  2025 668553     116.</span></span>
-<span><span class="co">#&gt; 4  2026 398641      74.5</span></span></code></pre></div>
+<span><span class="co">#&gt; 3  2025 668555     116.</span></span>
+<span><span class="co">#&gt; 4  2026 632047     119.</span></span></code></pre></div>
 <p>The last year is partial: it ends at the snapshot’s reference date.
-Amounts are nominal BRL. Deflate them before comparing years.</p>
+The filter drops the few contracts that the source publishes without a
+date. Amounts are nominal BRL. Deflate them before comparing years.</p>
 <p>Filter on <code>state</code> or <code>code_muni_6</code> to restrict
 the query to a region. The financing Parquet file is sorted by state and
 municipality, so DuckDB reads only the relevant parts of it.</p>
@@ -174,56 +177,101 @@ municipality, so DuckDB reads only the relevant parts of it.</p>
 <span><span class="co">#&gt; # A tibble: 3 × 3</span></span>
 <span><span class="co">#&gt;   name_muni       units amount_mn</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;           &lt;dbl&gt;     &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 SÃO PAULO      250441    50224.</span></span>
-<span><span class="co">#&gt; 2 SOROCABA        18421     3211.</span></span>
-<span><span class="co">#&gt; 3 RIBEIRÃO PRETO  18378     3153.</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 SÃO PAULO      279807    56705.</span></span>
+<span><span class="co">#&gt; 2 RIBEIRÃO PRETO  20314     3515.</span></span>
+<span><span class="co">#&gt; 3 SOROCABA        20284     3568.</span></span></code></pre></div>
 </div>
 <div class="section level2">
-<h2 id="income-bands-are-source-codes">Income bands are source codes<a class="anchor" aria-label="anchor" href="#income-bands-are-source-codes"></a>
+<h2 id="income-band-labels-change-between-snapshots">Income band labels change between snapshots<a class="anchor" aria-label="anchor" href="#income-band-labels-change-between-snapshots"></a>
 </h2>
-<p>Recent releases publish income bands as codes <code>1</code> to
-<code>4</code>, without labels, and the official dictionary does not
-define them. <code>realestatebr</code> keeps the codes as published
-instead of guessing a crosswalk. Code <code>4</code> appears only in
-contracts signed from 2025 onward.</p>
+<p><code>realestatebr</code> keeps income bands as published, and the
+Ministry changed the labels in November 2026. A filter written for one
+snapshot can therefore return zero rows in another, without an
+error.</p>
+<table class="table">
+<thead><tr class="header">
+<th>July 2026 (<code>2026-07-24</code>)</th>
+<th>November 2026 (<code>2026-11-19</code>)</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>1</code></td>
+<td><code>Faixa 1</code></td>
+</tr>
+<tr class="even">
+<td><code>2</code></td>
+<td><code>Faixa 2</code></td>
+</tr>
+<tr class="odd">
+<td><code>3</code></td>
+<td><code>Faixa 3</code></td>
+</tr>
+<tr class="even">
+<td>
+<code>4</code> and missing</td>
+<td><code>FORA MCMV/CVA</code></td>
+</tr>
+</tbody>
+</table>
+<p>The source does not document this correspondence. It is inferred from
+the unit counts of contracts signed in 2025, which are nearly identical
+in the two snapshots. The November snapshot no longer separates code
+<code>4</code> from contracts without a band. In July, code
+<code>4</code> appeared only in contracts signed from 2025 onward. To
+study that group, pin the July snapshot as shown in <a href="#snapshot-versions">Snapshot versions</a>.</p>
 <div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">mcmv</span><span class="op">$</span><span class="va">financing_summary</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contract_year</span> <span class="op">&gt;=</span> <span class="fl">2025</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">contract_year</span>, <span class="va">income_band</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<code class="sourceCode R"><span><span class="va">mcmv</span><span class="op">$</span><span class="va">financing</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/filter.html" class="external-link">filter</a></span><span class="op">(</span><span class="va">contract_date</span> <span class="op">&gt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/as.Date.html" class="external-link">as.Date</a></span><span class="op">(</span><span class="st">"2025-01-01"</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/mutate.html" class="external-link">mutate</a></span><span class="op">(</span>year <span class="op">=</span> <span class="fu">year</span><span class="op">(</span><span class="va">contract_date</span><span class="op">)</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/group_by.html" class="external-link">group_by</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">income_band</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/summarise.html" class="external-link">summarise</a></span><span class="op">(</span>units <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">units_financed</span>, na.rm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span>, .groups <span class="op">=</span> <span class="st">"drop"</span><span class="op">)</span> <span class="op">|&gt;</span></span>
-<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">contract_year</span>, <span class="va">income_band</span><span class="op">)</span> <span class="op">|&gt;</span></span>
+<span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/arrange.html" class="external-link">arrange</a></span><span class="op">(</span><span class="va">year</span>, <span class="va">income_band</span><span class="op">)</span> <span class="op">|&gt;</span></span>
 <span>  <span class="fu"><a href="https://dplyr.tidyverse.org/reference/compute.html" class="external-link">collect</a></span><span class="op">(</span><span class="op">)</span></span>
-<span><span class="co">#&gt; # A tibble: 10 × 3</span></span>
-<span><span class="co">#&gt;    contract_year income_band  units</span></span>
-<span><span class="co">#&gt;            &lt;int&gt; &lt;chr&gt;        &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt;  1          2025 1           238421</span></span>
-<span><span class="co">#&gt;  2          2025 2           194023</span></span>
-<span><span class="co">#&gt;  3          2025 3           199630</span></span>
-<span><span class="co">#&gt;  4          2025 4            29969</span></span>
-<span><span class="co">#&gt;  5          2025 &lt;NA&gt;          6510</span></span>
-<span><span class="co">#&gt;  6          2026 1           132237</span></span>
-<span><span class="co">#&gt;  7          2026 2            92587</span></span>
-<span><span class="co">#&gt;  8          2026 3           147466</span></span>
-<span><span class="co">#&gt;  9          2026 4            25341</span></span>
-<span><span class="co">#&gt; 10          2026 &lt;NA&gt;          1010</span></span></code></pre></div>
-<p>A missing income band is not the same as a contract outside MCMV. The
-<code>financing_program</code> column carries the source’s program
-labels, including <code>Fundo Social</code> and
-<code>Classe Média</code>.</p>
+<span><span class="co">#&gt; # A tibble: 8 × 3</span></span>
+<span><span class="co">#&gt;    year income_band    units</span></span>
+<span><span class="co">#&gt;   &lt;dbl&gt; &lt;chr&gt;          &lt;dbl&gt;</span></span>
+<span><span class="co">#&gt; 1  2025 FORA MCMV/CVA  36479</span></span>
+<span><span class="co">#&gt; 2  2025 Faixa 1       238421</span></span>
+<span><span class="co">#&gt; 3  2025 Faixa 2       194023</span></span>
+<span><span class="co">#&gt; 4  2025 Faixa 3       199632</span></span>
+<span><span class="co">#&gt; 5  2026 FORA MCMV/CVA  40760</span></span>
+<span><span class="co">#&gt; 6  2026 Faixa 1       210905</span></span>
+<span><span class="co">#&gt; 7  2026 Faixa 2       142530</span></span>
+<span><span class="co">#&gt; 8  2026 Faixa 3       237852</span></span></code></pre></div>
+<p>Check the labels with <code>count(income_band)</code> before
+filtering on them.</p>
 </div>
 <div class="section level2">
 <h2 id="use-the-summary-for-aggregate-series">Use the summary for aggregate series<a class="anchor" aria-label="anchor" href="#use-the-summary-for-aggregate-series"></a>
 </h2>
-<p><code>financing_summary</code> holds the Ministry’s own totals. For
-the July 2026 release, these totals agree with the sums of
-<code>financing</code> in every municipality, month, and income band, to
-within BRL 0.01. The summary is about ten times smaller, so it answers
-aggregate questions faster.</p>
-<p><code>subsidy_total</code> in the summary equals the sum of all four
-subsidy columns in <code>financing</code>: the FGTS and OGU discounts
-plus the FGTS and OGU interest subsidies. This relationship was checked
-for the July 2026 release; verify it again when using a different
-snapshot.</p>
+<p><code>financing_summary</code> holds the Ministry’s own totals. It is
+much smaller than <code>financing</code>, so it answers aggregate
+questions faster. Its detail depends on the snapshot.</p>
+<table class="table">
+<thead><tr class="header">
+<th>Snapshot</th>
+<th>Detail</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td><code>2026-07-24</code></td>
+<td>Municipality, year, month, and income band</td>
+</tr>
+<tr class="even">
+<td><code>2026-11-19</code></td>
+<td>Municipality and year</td>
+</tr>
+</tbody>
+</table>
+<p>In the November snapshot, <code>contract_month</code>,
+<code>income_band</code>, and <code>region</code> are missing in every
+row of the summary. Use <code>financing</code> for monthly series or
+income bands.</p>
+<p>In both snapshots, the summary agrees with the sums of
+<code>financing</code> at the detail it publishes, to within BRL 0.01.
+<code>subsidy_total</code> equals the sum of all four subsidy columns in
+<code>financing</code>: the FGTS and OGU discounts plus the FGTS and OGU
+interest subsidies.</p>
 </div>
 <div class="section level2">
 <h2 id="harmonize-labels-in-your-query">Harmonize labels in your query<a class="anchor" aria-label="anchor" href="#harmonize-labels-in-your-query"></a>
@@ -240,12 +288,13 @@ labels inside the query when your analysis needs it.</p>
 <span><span class="co">#&gt; # A tibble: 3 × 2</span></span>
 <span><span class="co">#&gt;   property_type       n</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;           &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 usado         1504065</span></span>
-<span><span class="co">#&gt; 2 &lt;NA&gt;             6565</span></span>
-<span><span class="co">#&gt; 3 novo          6339252</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 usado         1576707</span></span>
+<span><span class="co">#&gt; 2 &lt;NA&gt;            13864</span></span>
+<span><span class="co">#&gt; 3 novo          6529510</span></span></code></pre></div>
 <p><code>fgts_account_holder</code> mixes <code>S</code>/<code>N</code>
-with <code>1</code>/<code>0</code> and is missing in most rows. It is
-stored as text, not as a logical column.</p>
+with <code>1</code>/<code>0</code>, and most rows are <code>X</code> or
+missing, depending on the snapshot. It is stored as text, not as a
+logical column.</p>
 </div>
 <div class="section level2">
 <h2 id="subsidized-projects-contain-duplicates">Subsidized projects contain duplicates<a class="anchor" aria-label="anchor" href="#subsidized-projects-contain-duplicates"></a>
@@ -267,15 +316,15 @@ exact duplicates before counting projects or units.</p>
 <span><span class="co">#&gt; # A tibble: 3 × 4</span></span>
 <span><span class="co">#&gt;   project_status       projects units_contracted units_delivered</span></span>
 <span><span class="co">#&gt;   &lt;chr&gt;                   &lt;dbl&gt;            &lt;dbl&gt;           &lt;dbl&gt;</span></span>
-<span><span class="co">#&gt; 1 Concluído               15588          1648140         1646858</span></span>
-<span><span class="co">#&gt; 2 Distratado/Cancelado      395            48268             686</span></span>
-<span><span class="co">#&gt; 3 Não Concluído            6847           410701           36606</span></span></code></pre></div>
+<span><span class="co">#&gt; 1 Concluído               15776          1662858         1661476</span></span>
+<span><span class="co">#&gt; 2 Não Concluído            7971           430937           36942</span></span>
+<span><span class="co">#&gt; 3 Distratado/Cancelado      437            51791             713</span></span></code></pre></div>
 <p><code><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct()</a></code> removes only identical rows. Records that
 repeat an operation code with different values remain, and the source
 gives no rule for choosing between them.</p>
 <p>The unit columns satisfy
 <code>units_contracted = units_delivered + units_outstanding + units_cancelled</code>
-in every row where all four are reported. A few rows lack
+in every row where all four are reported. Some rows lack
 <code>units_cancelled</code>; the package keeps it missing rather than
 filling in zero.</p>
 </div>
@@ -298,8 +347,9 @@ in <code>geobr</code>, drop the last digit of the seven-digit code.</p>
 </h2>
 <p>Every MCMV release replaces the full history, so the package
 publishes each release as an immutable snapshot.
-<code>query_dataset("mcmv")</code> opens the latest one. Pin a version
-when an analysis must be reproducible.</p>
+<code>query_dataset("mcmv")</code> opens the latest one, and its labels
+and detail can differ from the previous one. Pin a version when an
+analysis must be reproducible.</p>
 <div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mcmv_2026_07</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/query_dataset.html">query_dataset</a></span><span class="op">(</span><span class="st">"mcmv"</span>, version <span class="op">=</span> <span class="st">"2026-07-24"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/connections.html" class="external-link">close</a></span><span class="op">(</span><span class="va">mcmv_2026_07</span><span class="op">)</span></span></code></pre></div>

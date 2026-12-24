@@ -25,8 +25,8 @@ Ministério das Cidades - Secretaria Nacional de Habitação
 
 - **Frequency**: dated full snapshots
 
-- **Coverage**: Contracts signed from 2009 onward; each snapshot reports
-  its own reference dates
+- **Coverage**: Contracts signed mostly from 2009 onward; each snapshot
+  reports its own reference dates
 
 - **Access mode**: `query`
 
@@ -143,7 +143,8 @@ source has no unique key.
 
 ## Table "financing_summary" (Financing Summary)
 
-Official totals by municipality, year, month, and income band.
+Official totals by municipality and year; some snapshots also separate
+months and income bands.
 
 - reference_date:
 

@@ -56,7 +56,7 @@ mcmv$financing
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>FGTS/MCMV Housing Finance and Subsidized Projects</h1>
-      <small class="dont-index">Source: <a href="https://github.com/viniciusoike/realestatebr/blob/mcmv-2026-11-19/R/data-mcmv.R" class="external-link"><code>R/data-mcmv.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/viniciusoike/realestatebr/blob/main/R/data-mcmv.R" class="external-link"><code>R/data-mcmv.R</code></a></small>
       <div class="d-none name"><code>mcmv.Rd</code></div>
     </div>
 
@@ -80,7 +80,7 @@ subsidized housing project records.</p>
 <li><p><strong>URL</strong>: <a href="https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/bases-de-dados-do-programa-minha-casa-minha-vida" class="external-link">https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/bases-de-dados-do-programa-minha-casa-minha-vida</a></p></li>
 <li><p><strong>Geography</strong>: Brazil</p></li>
 <li><p><strong>Frequency</strong>: dated full snapshots</p></li>
-<li><p><strong>Coverage</strong>: Contracts signed from 2009 onward; each snapshot reports its own reference dates</p></li>
+<li><p><strong>Coverage</strong>: Contracts signed mostly from 2009 onward; each snapshot reports its own reference dates</p></li>
 <li><p><strong>Access mode</strong>: <code>query</code></p></li>
 <li><p><strong>Tables</strong>: <code>"financing"</code>, <code>"financing_summary"</code>, <code>"subsidized_projects"</code></p></li>
 </ul><p>Source categories, missing observations, duplicates, and anomalies are
@@ -168,7 +168,8 @@ has no unique key.</p>
     <h2 id="table-financing-summary-financing-summary-">Table "financing_summary" (Financing Summary)<a class="anchor" aria-label="anchor" href="#table-financing-summary-financing-summary-"></a></h2>
 
 
-<p>Official totals by municipality, year, month, and income band.</p>
+<p>Official totals by municipality and year; some snapshots also separate
+months and income bands.</p>
 <dl><dt>reference_date</dt>
 <dd><p>Reference date reported inside the source; not retrieval or publication date.</p></dd>
 

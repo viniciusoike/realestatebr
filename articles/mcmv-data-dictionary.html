@@ -73,7 +73,7 @@
       <h1>MCMV data dictionary</h1>
             
       
-      <small class="dont-index">Source: <a href="https://github.com/viniciusoike/realestatebr/blob/mcmv-2026-11-19/vignettes/articles/mcmv-data-dictionary.Rmd" class="external-link"><code>vignettes/articles/mcmv-data-dictionary.Rmd</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/viniciusoike/realestatebr/blob/main/vignettes/articles/mcmv-data-dictionary.Rmd" class="external-link"><code>vignettes/articles/mcmv-data-dictionary.Rmd</code></a></small>
       <div class="d-none name"><code>mcmv-data-dictionary.Rmd</code></div>
     </div>
 
@@ -111,7 +111,9 @@ and capitalization.</li>
 <strong>Dates.</strong> <code>reference_date</code> is the date the
 source reports for its own extract, not the download or publication
 date. Contract dates come from timestamps that are always midnight, so
-they are stored as dates.</li>
+they are stored as dates. In the November 2026 release, 1,275 contracts
+have no date and 694 are dated before 2009, when the program
+started.</li>
 <li>
 <strong>Missing values.</strong> <code>NA</code> means the source
 left the value blank, or the release did not publish the column at all.
@@ -128,8 +130,8 @@ the source does not document.</li>
 <code>financing</code><a class="anchor" aria-label="anchor" href="#financing"></a>
 </h2>
 <p>One published financing observation, usually one housing unit. The
-source has no unique key. In the July 2026 release, every row reports
-exactly one unit.</p>
+source has no unique key. In the July and November 2026 releases, every
+row reports exactly one unit.</p>
 <table class="table">
 <colgroup>
 <col width="13%">
@@ -335,26 +337,30 @@ layout.</td>
 </colgroup>
 <thead><tr class="header">
 <th>Column</th>
-<th>Values in the July 2026 release</th>
+<th>Values in the November 2026 release</th>
 <th>Meaning</th>
 </tr></thead>
 <tbody>
 <tr class="odd">
 <td><code>income_band</code></td>
 <td>
-<code>1</code>, <code>2</code>, <code>3</code>, <code>4</code>,
-missing</td>
-<td>Undocumented codes. Code <code>4</code> appears only in contracts
-signed from 2025 onward. Older releases published text labels instead of
-codes.</td>
+<code>Faixa 1</code>, <code>Faixa 2</code>, <code>Faixa 3</code>,
+<code>FORA MCMV/CVA</code>
+</td>
+<td>Program income bands, or outside the program. The July 2026 release
+used the codes <code>1</code> to <code>4</code> and missing values
+instead. See <a href="working-with-mcmv.html#income-band-labels-change-between-snapshots">how
+the labels correspond</a>.</td>
 </tr>
 <tr class="even">
 <td><code>fgts_account_holder</code></td>
 <td>
 <code>S</code>, <code>N</code>, <code>1</code>, <code>0</code>,
-missing</td>
-<td>FGTS account holder flag, mixing two encodings. Missing in about 94%
-of rows.</td>
+<code>X</code>
+</td>
+<td>FGTS account holder flag, mixing two encodings. <code>X</code> is
+undocumented and fills about 92% of rows. The July 2026 release left
+most rows missing.</td>
 </tr>
 <tr class="odd">
 <td><code>sex</code></td>
@@ -404,18 +410,19 @@ purchase, funded by the FGTS or by the federal budget (OGU).</li>
 <code>subsidy_ogu_interest</code> are the interest subsidies
 (“equilíbrio”) that lower the financing cost.</li>
 </ul>
-<p>In the July 2026 release, the four components sum to
-<code>subsidy_total</code> in <code>financing_summary</code> for every
-municipality, month, and income band. The discount components alone do
-not.</p>
+<p>In the July and November 2026 releases, the four components sum to
+<code>subsidy_total</code> in every group that
+<code>financing_summary</code> publishes. The discount components alone
+do not.</p>
 </div>
 </div>
 <div class="section level2">
 <h2 id="financing_summary">
 <code>financing_summary</code><a class="anchor" aria-label="anchor" href="#financing_summary"></a>
 </h2>
-<p>Official totals by municipality, year, month, and income band. These
-are the Ministry’s own totals, not sums computed by the package.</p>
+<p>Official totals by municipality and year; some snapshots also
+separate months and income bands. These are the Ministry’s own totals,
+not sums computed by the package.</p>
 <table class="table">
 <colgroup>
 <col width="9%">
@@ -519,9 +526,13 @@ crosswalk is applied.</td>
 </tr>
 </tbody>
 </table>
-<p>In the July 2026 release, the summary and <code>financing</code>
-agree in every municipality, year, month, and income band: unit counts
-match exactly and amounts match within BRL 0.01.</p>
+<p>The November 2026 release has one row per municipality and year, so
+<code>region</code>, <code>contract_month</code>, and
+<code>income_band</code> are <code>NA</code> in every row. The July 2026
+release also separates months and income bands.</p>
+<p>In both releases, the summary and <code>financing</code> agree in
+every published group: unit counts match exactly and amounts match
+within BRL 0.01.</p>
 </div>
 <div class="section level2">
 <h2 id="subsidized_projects">
@@ -708,19 +719,20 @@ entity.</td>
 <p>Keep these points in mind before aggregating.</p>
 <ul>
 <li>
-<strong>Duplicates.</strong> The June 2026 release has 3,281 exact
-duplicate rows. Remove them with <code><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct()</a></code> before counting
-projects or units.</li>
+<strong>Duplicates.</strong> The November 2026 release has 3,290
+exact duplicate rows. Remove them with <code><a href="https://dplyr.tidyverse.org/reference/distinct.html" class="external-link">distinct()</a></code> before
+counting projects or units.</li>
 <li>
 <strong>Operation codes.</strong> <code>operation_code</code> is
-missing in 4,608 rows and repeats in others, so it is not a primary
+missing in 4,682 rows and repeats in others, so it is not a primary
 key.</li>
 <li>
 <strong>Unit accounting.</strong> <code>units_contracted</code>
 equals
 <code>units_delivered + units_outstanding + units_cancelled</code> in
-every row where all four are reported. Six rows lack
-<code>units_cancelled</code>.</li>
+every row where all four are reported. In the November 2026 release,
+3,208 rows lack <code>units_cancelled</code>, and one project has a
+negative <code>units_outstanding</code>.</li>
 <li>
 <strong>Labels.</strong> <code>modality</code> includes both
 <code>Rural</code> and <code>RURAL</code>.</li>

@@ -2,6 +2,16 @@
 
 ## realestatebr (development version)
 
+- Published the November 2026 snapshot of `query_dataset("mcmv")`, with
+  contracts signed up to 2026-11-19. It is now the default, including
+  for version 1.3.0, and the Ministry changed two things in it.
+  `income_band` now contains `Faixa 1`, `Faixa 2`, `Faixa 3`, and
+  `FORA MCMV/CVA` instead of the codes `1` to `4` and missing values, so
+  filters such as `income_band == "1"` return no rows.
+  `financing_summary` is annual again, without `contract_month`,
+  `income_band`, or `region`. Use
+  `query_dataset("mcmv", version = "2026-07-24")` to keep the previous
+  snapshot.
 - Added three series to `get_dataset("bcb_series")`, available from the
   `secondary` table onwards: labor force (`forca_trabalho`), employed
   people (`pessoas_ocupadas`), and real household disposable income,

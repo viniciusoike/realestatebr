@@ -30,6 +30,8 @@ published files depart from it.
 - **Dates.** `reference_date` is the date the source reports for its own
   extract, not the download or publication date. Contract dates come
   from timestamps that are always midnight, so they are stored as dates.
+  In the November 2026 release, 1,275 contracts have no date and 694 are
+  dated before 2009, when the program started.
 - **Missing values.** `NA` means the source left the value blank, or the
   release did not publish the column at all. The package never fills in
   missing values, from zero or from older snapshots.
@@ -40,8 +42,8 @@ published files depart from it.
 ## `financing`
 
 One published financing observation, usually one housing unit. The
-source has no unique key. In the July 2026 release, every row reports
-exactly one unit.
+source has no unique key. In the July and November 2026 releases, every
+row reports exactly one unit.
 
 | Column | Source header | Type | Unit | Definition |
 |:---|:---|:---|:---|:---|
@@ -71,10 +73,10 @@ exactly one unit.
 
 ### Categorical values
 
-| Column | Values in the July 2026 release | Meaning |
+| Column | Values in the November 2026 release | Meaning |
 |----|----|----|
-| `income_band` | `1`, `2`, `3`, `4`, missing | Undocumented codes. Code `4` appears only in contracts signed from 2025 onward. Older releases published text labels instead of codes. |
-| `fgts_account_holder` | `S`, `N`, `1`, `0`, missing | FGTS account holder flag, mixing two encodings. Missing in about 94% of rows. |
+| `income_band` | `Faixa 1`, `Faixa 2`, `Faixa 3`, `FORA MCMV/CVA` | Program income bands, or outside the program. The July 2026 release used the codes `1` to `4` and missing values instead. See [how the labels correspond](https://viniciusoike.github.io/realestatebr/articles/working-with-mcmv.html#income-band-labels-change-between-snapshots). |
+| `fgts_account_holder` | `S`, `N`, `1`, `0`, `X` | FGTS account holder flag, mixing two encodings. `X` is undocumented and fills about 92% of rows. The July 2026 release left most rows missing. |
 | `sex` | `M`, `F`, `X`, missing | Source codes. `X` is undocumented. |
 | `property_type` | `novo`/`usado` in three capitalizations, missing | New or existing dwelling. |
 | `amortization_system` | `price`, `sac`, `sacre` in varying case, missing | Price, SAC, or SACRE amortization. |
@@ -95,14 +97,15 @@ mechanism.
 - `subsidy_fgts_interest` and `subsidy_ogu_interest` are the interest
   subsidies (“equilíbrio”) that lower the financing cost.
 
-In the July 2026 release, the four components sum to `subsidy_total` in
-`financing_summary` for every municipality, month, and income band. The
+In the July and November 2026 releases, the four components sum to
+`subsidy_total` in every group that `financing_summary` publishes. The
 discount components alone do not.
 
 ## `financing_summary`
 
-Official totals by municipality, year, month, and income band. These are
-the Ministry’s own totals, not sums computed by the package.
+Official totals by municipality and year; some snapshots also separate
+months and income bands. These are the Ministry’s own totals, not sums
+computed by the package.
 
 | Column | Source header | Type | Unit | Definition |
 |:---|:---|:---|:---|:---|
@@ -118,9 +121,12 @@ the Ministry’s own totals, not sums computed by the package.
 | `subsidy_total` | `vlr_subsidio` | DOUBLE | nominal BRL | Official total subsidy in nominal BRL; July reconciles to all four analytical subsidy components. |
 | `income_band` | `txt_compatibilidade_faixa_renda` | VARCHAR | identifier or source label | Source income-band label or code; no undocumented code crosswalk is applied. |
 
-In the July 2026 release, the summary and `financing` agree in every
-municipality, year, month, and income band: unit counts match exactly
-and amounts match within BRL 0.01.
+The November 2026 release has one row per municipality and year, so
+`region`, `contract_month`, and `income_band` are `NA` in every row. The
+July 2026 release also separates months and income bands.
+
+In both releases, the summary and `financing` agree in every published
+group: unit counts match exactly and amounts match within BRL 0.01.
 
 ## `subsidized_projects`
 
@@ -155,15 +161,17 @@ Publica.
 
 Keep these points in mind before aggregating.
 
-- **Duplicates.** The June 2026 release has 3,281 exact duplicate rows.
-  Remove them with
+- **Duplicates.** The November 2026 release has 3,290 exact duplicate
+  rows. Remove them with
   [`distinct()`](https://dplyr.tidyverse.org/reference/distinct.html)
   before counting projects or units.
-- **Operation codes.** `operation_code` is missing in 4,608 rows and
+- **Operation codes.** `operation_code` is missing in 4,682 rows and
   repeats in others, so it is not a primary key.
 - **Unit accounting.** `units_contracted` equals
   `units_delivered + units_outstanding + units_cancelled` in every row
-  where all four are reported. Six rows lack `units_cancelled`.
+  where all four are reported. In the November 2026 release, 3,208 rows
+  lack `units_cancelled`, and one project has a negative
+  `units_outstanding`.
 - **Labels.** `modality` includes both `Rural` and `RURAL`.
 
 `responsible_entity_cnpj` and `postal_code` are text, which preserves
