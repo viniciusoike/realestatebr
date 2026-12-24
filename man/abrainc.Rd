@@ -21,8 +21,8 @@ abrainc_radar <- get_dataset("abrainc", table = "radar")
 \item \strong{Source}: ABRAINC/FIPE
 \item \strong{URL}: \url{https://www.fipe.org.br/pt-br/indices/abrainc}
 \item \strong{Geography}: Brazil (major cities)
-\item \strong{Frequency}: quarterly
-\item \strong{Coverage}: 2014-present
+\item \strong{Frequency}: monthly
+\item \strong{Coverage}: 2014-present (the \code{radar} and \code{leading} tables are no longer updated)
 \item \strong{Access mode}: \code{materialized}
 \item \strong{Tables}: \code{"indicator"}, \code{"radar"}, \code{"leading"} (default: \code{"indicator"})
 }
@@ -49,7 +49,9 @@ Each row is unique by the combination of \code{date}, \code{category}, and
 
 \section{Table "radar" (Business Radar)}{
 
-0-10 standardized index for general business conditions.
+0-10 standardized index for general business conditions. ABRAINC/FIPE no
+longer updates this table.
+Coverage: January 2004 to June 2023.
 Each row is unique by the combination of \code{date}, \code{category}, \code{variable},
 and \code{source}.
 
@@ -72,6 +74,8 @@ and \code{source}.
 \section{Table "leading" (Leading Indicator)}{
 
 Building permits in São Paulo as real estate leading indicator.
+ABRAINC/FIPE no longer updates this table.
+Coverage: January 2000 to December 2022.
 Each row is unique by the combination of \code{date}, \code{variable}, and \code{zone}.
 
 \describe{

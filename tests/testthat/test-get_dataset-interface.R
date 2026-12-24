@@ -265,6 +265,30 @@ test_that("live and snapshot-only data carry no frozen notice", {
   expect_no_match(capture_messages(get_dataset("siconfi_taxes")), "frozen")
 })
 
+test_that("discontinued abrainc tables say when they end and keep fresh downloads", {
+  withr::defer(clear_session_cache())
+  local_mocked_bindings(
+    fetch_github_release_asset = function(...) tibble::tibble(from = "github"),
+    get_abrainc_indicators = function(...) tibble::tibble(from = "fresh")
+  )
+  ends <- c(radar = "June 2023", leading = "December 2022")
+
+  for (source in c("github", "fresh")) {
+    for (table in names(ends)) {
+      messages <- capture_messages(
+        result <- get_dataset("abrainc", table, source = source)
+      )
+      expect_equal(result$from, source)
+      expect_match(messages, "no\\s+longer\\s+updated", all = FALSE)
+      expect_match(messages, sub(" ", "\\\\s+", ends[[table]]), all = FALSE)
+      expect_silent(get_dataset("abrainc", table, quiet = TRUE))
+    }
+
+    messages <- capture_messages(get_dataset("abrainc", source = source))
+    expect_no_match(messages, "no\\s+longer")
+  }
+})
+
 test_that("source fresh on frozen data points to the default source", {
   for (call in frozen_calls) {
     error <- expect_error(

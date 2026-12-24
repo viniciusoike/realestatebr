@@ -18,8 +18,8 @@
 #' * **Source**: ABRAINC/FIPE
 #' * **URL**: <https://www.fipe.org.br/pt-br/indices/abrainc>
 #' * **Geography**: Brazil (major cities)
-#' * **Frequency**: quarterly
-#' * **Coverage**: 2014-present
+#' * **Frequency**: monthly
+#' * **Coverage**: 2014-present (the `radar` and `leading` tables are no longer updated)
 #' * **Access mode**: `materialized`
 #' * **Tables**: `"indicator"`, `"radar"`, `"leading"` (default: `"indicator"`)
 #'
@@ -42,7 +42,9 @@
 #' }
 #'
 #' @section Table "radar" (Business Radar):
-#' 0-10 standardized index for general business conditions.
+#' 0-10 standardized index for general business conditions. ABRAINC/FIPE no
+#' longer updates this table.
+#' Coverage: January 2004 to June 2023.
 #' Each row is unique by the combination of `date`, `category`, `variable`,
 #' and `source`.
 #'
@@ -63,6 +65,8 @@
 #'
 #' @section Table "leading" (Leading Indicator):
 #' Building permits in São Paulo as real estate leading indicator.
+#' ABRAINC/FIPE no longer updates this table.
+#' Coverage: January 2000 to December 2022.
 #' Each row is unique by the combination of `date`, `variable`, and `zone`.
 #'
 #' \describe{
