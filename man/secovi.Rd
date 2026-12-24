@@ -22,7 +22,7 @@ secovi_condo <- get_dataset("secovi", table = "condo")
 \item \strong{URL}: \url{https://datasecovisp.com.br/pesquisas}
 \item \strong{Geography}: São Paulo
 \item \strong{Frequency}: monthly (no longer updated)
-\item \strong{Coverage}: 1993 to August 2026 (varies by variable)
+\item \strong{Coverage}: 1993 to September 2026 (varies by variable)
 \item \strong{Access mode}: \code{materialized}
 \item \strong{Tables}: \code{"condo"}, \code{"rent"}, \code{"launch"}, \code{"sale"} (default: \code{"all"})
 }
@@ -30,11 +30,13 @@ secovi_condo <- get_dataset("secovi", table = "condo")
 Regional classifications are specific to the São Paulo metropolitan area.
 SECOVI-SP retired the pages behind this dataset, so the data is frozen at
 its last snapshot and \code{source = "fresh"} is not available. The series end
-in July 2026 (\code{supply}, \code{launches}, \code{sales}, and \code{sales_1rooms} to
+in September 2026 (\code{supply}, \code{launches}, \code{sales}, and \code{sales_1rooms} to
 \code{sales_4rooms}), August 2026 (\code{icon}), December 2025 (\code{default_condominio}
 and \code{acao_locaticia}), and July 2024 (\code{rent_price} and
-\code{tipos_de_garantia}). The URL above is the SECOVI-SP site that replaced
-those pages.
+\code{tipos_de_garantia}). For the launch and sale series, August and September
+2026 come from the monthly market reports that SECOVI-SP published, whose
+figures for January to July 2026 match the retired pages. The URL above is
+the SECOVI-SP site that replaced those pages.
 }
 \section{Columns}{
 

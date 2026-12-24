@@ -10,6 +10,7 @@
 * Added support for the November 2026 source files to the `mcmv` snapshot builder and its weekly source check.
 * Added four series to `get_dataset("fgv_ibre")`: seasonally adjusted construction capacity utilization (`nuci_sa`) and the consumer confidence index with its current-situation and expectations components (`icc`, `isa_icc`, `ie_icc`). The `name_series` of `nuci` now states that it is not seasonally adjusted. `source = "fresh"` now returns the copy bundled with the package instead of the GitHub release.
 * Froze `get_dataset("secovi")` and `get_dataset("rppi", table = "secovi_sp")` at their last published snapshots because SECOVI-SP retired the source pages. Both keep their columns and say that the data is no longer updated. `?secovi` lists where each series ends.
+* Extended the `launch` and `sale` tables of `get_dataset("secovi")` to September 2026 with the monthly market reports that SECOVI-SP published. The earlier months are unchanged. The `condo` and `rent` tables are not in those reports and end where they did.
 * Removed the SECOVI-SP scraper. `source = "fresh"` now raises an error for these two tables.
 * Fixed `get_dataset("rppi", table = "iqaiw")`, which stopped at August 2025 because QuintoAndar no longer updates the CSV file it read. The series now come from QuintoAndar's rent index page, and the `rent` and `all` tables are updated as well. QuintoAndar also revised some past values, mostly in the city totals for Brasília and Curitiba. A fresh download now raises an error when any IQAIW series is more than 180 days old.
 

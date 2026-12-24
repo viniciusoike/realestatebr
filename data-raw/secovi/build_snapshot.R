@@ -1,0 +1,218 @@
+# Extend the SECOVI-SP launch and sale series with the monthly reports ----
+
+# SECOVI-SP retired the pages behind get_dataset("secovi"), but its monthly
+# market report (Pesquisa do Mercado Imobiliario, PMI) prints the same figures.
+# See data-raw/secovi/README.md for how to run and publish.
+
+# Reports ----
+
+# Public posts on secovi.com.br link to these files. Editions from October 2026
+# onwards are for SECOVI-SP members, so they are not listed here.
+secovi_reports <- tibble::tribble(
+  ~month    , ~path                    , ~sha256                                                            ,
+  "2026-01" , "2026/03/202601-pmi.pdf" , "eae587b5edf2b823624066b767258b6feb3ec58e7528572313f3cf0da86c610b" ,
+  "2026-02" , "2026/04/202602-pmi.pdf" , "6f29e6ec4611ad049e5087346f5225f997e91914f3b2491734e6d5fcca999da0" ,
+  "2026-03" , "2026/05/202603-pmi.pdf" , "459f532c5a5eabd5d0f8e3a8df5e98f7c6268a243e5bb66e8c692b7bfbf29cfa" ,
+  "2026-04" , "2026/06/202604-pmi.pdf" , "7de9a3ceffdf7830fddd8c0d72e873325a58d50d927becb91fe3c5ecba229aed" ,
+  "2026-05" , "2026/07/202605-pmi.pdf" , "711db4f3716808502f56c40c5fe2ea622e0f499a86a096d4f7b1cad7d66aabb5" ,
+  "2026-06" , "2026/08/202606-pmi.pdf" , "5982c9e03331423b91669f34ce8f8eb3e5a76737f55b8c4dfa18cb5f439c7b13" ,
+  "2026-07" , "2026/09/202607-pmi.pdf" , "9683c02c0ffd39e968451f635c8077acd20b46af59a62361ffbeab2900e02db1" ,
+  "2026-08" , "2026/10/202608-pmi.pdf" , "54b47ddfd362c40d149e3138aebfa8266bac189d2a0e3e677ca571128ac8d33c" ,
+  "2026-09" , "2026/11/202609-pmi.pdf" , "76f10f6775beaa7a284e70aa6150353cd3d9e5e11b8f5b31b0cbecf7847b4034"
+)
+
+secovi_key <- c("date", "category", "variable", "name")
+
+# Read one report ----
+
+# Numbers at the end of a line, in Brazilian format ("1.148,6").
+read_secovi_numbers <- function(line, n, label) {
+  tokens <- strsplit(trimws(line), " +")[[1]]
+  values <- utils::tail(tokens, n)
+  if (length(values) != n || !all(grepl("^[0-9.]+(,[0-9]+)?$", values))) {
+    cli::cli_abort("Cannot read the {.val {label}} row of the SECOVI report.")
+  }
+  values <- gsub(".", "", values, fixed = TRUE)
+  return(as.numeric(gsub(",", ".", values, fixed = TRUE)))
+}
+
+# The five columns of a table row: 1 to 4 bedrooms and the total.
+read_secovi_row <- function(table, label, position = 1L, rows = 1L) {
+  found <- grep(paste0("^ *", label, " "), table, value = TRUE)
+  if (length(found) != rows) {
+    cli::cli_abort(
+      "Expected {rows} {.val {label}} row{?s} in the SECOVI report, found {length(found)}."
+    )
+  }
+  return(read_secovi_numbers(found[[position]], 5L, label))
+}
+
+# The summary heads its first column with the month, as in "(set/26)". The dates
+# in the stock rows are not reliable: the May 2026 report prints April's.
+read_secovi_month <- function(lines) {
+  pattern <- "\\(([a-z]{3})/([0-9]{2})\\)"
+  header <- grep(pattern, lines, value = TRUE)
+  if (length(header) == 0L) {
+    cli::cli_abort("Cannot find the month of the SECOVI report.")
+  }
+  found <- regmatches(header[[1]], regexec(pattern, header[[1]]))[[1]]
+  months <- strsplit("jan fev mar abr mai jun jul ago set out nov dez", " ")[[
+    1
+  ]]
+  month <- match(found[[2]], months)
+  if (is.na(month)) {
+    cli::cli_abort("Unknown month {.val {found[[2]]}} in the SECOVI report.")
+  }
+  return(as.Date(sprintf("20%s-%02d-01", found[[3]], month)))
+}
+
+# The report prints totals and bedrooms, opening and closing stock, so a
+# misread figure shows up as a sum that does not close.
+check_secovi_report <- function(opening, launches, sales, closing, vgv, vso) {
+  adds_up <- function(x, tolerance) abs(sum(x[1:4]) - x[[5]]) <= tolerance
+  checks <- c(
+    adds_up(opening, 0),
+    adds_up(launches, 0),
+    adds_up(sales, 0),
+    adds_up(closing, 0),
+    adds_up(vgv, 0.3),
+    opening + launches - sales == closing,
+    abs(100 * sales / (opening + launches) - vso) <= 0.051
+  )
+  if (!all(checks)) {
+    cli::cli_abort("The figures in the SECOVI report do not add up.")
+  }
+  return(invisible(TRUE))
+}
+
+# `pages` is the output of pdftools::pdf_text().
+parse_secovi_report <- function(pages) {
+  lines <- unlist(strsplit(pages, "\n", fixed = TRUE))
+
+  start <- grep("DESEMPENHO DO MERCADO - TOTAL", lines, fixed = TRUE)
+  vgl <- grep("VGL (INCC)", lines, fixed = TRUE)
+  if (length(start) != 1L || length(vgl) != 1L) {
+    cli::cli_abort("Cannot find the market tables in the SECOVI report.")
+  }
+
+  # The next table splits the same rows by project age and starts right after.
+  table <- lines[seq(start, length(lines))]
+  end <- grep("180 DIAS", table, fixed = TRUE)
+  if (length(end) == 0L) {
+    cli::cli_abort("Cannot find the end of the SECOVI market table.")
+  }
+  table <- table[seq_len(end[[1]] - 1L)]
+
+  opening <- read_secovi_row(table, "OF", position = 1L, rows = 2L)
+  closing <- read_secovi_row(table, "OF", position = 2L, rows = 2L)
+  launches <- read_secovi_row(table, "UL")
+  sales <- read_secovi_row(table, "UV")
+  vso <- read_secovi_row(table, "VSO")
+  vgv <- read_secovi_row(table, "VGV")
+  check_secovi_report(opening, launches, sales, closing, vgv, vso)
+
+  # Launch VGV appears only in the summary: month, year to date, 12 months,
+  # and average of the year.
+  launch_vgv <- read_secovi_numbers(lines[[vgl + 1L]], 4L, "VGL")[[1]]
+
+  launch <- tibble::tribble(
+    ~variable  , ~name                        , ~value        ,
+    "supply"   , "saldo_unidades"             , closing[[5]]  ,
+    "launches" , "unidades"                   , launches[[5]] ,
+    "launches" , "vgv_potencial_em_r_milhoes" , launch_vgv
+  )
+  sale <- tibble::tibble(
+    variable = rep(c(paste0("sales_", 1:4, "rooms"), "sales"), each = 3),
+    name = rep(
+      c("unidades", "vso_vendas_sobre_oferta", "vgv_em_milhoes_de_r"),
+      times = 5
+    ),
+    value = c(rbind(sales, vso, vgv))
+  )
+  report <- dplyr::bind_rows(launch = launch, sale = sale, .id = "category")
+  report <- dplyr::mutate(
+    report,
+    date = read_secovi_month(lines[seq_len(vgl)]),
+    .before = 1
+  )
+  return(report)
+}
+
+# Extend the published data ----
+
+# Appends the months of `reports` that `published` does not have. Published rows
+# never change, and months in both must match. The tolerance covers amounts
+# published with two decimals, since the report prints one. Unit counts and VSO
+# have to be equal.
+extend_secovi <- function(published, reports) {
+  overlap <- dplyr::inner_join(
+    reports,
+    published,
+    by = secovi_key,
+    suffix = c("_report", "_published")
+  )
+  if (nrow(overlap) == 0L) {
+    cli::cli_abort("The SECOVI reports overlap no published month.")
+  }
+  differs <- abs(overlap$value_report - overlap$value_published) > 0.051
+  if (anyNA(differs) || any(differs)) {
+    cli::cli_abort(
+      "{sum(is.na(differs) | differs)} value{?s} in the SECOVI reports differ from the published data."
+    )
+  }
+
+  new <- dplyr::anti_join(reports, published, by = secovi_key)
+  extended <- dplyr::bind_rows(published, new)
+  extended <- dplyr::arrange(
+    extended,
+    match(.data$variable, unique(published$variable))
+  )
+
+  months <- extended |>
+    dplyr::semi_join(new, by = c("category", "variable", "name")) |>
+    dplyr::arrange(.data$date) |>
+    dplyr::summarise(
+      gap = any(diff(lubridate::year(date) * 12 + lubridate::month(date)) != 1),
+      .by = c("category", "variable", "name")
+    )
+  if (any(months$gap)) {
+    cli::cli_abort("The SECOVI reports leave a gap after the published data.")
+  }
+  return(extended)
+}
+
+# Build ----
+
+# `report_dir` holds the PDFs, which are downloaded when missing.
+build_secovi_snapshot <- function(published_file, report_dir, output_file) {
+  paths <- file.path(report_dir, basename(secovi_reports$path))
+  for (i in which(!file.exists(paths))) {
+    utils::download.file(
+      paste0(
+        "https://secovi.com.br/wp-content/uploads/",
+        secovi_reports$path[[i]]
+      ),
+      paths[[i]],
+      mode = "wb"
+    )
+  }
+  hashes <- unname(tools::sha256sum(paths))
+  changed <- secovi_reports$month[hashes != secovi_reports$sha256]
+  if (length(changed) > 0L) {
+    cli::cli_abort("SECOVI report{?s} changed since the review: {changed}.")
+  }
+
+  parts <- lapply(paths, \(path) parse_secovi_report(pdftools::pdf_text(path)))
+  months <- vapply(parts, \(part) format(part$date[[1]], "%Y-%m"), character(1))
+  if (!identical(months, secovi_reports$month)) {
+    cli::cli_abort("A SECOVI report covers a different month than expected.")
+  }
+
+  published <- readRDS(published_file)
+  extended <- extend_secovi(published, dplyr::bind_rows(parts))
+  saveRDS(extended, output_file)
+  cli::cli_inform(
+    "Added {nrow(extended) - nrow(published)} rows, up to {max(months)}."
+  )
+  return(invisible(extended))
+}

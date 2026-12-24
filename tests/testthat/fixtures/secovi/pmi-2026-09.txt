@@ -1,0 +1,79 @@
+CIDADE DE SÃO PAULO                                                  SET.26 | 4
+
+
+
+
+                       Cidade de São Paulo
+
+
+
+
+                  MENSAL       NO ANO          12 MESES         MÉDIA DO ANO
+                  (set/26)   (jan-set/26)   (out/25 a set/26)      (set/26)
+
+
+Vendas
+(unidades)       10.765      90.061          121.286             10.007
+
+VGV (INCC)
+(R$ milhões)     4.407,8     42.170,4        58.756,5            4.685,6
+
+Lançamentos
+(unidades)       14.547      105.908         154.908             11.768
+
+VGL (INCC)
+(R$ milhões)     5.702,7     51.480,5        81.107,7            5.720,1
+
+Oferta Final
+(unidades)       100.825        ***              ***                ***
+
+VGO (INCC)
+(R$ milhões)     70.889,2       ***              ***                ***
+
+VSO - mensal
+Em (%)                9,6       ***              ***                ***
+
+VSO - 12 meses
+Em (%)            54,3          ***              ***                ***
+
+CIDADE DE SÃO PAULO                                                                           SET.26 | 13
+
+
+
+
+5.2 | COMERCIALIZAÇÃO DE IMÓVEIS NOVOS POR FASE
+
+
+           DESEMPENHO DO MERCADO - TOTAL
+                 Unidades                             1 dorm     2 dorms   3 dorms   4 dorms      Total
+           OF    Oferta - 31/08/2026                  30.693     56.047     7.209     3.094       97.043
+           UL    (+) Lançadas                         6.223       8.118      206        0         14.547
+           UV    (-) Vendidas                         3.459       7.016      219       71         10.765
+           OF    Oferta - 30/09/2026                  33.457     57.149     7.196     3.023      100.825
+
+
+                 Indicadores                          1 dorm     2 dorms   3 dorms   4 dorms      Total
+           VSO   Venda sobre oferta (%)                 9,4       10,9       3,0       2,3          9,6
+           PMV   Prazo Médio de Venda                   4           6        17        21           6
+           VGV   Valor Global de Venda (R$ milhões)   1.148,6    2.532,8    434,9     291,5       4.407,8
+
+
+                 Empreendimentos                      1 dorm     2 dorms   3 dorms   4 dorms      Total
+           ELH   Horizontal Lançados                   0,00       0,00      0,00      0,00         0,00
+           ELV   Vertical Lançados                    14,36       18,85     0,79      0,00        34,00
+           EL    Total Lançados                       14,36       18,85     0,79      0,00        34,00
+
+
+           LANÇAMENTOS (ATÉ 180 DIAS) POR NÚMERO DE DORMITÓRIO
+                 Unidades                             1 dorm     2 dorms   3 dorms   4 dorms      Total
+           OF    Oferta - 31/08/2026                  12.259     24.716     1.314      723        39.012
+           UL    (+) Lançadas                         6.223       8.118      206        0         14.547
+           UV    (-) Vendidas                         2.956       4.959      72         9         7.996
+           OF    Oferta - 30/09/2026                  15.526     27.875     1.448      714        45.563
+
+
+                 Indicadores                          1 dorm     2 dorms   3 dorms   4 dorms      Total
+           VSO   Venda sobre oferta (%)                16,0       15,1       4,7       1,2         14,9
+           VGV   Valor Global de Venda (R$ milhões)   993,5      1.766,7    144,4     45,6        2.950,2
+
+
