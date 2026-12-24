@@ -106,9 +106,6 @@ test_that("bcb_metadata matches its source CSV", {
 
   # A mismatch means the CSV was edited without rebuilding the .rda
   source_table <- readr::read_csv(csv, col_types = "dccccccDDci")
-  expect_equal(
-    as.data.frame(realestatebr::bcb_metadata),
-    as.data.frame(source_table),
-    ignore_attr = TRUE
-  )
+  # Subsetting drops the column specification that readr attaches
+  expect_identical(realestatebr::bcb_metadata, source_table[])
 })
