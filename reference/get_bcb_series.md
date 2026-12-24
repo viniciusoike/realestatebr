@@ -28,12 +28,12 @@ Brazilian Central Bank (BCB) Time Series Management System (SGS)
 
   "secondary"
 
-  :   Primary plus broader macro context such as GDP, unemployment (~109
+  :   Primary plus broader macro context such as GDP, unemployment (~111
       series).
 
   "tertiary"
 
-  :   All series including less relevant and discontinued ones (~141
+  :   All series including less relevant and discontinued ones (~143
       series).
 
   "full"

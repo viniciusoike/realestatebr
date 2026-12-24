@@ -17,7 +17,7 @@ bcb_metadata
 
 ### `bcb_metadata`
 
-A data frame with 140 rows and 11 columns:
+A data frame with 143 rows and 11 columns:
 
 - code_bcb:
 
@@ -29,7 +29,8 @@ A data frame with 140 rows and 11 columns:
 
 - name_simplified:
 
-  Simplified name of the series.
+  Simplified name of the series. Despite its suffix,
+  `pms_total_dessaz` (23982) is not seasonally adjusted.
 
 - name_pt:
 
