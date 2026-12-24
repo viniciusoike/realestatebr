@@ -56,7 +56,7 @@ secovi_condo &amp;lt;- get_dataset(&quot;secovi&quot;, table = &quot;condo&quot;
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>SECOVI-SP Real Estate Market Data</h1>
-      <small class="dont-index">Source: <a href="https://github.com/viniciusoike/realestatebr/blob/secovi-2026-09/R/data-secovi.R" class="external-link"><code>R/data-secovi.R</code></a></small>
+      <small class="dont-index">Source: <a href="https://github.com/viniciusoike/realestatebr/blob/main/R/data-secovi.R" class="external-link"><code>R/data-secovi.R</code></a></small>
       <div class="d-none name"><code>secovi.Rd</code></div>
     </div>
 
@@ -80,17 +80,19 @@ rentals, launches, and sales.</p>
 <li><p><strong>URL</strong>: <a href="https://datasecovisp.com.br/pesquisas" class="external-link">https://datasecovisp.com.br/pesquisas</a></p></li>
 <li><p><strong>Geography</strong>: São Paulo</p></li>
 <li><p><strong>Frequency</strong>: monthly (no longer updated)</p></li>
-<li><p><strong>Coverage</strong>: 1993 to August 2026 (varies by variable)</p></li>
+<li><p><strong>Coverage</strong>: 1993 to September 2026 (varies by variable)</p></li>
 <li><p><strong>Access mode</strong>: <code>materialized</code></p></li>
 <li><p><strong>Tables</strong>: <code>"condo"</code>, <code>"rent"</code>, <code>"launch"</code>, <code>"sale"</code> (default: <code>"all"</code>)</p></li>
 </ul><p>Regional classifications are specific to the São Paulo metropolitan area.
 SECOVI-SP retired the pages behind this dataset, so the data is frozen at
 its last snapshot and <code>source = "fresh"</code> is not available. The series end
-in July 2026 (<code>supply</code>, <code>launches</code>, <code>sales</code>, and <code>sales_1rooms</code> to
+in September 2026 (<code>supply</code>, <code>launches</code>, <code>sales</code>, and <code>sales_1rooms</code> to
 <code>sales_4rooms</code>), August 2026 (<code>icon</code>), December 2025 (<code>default_condominio</code>
 and <code>acao_locaticia</code>), and July 2024 (<code>rent_price</code> and
-<code>tipos_de_garantia</code>). The URL above is the SECOVI-SP site that replaced
-those pages.</p>
+<code>tipos_de_garantia</code>). For the launch and sale series, August and September
+2026 come from the monthly market reports that SECOVI-SP published, whose
+figures for January to July 2026 match the retired pages. The URL above is
+the SECOVI-SP site that replaced those pages.</p>
     </div>
     <div class="section level2">
     <h2 id="columns">Columns<a class="anchor" aria-label="anchor" href="#columns"></a></h2>

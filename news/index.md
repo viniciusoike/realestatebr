@@ -53,6 +53,10 @@
   columns and say that the data is no longer updated.
   [`?secovi`](https://viniciusoike.github.io/realestatebr/reference/secovi.md)
   lists where each series ends.
+- Extended the `launch` and `sale` tables of `get_dataset("secovi")` to
+  September 2026 with the monthly market reports that SECOVI-SP
+  published. The earlier months are unchanged. The `condo` and `rent`
+  tables are not in those reports and end where they did.
 - Removed the SECOVI-SP scraper. `source = "fresh"` now raises an error
   for these two tables.
 - Fixed `get_dataset("rppi", table = "iqaiw")`, which stopped at August

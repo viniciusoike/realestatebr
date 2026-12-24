@@ -46,7 +46,7 @@
   <main id="main" class="col-md-9"><div class="page-header">
 
       <h1>Changelog</h1>
-      <small>Source: <a href="https://github.com/viniciusoike/realestatebr/blob/secovi-2026-09/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
+      <small>Source: <a href="https://github.com/viniciusoike/realestatebr/blob/main/NEWS.md" class="external-link"><code>NEWS.md</code></a></small>
     </div>
 
     <div class="section level2">
@@ -61,6 +61,7 @@
 <li>Added support for the November 2026 source files to the <code>mcmv</code> snapshot builder and its weekly source check.</li>
 <li>Added four series to <code>get_dataset("fgv_ibre")</code>: seasonally adjusted construction capacity utilization (<code>nuci_sa</code>) and the consumer confidence index with its current-situation and expectations components (<code>icc</code>, <code>isa_icc</code>, <code>ie_icc</code>). The <code>name_series</code> of <code>nuci</code> now states that it is not seasonally adjusted. <code>source = "fresh"</code> now returns the copy bundled with the package instead of the GitHub release.</li>
 <li>Froze <code>get_dataset("secovi")</code> and <code>get_dataset("rppi", table = "secovi_sp")</code> at their last published snapshots because SECOVI-SP retired the source pages. Both keep their columns and say that the data is no longer updated. <code><a href="../reference/secovi.html">?secovi</a></code> lists where each series ends.</li>
+<li>Extended the <code>launch</code> and <code>sale</code> tables of <code>get_dataset("secovi")</code> to September 2026 with the monthly market reports that SECOVI-SP published. The earlier months are unchanged. The <code>condo</code> and <code>rent</code> tables are not in those reports and end where they did.</li>
 <li>Removed the SECOVI-SP scraper. <code>source = "fresh"</code> now raises an error for these two tables.</li>
 <li>Fixed <code>get_dataset("rppi", table = "iqaiw")</code>, which stopped at August 2025 because QuintoAndar no longer updates the CSV file it read. The series now come from QuintoAndar’s rent index page, and the <code>rent</code> and <code>all</code> tables are updated as well. QuintoAndar also revised some past values, mostly in the city totals for Brasília and Curitiba. A fresh download now raises an error when any IQAIW series is more than 180 days old.</li>
 </ul></div>
