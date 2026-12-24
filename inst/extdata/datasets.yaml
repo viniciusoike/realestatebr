@@ -76,8 +76,8 @@ datasets:
     source: "ABRAINC/FIPE"
     url: "https://www.fipe.org.br/pt-br/indices/abrainc"
     geography: "Brazil (major cities)"
-    frequency: "quarterly"
-    coverage: "2014-present"
+    frequency: "monthly"
+    coverage: "2014-present (the `radar` and `leading` tables are no longer updated)"
     update_schedule: "weekly"
     warn_after_days: 14
     categories:
@@ -94,7 +94,9 @@ datasets:
           variable_label: "Human-readable label for variable."
       radar:
         name: "Business Radar"
-        description: "0-10 standardized index for general business conditions"
+        description: "0-10 standardized index for general business conditions. ABRAINC/FIPE no longer updates this table"
+        coverage: "January 2004 to June 2023"
+        frozen_reason: "ABRAINC/FIPE discontinued the Radar. This table ends in June 2023 and is no longer updated."
         primary_key: ["date", "category", "variable", "source"]
         columns:
           date: "Reference month."
@@ -111,7 +113,9 @@ datasets:
           variable_label: "Human-readable label for variable."
       leading:
         name: "Leading Indicator"
-        description: "Building permits in São Paulo as real estate leading indicator"
+        description: "Building permits in São Paulo as real estate leading indicator. ABRAINC/FIPE no longer updates this table"
+        coverage: "January 2000 to December 2022"
+        frozen_reason: "ABRAINC/FIPE stopped updating the leading indicator. This table ends in December 2022 and is no longer updated."
         primary_key: ["date", "variable", "zone"]
         columns:
           date: "Reference month."

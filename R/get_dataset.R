@@ -174,10 +174,10 @@ get_dataset <- function(
   if (!is.null(data) && !quiet) {
     show_import_message(name, table_info, result$tier)
 
-    frozen_reason <- get_cache_only_entry(
-      dataset_info,
-      resolved_table
-    )$frozen_reason
+    frozen_reason <- dataset_info$frozen_reason %||%
+      if (!is.null(resolved_table)) {
+        dataset_info$categories[[resolved_table]]$frozen_reason
+      }
     if (!is.null(frozen_reason)) {
       cli::cli_inform(c("!" = "{frozen_reason}"))
     }
@@ -416,7 +416,8 @@ get_from_internal_function <- function(
 #' Find the registry entry that makes a table cache-only
 #'
 #' `cache_only` applies to a whole dataset or to one of its tables. An entry
-#' with a `frozen_reason` holds data that its source no longer updates.
+#' with a `frozen_reason` holds data that its source no longer updates; it is
+#' not `cache_only` while the source file can still be downloaded.
 #'
 #' @return The dataset or table entry, or `NULL` when a fresh download exists.
 #' @noRd
