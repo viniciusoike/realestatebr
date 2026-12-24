@@ -1,5 +1,8 @@
 # realestatebr (development version)
 
+* Added three series to `get_dataset("bcb_series")`, available from the `secondary` table onwards: labor force (`forca_trabalho`), employed people (`pessoas_ocupadas`), and real household disposable income, seasonally adjusted, as a 3-month moving average (`renda_disponivel_dessaz`).
+* Corrected `name` and `name_pt` labels in `bcb_metadata`. Average earnings (`rendimento_medio`) now state that they cover the main job only, and the industrial production indices (`ipi_geral`, `ipi_duraveis`, `ipi_civil`) now state their 2022=100 base, instead of 2012=100, wherever the label names one. Other fixes remove typos and stray control characters. No `name_simplified` changed.
+* Documented that `pms_total_dessaz` in `get_dataset("bcb_series")` is not seasonally adjusted, despite its short name. The short name stays the same so that existing code keeps working.
 * Fixed fresh downloads of `get_dataset("abecip")` tables `sbpe` and `units` and `get_dataset("rppi")` tables `igmi`, `sale`, and `all`, which failed after ABECIP redesigned its website.
 * Fixed fresh downloads of `get_dataset("bcb_series")` and `get_dataset("rppi")` tables `ivgr`, `sale`, and `all`, which returned shortened series without a warning when the Central Bank API failed partway. A failed request now raises an error, or leaves the whole series out of `bcb_series` with a warning. The package no longer depends on `GetBCBData`.
 * Documented that `birth_date` in `query_dataset("mcmv")` is always missing. Snapshots withhold borrower birth dates for privacy, even when the source publishes them.
