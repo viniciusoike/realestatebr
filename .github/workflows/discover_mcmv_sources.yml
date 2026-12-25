@@ -80,7 +80,8 @@ jobs:
 
           An unpublished validation run of **Build MCMV Snapshot** has started with the default layouts. Check its result in the Actions tab.
 
-          - If it passes, review the manifest artifact and rerun the workflow with the same URLs, the dataset license, and \`publish = true\`.
-          - If it fails on headers or parsing, the Ministry changed the layout. Add a layout to \`data-raw/mcmv/build_snapshot.R\` before publishing.
+          - If it passes, review the manifest artifact and rerun the workflow with the same URLs, the reviewed dataset license and evidence URL, and \`publish = true\`.
+          - If the run summary reports an HTTP 403 source access failure, use the three URLs above to [validate locally]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/main/data-raw/mcmv/README.md#validate-locally). Review the manifest before proceeding to the separate publishing steps.
+          - If downloads succeed and the builder reports a header or parsing error, inspect the source format before adding or selecting a layout.
           EOF
           gh issue create --title "$title" --body-file "$RUNNER_TEMP/issue.md"

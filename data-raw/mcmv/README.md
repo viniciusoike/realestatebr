@@ -5,22 +5,43 @@ open data into three Parquet tables and an immutable manifest. It normalizes
 headers and types but keeps source rows, labels, duplicates, and missing
 values.
 
-Run the builder from the package root. Each input is a CSV, ZIP, or RAR file.
-The `layouts` argument defaults to the November 2026 formats; pass it explicitly
-for other releases.
+## Validate locally
+
+Download all three files linked in the source-update issue from a machine with
+access to the Ministry's server. Run the builder from the package root with the
+local CSV, ZIP, or RAR paths. Pass the issue's URLs as `source_urls` using the
+same table names as `sources`. Use the financing file's `data_referencia` as
+`version`. The `layouts` argument defaults to the November 2026 formats, so pass
+it explicitly when the formats differ. Validation writes to its own
+`output_dir`, which leaves the default directory free for the build that gets
+published.
 
 ```r
 source("data-raw/mcmv/build_snapshot.R")
 
-manifest <- build_mcmv_snapshot(
-  sources = c(
-    financing = "data-raw/backlog/fgts/view_dados_abertos_fgts_analitico_20261127.zip",
-    financing_summary = "data-raw/backlog/fgts/view_dados_abertos_fgts_sintetico_20261130.zip",
-    subsidized_projects = "data-raw/backlog/fgts/view_dados_abertos_ogu_20261127.zip"
-  ),
-  version = "2026-11-19"
+sources <- c(
+  financing = "data-raw/backlog/fgts/view_dados_abertos_fgts_analitico_20261127.zip",
+  financing_summary = "data-raw/backlog/fgts/view_dados_abertos_fgts_sintetico_20261130.zip",
+  subsidized_projects = "data-raw/backlog/fgts/view_dados_abertos_ogu_20261127.zip"
+)
+source_urls <- c(
+  financing = "https://www.cidades.gov.br/images/stories/ArquivosSNH/ArquivosZIP/view_dados_abertos_fgts_analitico_20261127.zip",
+  financing_summary = "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/arquivos/view_dados_abertos_fgts_sintetico_20261130.zip",
+  subsidized_projects = "https://www.gov.br/cidades/pt-br/acesso-a-informacao/acoes-e-programas/habitacao/programa-minha-casa-minha-vida/arquivos/view_dados_abertos_ogu_20261127.zip"
+)
+
+build_mcmv_snapshot(
+  sources = sources,
+  source_urls = source_urls,
+  version = "2026-11-19",
+  output_dir = "data-raw/mcmv_output/validation"
 )
 ```
+
+Review the generated manifest, including the checks described under
+[Validation and output](#validation-and-output). Local validation ends with
+this review. Its manifest records the license as unconfirmed, so do not publish
+this build; [Publishing](#publishing) starts from a second, licensed build.
 
 `build_initial_snapshot.R` runs this build and checks the row counts,
 reconciliation, and project accounting observed for the July 2026 inputs.
@@ -58,11 +79,11 @@ It reports only the line number.
 
 ## Validation and output
 
-The output goes to `data-raw/mcmv_output/<version>/`. The builder aborts
-rather than overwrite an existing snapshot. Before publishing the staged
-directory, it checks that row counts and record fingerprints match between the
-source and the Parquet files, and that the Parquet schema matches the
-registry.
+The output goes to `<output_dir>/<version>/`, and `output_dir` defaults to
+`data-raw/mcmv_output`. The builder aborts rather than overwrite an existing
+snapshot. Before publishing the staged directory, it checks that row counts and
+record fingerprints match between the source and the Parquet files, and that the
+Parquet schema matches the registry.
 
 The manifest records the following for each table.
 
@@ -89,8 +110,8 @@ and `yaml`, plus `bsdtar` for archives.
 ## Publishing
 
 The manual `Build MCMV Snapshot` GitHub Actions workflow takes one URL and
-layout per table, a version, and the dataset license. Every run uploads a
-short-lived validation artifact. With `publish = true`, it also:
+layout per table, a version, and the dataset license. Every successful build
+uploads a short-lived validation artifact. With `publish = true`, it also:
 
 1. creates an immutable `mcmv-<version>` release with the manifest and
    Parquet files;
@@ -103,11 +124,24 @@ manifest and asset inventory before retrying verification and updating the
 pointer; conflicting inputs cannot replace the release.
 
 The Ministry's server has refused downloads from GitHub runners with HTTP 403.
-When that happens, publish from a local build, in the same order.
+The run summary names the blocked file. If you need to publish after validating
+locally, follow the same publication order.
 
-1. Download the three files and run `build_mcmv_snapshot()` as shown above,
-   also passing `source_urls`, `source_license`, and the financing reference
-   date as `version`. Review the manifest.
+1. Confirm that the dataset license permits redistribution. Then build again
+   with the `sources` and `source_urls` from the validation, the same version,
+   and any `layouts` you passed. Omit `output_dir`, and record the reviewed
+   license and its evidence URL in `source_license`. Review the new manifest
+   before creating the release.
+
+   ```r
+   build_mcmv_snapshot(
+     sources = sources,
+     source_urls = source_urls,
+     source_license = "<reviewed license>. Evidence: <https URL>",
+     version = "2026-11-19"
+   )
+   ```
+
 2. Create the immutable release, targeting the commit that built it.
 
    ```sh

@@ -103,10 +103,21 @@ jobs:
               if parsed.scheme != "https" or suffix not in [".csv", ".zip", ".rar"]:
                   raise ValueError("Provide a direct HTTPS CSV, ZIP, or RAR URL")
               dest = root / (table + suffix)
-              subprocess.run(["curl", "--fail", "--location", "--retry", "8",
+              download = subprocess.run(["curl", "--fail", "--location", "--retry", "8",
                   "--retry-all-errors", "--retry-delay", "10", "--connect-timeout", "30",
                   "--max-time", "3600", "--user-agent", "realestatebr data pipeline",
-                  "--output", str(dest), url], check=True)
+                  "--write-out", "%{http_code}", "--output", str(dest), url],
+                  stdout=subprocess.PIPE, text=True)
+              if download.returncode != 0 and download.stdout == "403":
+                  filename = pathlib.Path(parsed.path).name
+                  message = f"MCMV source access failed after retries (HTTP 403) for `{filename}` ({table})."
+                  with pathlib.Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:
+                      summary.write(
+                          f"{message}\n\nDownload the files from a machine with source access and "
+                          "validate them locally using the guide in `data-raw/mcmv/README.md`.\n"
+                      )
+                  raise SystemExit(message)
+              download.check_returncode()
       - name: Resolve snapshot version
         shell: Rscript {0}
         run: |
