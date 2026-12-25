@@ -273,3 +273,56 @@ test_that("snapshot version comes from the reference date inside the file", {
   error <- expect_error(d$mcmv_reference_version(bad), "columns")
   expect_no_match(conditionMessage(error), "1981")
 })
+
+test_that("the hosted build reports a refused source after retries", {
+  workflow <- test_path("../../.github/workflows/build_mcmv_snapshot.yml")
+  skip_if_not(file.exists(workflow))
+  skip_on_os("windows")
+  python <- Sys.which("python3")
+  skip_if_not(nzchar(python))
+
+  steps <- yaml::read_yaml(workflow)$jobs[["build-mcmv"]]$steps
+  download <- Filter(function(step) identical(step$shell, "python"), steps)
+  dir <- withr::local_tempdir()
+  withr::local_dir(dir)
+  writeLines(download[[1]]$run, "download.py")
+  writeLines(
+    c(
+      "#!/bin/sh",
+      'printf "%s" "$FAKE_HTTP_STATUS"',
+      '[ "$FAKE_HTTP_STATUS" = 200 ] || exit 22'
+    ),
+    "curl"
+  )
+  Sys.chmod("curl", "0755")
+  withr::local_envvar(c(
+    PATH = paste(dir, Sys.getenv("PATH"), sep = .Platform$path.sep),
+    MCMV_FINANCING_URL = "https://example.test/analytical-source.zip?download=1",
+    MCMV_SUMMARY_URL = "https://example.test/summary.zip",
+    MCMV_PROJECTS_URL = "https://example.test/projects.zip",
+    GITHUB_STEP_SUMMARY = file.path(dir, "summary.md")
+  ))
+  run_download <- function(code) {
+    withr::local_envvar(FAKE_HTTP_STATUS = code)
+    return(suppressWarnings(system2(
+      python,
+      "download.py",
+      stdout = TRUE,
+      stderr = TRUE
+    )))
+  }
+
+  forbidden <- run_download("403")
+  expect_gt(attr(forbidden, "status"), 0L)
+  summary <- paste(readLines("summary.md"), collapse = "\n")
+  expect_match(summary, "source access.*HTTP 403.*analytical-source[.]zip")
+  expect_match(summary, "validate.*locally")
+
+  unlink("summary.md")
+  missing <- run_download("404")
+  expect_gt(attr(missing, "status"), 0L)
+  expect_false(file.exists("summary.md"))
+
+  expect_null(attr(run_download("200"), "status"))
+  expect_false(file.exists("summary.md"))
+})
