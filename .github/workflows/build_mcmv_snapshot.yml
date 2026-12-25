@@ -108,7 +108,7 @@ jobs:
                   "--max-time", "3600", "--user-agent", "realestatebr data pipeline",
                   "--write-out", "%{http_code}", "--output", str(dest), url],
                   stdout=subprocess.PIPE, text=True)
-              if download.returncode == 22 and download.stdout == "403":
+              if download.returncode != 0 and download.stdout == "403":
                   filename = pathlib.Path(parsed.path).name
                   message = f"MCMV source access failed after retries (HTTP 403) for `{filename}` ({table})."
                   with pathlib.Path(os.environ["GITHUB_STEP_SUMMARY"]).open("a", encoding="utf-8") as summary:

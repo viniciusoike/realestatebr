@@ -289,8 +289,12 @@ test_that("the hosted build reports a refused source after retries", {
   writeLines(
     c(
       "#!/bin/sh",
+      'case " $* " in',
+      '  *" --fail "*" --retry "*" --retry-all-errors "*" --write-out %{http_code} "*) ;;',
+      "  *) exit 2 ;;",
+      "esac",
       'printf "%s" "$FAKE_HTTP_STATUS"',
-      '[ "$FAKE_HTTP_STATUS" = 200 ] || exit 22'
+      '[ "$FAKE_HTTP_STATUS" = 200 ] || exit "$FAKE_CURL_EXIT"'
     ),
     "curl"
   )
@@ -302,8 +306,8 @@ test_that("the hosted build reports a refused source after retries", {
     MCMV_PROJECTS_URL = "https://example.test/projects.zip",
     GITHUB_STEP_SUMMARY = file.path(dir, "summary.md")
   ))
-  run_download <- function(code) {
-    withr::local_envvar(FAKE_HTTP_STATUS = code)
+  run_download <- function(code, curl_exit = "22") {
+    withr::local_envvar(FAKE_HTTP_STATUS = code, FAKE_CURL_EXIT = curl_exit)
     return(suppressWarnings(system2(
       python,
       "download.py",
@@ -312,13 +316,17 @@ test_that("the hosted build reports a refused source after retries", {
     )))
   }
 
-  forbidden <- run_download("403")
-  expect_gt(attr(forbidden, "status"), 0L)
-  summary <- paste(readLines("summary.md"), collapse = "\n")
-  expect_match(summary, "source access.*HTTP 403.*analytical-source[.]zip")
-  expect_match(summary, "validate.*locally")
+  # curl reports a refused HTTP/2 download with exit code 56 instead of 22.
+  for (curl_exit in c("22", "56")) {
+    forbidden <- run_download("403", curl_exit)
+    expect_gt(attr(forbidden, "status"), 0L)
+    expect_true(file.exists("summary.md"))
+    summary <- paste(readLines("summary.md"), collapse = "\n")
+    expect_match(summary, "source access.*HTTP 403.*analytical-source[.]zip")
+    expect_match(summary, "validate.*locally")
+    unlink("summary.md")
+  }
 
-  unlink("summary.md")
   missing <- run_download("404")
   expect_gt(attr(missing, "status"), 0L)
   expect_false(file.exists("summary.md"))
