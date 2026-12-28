@@ -37,7 +37,6 @@
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/cli_user.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/cno.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/dim_city.html</loc></url>
-<url><loc>https://viniciusoike.github.io/realestatebr/reference/dot-ENCODING_MAP.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/download_abecip_file.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/download_abecip_sbpe.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/download_abecip_units.html</loc></url>
@@ -49,7 +48,6 @@
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/download_excel.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/download_with_retry.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/download_zip.html</loc></url>
-<url><loc>https://viniciusoike.github.io/realestatebr/reference/encoding_utils.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/fallback_to_github_cache.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/fetch_github_release_asset.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/fetch_sgs_series.html</loc></url>
@@ -108,7 +106,6 @@
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/sinapi.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/standardize_rppi_structure.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/supports_table_all.html</loc></url>
-<url><loc>https://viniciusoike.github.io/realestatebr/reference/test_encoding_patterns.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/validate_abecip_data.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/validate_and_resolve_table.html</loc></url>
 <url><loc>https://viniciusoike.github.io/realestatebr/reference/validate_dataset.html</loc></url>
