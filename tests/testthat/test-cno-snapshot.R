@@ -259,6 +259,30 @@ test_that("CNO builder aborts when the municipality crosswalk barely matches", {
   )
 })
 
+test_that("CNO builder requires exactly one declared-totals record", {
+  b <- cno_builder()
+  source_dir <- make_cno_source_fixture()
+  totals_path <- file.path(source_dir, "cno_totais.csv")
+  one_record <- readLines(totals_path, encoding = "latin1")
+  header <- enc2utf8(one_record[[1]])
+  record <- one_record[[2]]
+  build_with_totals <- function(lines) {
+    write_cp1252_csv(lines, totals_path)
+    return(build_cno_fixture(b, source_dir, max_unmatched_share = 0.5))
+  }
+
+  expect_error(
+    build_with_totals(character()),
+    "cno_totais.csv.*Found 0 records"
+  )
+  expect_error(build_with_totals(header), "cno_totais.csv.*Found 0 records")
+  expect_error(
+    build_with_totals(c(header, record, record)),
+    "cno_totais.csv.*Found 2 records"
+  )
+  expect_no_error(build_with_totals(c(header, record)))
+})
+
 test_that("CNO Plus Code pattern follows Open Location Code rules", {
   b <- cno_builder()
   valid <- c(

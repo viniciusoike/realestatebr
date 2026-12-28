@@ -195,7 +195,8 @@ build_cno_snapshot <- function(
   validate_cno_relations(connection)
   declared_totals <- read_cno_declared_totals(
     connection,
-    utf8_paths[[length(source_paths) + 1L]]
+    utf8_paths[[length(source_paths) + 1L]],
+    source_path = totals_path
   )
   validate_cno_declared_totals(declared_totals, table_metadata)
 
@@ -595,7 +596,7 @@ validate_cno_relations <- function(connection) {
   return(invisible(TRUE))
 }
 
-read_cno_declared_totals <- function(connection, totals_path) {
+read_cno_declared_totals <- function(connection, totals_path, source_path) {
   statement <- paste0(
     "SELECT CAST(\"Total de obras\" AS BIGINT) AS constructions, ",
     "CAST(\"Total de áreas\" AS BIGINT) AS areas, ",
@@ -606,7 +607,20 @@ read_cno_declared_totals <- function(connection, totals_path) {
     ", header = true, all_varchar = true, encoding = 'utf-8')"
   )
 
-  return(DBI::dbGetQuery(connection, statement)[1, ])
+  # DuckDB cannot find the columns of a zero-byte file.
+  declared <- if (file.size(totals_path) == 0) {
+    data.frame()
+  } else {
+    DBI::dbGetQuery(connection, statement)
+  }
+  if (nrow(declared) != 1L) {
+    cli::cli_abort(c(
+      "CNO totals file {.path {source_path}} must hold exactly one record.",
+      "x" = "Found {nrow(declared)} record{?s}."
+    ))
+  }
+
+  return(declared)
 }
 
 validate_cno_declared_totals <- function(declared, table_metadata) {
