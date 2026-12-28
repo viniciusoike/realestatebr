@@ -107,8 +107,10 @@ SICONFI_STATE_CODES <- c(
 #'   make the hours-long API refresh resumable; delete them to re-request.
 #' @param max_age_days Checkpoints older than this many days are refetched,
 #'   so a later refresh picks up late filings and rectifications. `Inf`
-#'   reuses every checkpoint. The cached `/entes` universe never expires;
-#'   delete `universe_entes.rds` to fetch the current register.
+#'   turns the age limit off. Checkpoints written before the context
+#'   columns existed are always refetched. The cached `/entes` universe
+#'   never expires; delete `universe_entes.rds` to fetch the current
+#'   register.
 #'
 #' @return The path of the written RDS, invisibly.
 build_siconfi_snapshot <- function(

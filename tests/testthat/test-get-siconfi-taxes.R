@@ -1324,7 +1324,7 @@ test_that("siconfi_harvest_api refetches checkpoints older than max_age_days", {
     Sys.time() - as.difftime(10, units = "days")
   )
 
-  # Inf reuses every checkpoint, whatever its age.
+  # Inf turns the age limit off.
   fetched$codes <- character()
   siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = Inf)
   expect_equal(fetched$codes, character())
@@ -1338,6 +1338,50 @@ test_that("siconfi_harvest_api refetches checkpoints older than max_age_days", {
   fetched$codes <- character()
   siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = 7)
   expect_equal(fetched$codes, character())
+})
+
+test_that("build_siconfi_snapshot refetches week-old checkpoints by default", {
+  siconfi_load_builder()
+  finbra_dir <- withr::local_tempdir()
+  checkpoint_dir <- withr::local_tempdir()
+  file.copy(
+    siconfi_fixture("finbra_MUN_ReceitasOrcamentarias(AnexoI-C).zip"),
+    finbra_dir
+  )
+  universe <- tibble::tibble(
+    code_muni = c(3304557L, 3550308L),
+    abbrev_state = c("RJ", "SP")
+  )
+  saveRDS(universe, file.path(checkpoint_dir, "universe_entes.rds"))
+  local_mocked_bindings(fetch_siconfi_dca = function(...) list())
+  siconfi_harvest_api(2017L, checkpoint_dir)
+
+  # Rio's checkpoint is inside the default limit; São Paulo's is past it.
+  Sys.setFileTime(
+    file.path(
+      checkpoint_dir,
+      c("dca_3304557_2017.rds", "dca_3550308_2017.rds")
+    ),
+    Sys.time() - as.difftime(c(6, 8), units = "days")
+  )
+  local_mocked_bindings(
+    fetch_siconfi_dca = function(code_muni, year, ...) {
+      cli::cli_abort("Refetched {code_muni}.")
+    },
+    # Keeps the build offline if the refetch never happens.
+    fetch_siconfi_population = function(...) {
+      cli::cli_abort("The build got past the API harvest.")
+    }
+  )
+  expect_error(
+    build_siconfi_snapshot(
+      finbra_dir = finbra_dir,
+      api_years = 2017L,
+      output_dir = withr::local_tempdir(),
+      checkpoint_dir = checkpoint_dir
+    ),
+    "Refetched 3550308"
+  )
 })
 
 test_that("siconfi_harvest_finbra aborts on two files for the same year", {
