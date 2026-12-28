@@ -599,16 +599,7 @@ test_that("fetch_siconfi_population wires the IBGE tables and labels sources", {
           each = 5000L
         ),
         value = rep(
-          c(
-            12038175,
-            12106920,
-            11900000,
-            11900000,
-            11950000,
-            11960000,
-            11895578,
-            11904961
-          ),
+          c(12038175, 12106920, 11900000, 11900000, 11950000, 11960000, 11895578, 11904961),
           each = 5000L
         )
       ))
@@ -1332,6 +1323,12 @@ test_that("siconfi_harvest_api refetches checkpoints older than max_age_days", {
     file.path(checkpoint_dir, "dca_3550308_2017.rds"),
     Sys.time() - as.difftime(10, units = "days")
   )
+
+  # Inf reuses every checkpoint, whatever its age.
+  fetched$codes <- character()
+  siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = Inf)
+  expect_equal(fetched$codes, character())
+
   fetched$codes <- character()
   res <- siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = 7)
   expect_equal(fetched$codes, "3550308")
