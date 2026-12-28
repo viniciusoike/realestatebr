@@ -195,7 +195,8 @@ build_cno_snapshot <- function(
   validate_cno_relations(connection)
   declared_totals <- read_cno_declared_totals(
     connection,
-    utf8_paths[[length(source_paths) + 1L]]
+    utf8_paths[[length(source_paths) + 1L]],
+    source_path = totals_path
   )
   validate_cno_declared_totals(declared_totals, table_metadata)
 
@@ -595,18 +596,34 @@ validate_cno_relations <- function(connection) {
   return(invisible(TRUE))
 }
 
-read_cno_declared_totals <- function(connection, totals_path) {
-  statement <- paste0(
-    "SELECT CAST(\"Total de obras\" AS BIGINT) AS constructions, ",
-    "CAST(\"Total de áreas\" AS BIGINT) AS areas, ",
-    "CAST(\"Total de cnaes\" AS BIGINT) AS cnaes, ",
-    "CAST(\"Total de vínculos\" AS BIGINT) AS responsibilities ",
-    "FROM read_csv(",
+read_cno_declared_totals <- function(connection, totals_path, source_path) {
+  totals_source <- paste0(
+    "read_csv(",
     quote_snapshot_string(connection, totals_path),
     ", header = true, all_varchar = true, encoding = 'utf-8')"
   )
 
-  return(DBI::dbGetQuery(connection, statement)[1, ])
+  # Count first: selecting columns fails on files without a header.
+  records <- query_snapshot_scalar(
+    connection,
+    paste("SELECT count(*) FROM", totals_source)
+  )
+  if (records != 1) {
+    cli::cli_abort(c(
+      "CNO totals file {.path {source_path}} must hold exactly one record.",
+      "x" = "Found {records} record{?s}."
+    ))
+  }
+
+  statement <- paste(
+    "SELECT CAST(\"Total de obras\" AS BIGINT) AS constructions,",
+    "CAST(\"Total de áreas\" AS BIGINT) AS areas,",
+    "CAST(\"Total de cnaes\" AS BIGINT) AS cnaes,",
+    "CAST(\"Total de vínculos\" AS BIGINT) AS responsibilities",
+    "FROM",
+    totals_source
+  )
+  return(DBI::dbGetQuery(connection, statement))
 }
 
 validate_cno_declared_totals <- function(declared, table_metadata) {
