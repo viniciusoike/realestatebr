@@ -1294,6 +1294,96 @@ test_that("siconfi_harvest_api checkpoints only consistent fetches", {
   expect_equal(empty_checkpoint$reporters, character())
 })
 
+test_that("siconfi_harvest_api refetches checkpoints older than max_age_days", {
+  siconfi_load_builder()
+  checkpoint_dir <- withr::local_tempdir()
+  universe <- tibble::tibble(
+    code_muni = c(3550308L, 3304557L),
+    abbrev_state = c("SP", "RJ")
+  )
+  saveRDS(universe, file.path(checkpoint_dir, "universe_entes.rds"))
+  items_sp <- siconfi_dca_items("dca_sp_tax_2017.json")
+
+  fetched <- new.env(parent = emptyenv())
+  fetched$codes <- character()
+  local_mocked_bindings(
+    fetch_siconfi_dca = function(code_muni, year, ...) {
+      fetched$codes <- c(fetched$codes, code_muni)
+      if (identical(code_muni, "3304557")) {
+        return(list())
+      }
+      return(items_sp)
+    }
+  )
+  siconfi_harvest_api(2017L, checkpoint_dir)
+  expect_setequal(fetched$codes, c("3550308", "3304557"))
+
+  # Age São Paulo's checkpoint past the limit; Rio's stays fresh.
+  Sys.setFileTime(
+    file.path(checkpoint_dir, "dca_3550308_2017.rds"),
+    Sys.time() - as.difftime(10, units = "days")
+  )
+
+  # Inf turns the age limit off.
+  fetched$codes <- character()
+  siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = Inf)
+  expect_equal(fetched$codes, character())
+
+  fetched$codes <- character()
+  res <- siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = 7)
+  expect_equal(fetched$codes, "3550308")
+  expect_equal(nrow(res), 4L)
+
+  # The refetch rewrote the checkpoint, so a third run fetches nothing.
+  fetched$codes <- character()
+  siconfi_harvest_api(2017L, checkpoint_dir, max_age_days = 7)
+  expect_equal(fetched$codes, character())
+})
+
+test_that("build_siconfi_snapshot refetches week-old checkpoints by default", {
+  siconfi_load_builder()
+  finbra_dir <- withr::local_tempdir()
+  checkpoint_dir <- withr::local_tempdir()
+  file.copy(
+    siconfi_fixture("finbra_MUN_ReceitasOrcamentarias(AnexoI-C).zip"),
+    finbra_dir
+  )
+  universe <- tibble::tibble(
+    code_muni = c(3304557L, 3550308L),
+    abbrev_state = c("RJ", "SP")
+  )
+  saveRDS(universe, file.path(checkpoint_dir, "universe_entes.rds"))
+  local_mocked_bindings(fetch_siconfi_dca = function(...) list())
+  siconfi_harvest_api(2017L, checkpoint_dir)
+
+  # Rio's checkpoint is inside the default limit; São Paulo's is past it.
+  Sys.setFileTime(
+    file.path(
+      checkpoint_dir,
+      c("dca_3304557_2017.rds", "dca_3550308_2017.rds")
+    ),
+    Sys.time() - as.difftime(c(6, 8), units = "days")
+  )
+  local_mocked_bindings(
+    fetch_siconfi_dca = function(code_muni, year, ...) {
+      cli::cli_abort("Refetched {code_muni}.")
+    },
+    # Keeps the build offline if the refetch never happens.
+    fetch_siconfi_population = function(...) {
+      cli::cli_abort("The build got past the API harvest.")
+    }
+  )
+  expect_error(
+    build_siconfi_snapshot(
+      finbra_dir = finbra_dir,
+      api_years = 2017L,
+      output_dir = withr::local_tempdir(),
+      checkpoint_dir = checkpoint_dir
+    ),
+    "Refetched 3550308"
+  )
+})
+
 test_that("siconfi_harvest_finbra aborts on two files for the same year", {
   siconfi_load_builder()
   dir <- withr::local_tempdir()
