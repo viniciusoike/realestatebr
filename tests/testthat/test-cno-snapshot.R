@@ -275,9 +275,14 @@ test_that("CNO builder requires exactly one declared-totals record", {
     build_with_totals(character()),
     "cno_totais.csv.*Found 0 records"
   )
+  expect_error(build_with_totals(""), "cno_totais.csv.*Found 0 records")
   expect_error(build_with_totals(header), "cno_totais.csv.*Found 0 records")
   expect_error(
     build_with_totals(c(header, record, record)),
+    "cno_totais.csv.*Found 2 records"
+  )
+  expect_error(
+    build_with_totals(c(header, record, csv_line("total", "4", "1", "1"))),
     "cno_totais.csv.*Found 2 records"
   )
   expect_no_error(build_with_totals(c(header, record)))

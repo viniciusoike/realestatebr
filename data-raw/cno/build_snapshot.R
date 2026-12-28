@@ -597,30 +597,33 @@ validate_cno_relations <- function(connection) {
 }
 
 read_cno_declared_totals <- function(connection, totals_path, source_path) {
-  statement <- paste0(
-    "SELECT CAST(\"Total de obras\" AS BIGINT) AS constructions, ",
-    "CAST(\"Total de áreas\" AS BIGINT) AS areas, ",
-    "CAST(\"Total de cnaes\" AS BIGINT) AS cnaes, ",
-    "CAST(\"Total de vínculos\" AS BIGINT) AS responsibilities ",
-    "FROM read_csv(",
+  totals_source <- paste0(
+    "read_csv(",
     quote_snapshot_string(connection, totals_path),
     ", header = true, all_varchar = true, encoding = 'utf-8')"
   )
 
-  # DuckDB cannot find the columns of a zero-byte file.
-  declared <- if (file.size(totals_path) == 0) {
-    data.frame()
-  } else {
-    DBI::dbGetQuery(connection, statement)
-  }
-  if (nrow(declared) != 1L) {
+  # Count first: selecting columns fails on files without a header.
+  records <- query_snapshot_scalar(
+    connection,
+    paste("SELECT count(*) FROM", totals_source)
+  )
+  if (records != 1) {
     cli::cli_abort(c(
       "CNO totals file {.path {source_path}} must hold exactly one record.",
-      "x" = "Found {nrow(declared)} record{?s}."
+      "x" = "Found {records} record{?s}."
     ))
   }
 
-  return(declared)
+  statement <- paste(
+    "SELECT CAST(\"Total de obras\" AS BIGINT) AS constructions,",
+    "CAST(\"Total de áreas\" AS BIGINT) AS areas,",
+    "CAST(\"Total de cnaes\" AS BIGINT) AS cnaes,",
+    "CAST(\"Total de vínculos\" AS BIGINT) AS responsibilities",
+    "FROM",
+    totals_source
+  )
+  return(DBI::dbGetQuery(connection, statement))
 }
 
 validate_cno_declared_totals <- function(declared, table_metadata) {
