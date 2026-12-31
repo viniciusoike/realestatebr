@@ -260,12 +260,13 @@ download_secovi_reports <- function(
       file <- partial
     }
     if (!identical(unname(tools::sha256sum(file)), reports$sha256[[i]])) {
-      cli::cli_abort(
-        "The SECOVI report for {reports$month[[i]]} is incomplete or changed since the review."
-      )
+      cli::cli_abort(c(
+        "The SECOVI report for {reports$month[[i]]} is incomplete or changed since the review.",
+        i = if (file != partial) "Delete {.file {file}} to download it again."
+      ))
     }
-    if (file == partial) {
-      file.rename(partial, paths[[i]])
+    if (file == partial && !file.rename(partial, paths[[i]])) {
+      cli::cli_abort("Cannot save {.file {paths[[i]]}}.")
     }
   }
   return(paths)

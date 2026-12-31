@@ -295,3 +295,54 @@ test_that("an incomplete download is refused and can be tried again", {
   paths <- b$download_secovi_reports(report_dir, whole$reports, whole$url)
   expect_equal(readLines(paths), "report")
 })
+
+test_that("a wrong file already in the folder is named in the error", {
+  skip_if_not(getRversion() >= "4.5.0", "tools::sha256sum() needs R 4.5")
+  b <- secovi_builder()
+  site <- fake_site()
+  report_dir <- withr::local_tempdir()
+  writeLines("rep", file.path(report_dir, "202601-pmi.pdf"))
+
+  expect_error(
+    b$download_secovi_reports(report_dir, site$reports, site$url),
+    "Delete\\s.*202601-pmi\\.pdf"
+  )
+})
+
+test_that("a report that cannot be saved is an error", {
+  skip_if_not(getRversion() >= "4.5.0", "tools::sha256sum() needs R 4.5")
+  skip_on_os("windows")
+  b <- secovi_builder()
+  b$file.rename <- function(from, to) FALSE
+  site <- fake_site()
+
+  expect_error(
+    b$download_secovi_reports(withr::local_tempdir(), site$reports, site$url),
+    "Cannot save"
+  )
+})
+
+test_that("the build saves the extended data in a folder that does not exist", {
+  skip_if_not_installed("pdftools")
+  b <- secovi_builder()
+  september <- september_pages()
+  august <- sub("(set/26)", "(ago/26)", september, fixed = TRUE)
+  b$secovi_reports <- tibble::tibble(month = c("2026-08", "2026-09"))
+  b$download_secovi_reports <- function(report_dir) c("august", "september")
+  local_mocked_bindings(
+    pdf_text = function(pdf, ...) {
+      if (pdf == "august") august else september
+    },
+    .package = "pdftools"
+  )
+  dir <- withr::local_tempdir()
+  published <- file.path(dir, "published.rds")
+  output <- file.path(dir, "new", "folder", "secovi_sp.rds")
+  saveRDS(b$parse_secovi_report(august), published)
+
+  suppressMessages(b$build_secovi_snapshot(published, dir, output))
+
+  saved <- readRDS(output)
+  expect_equal(nrow(saved), 36)
+  expect_equal(max(saved$date), as.Date("2026-09-01"))
+})
