@@ -114,13 +114,15 @@ abrainc_trends <- abrainc |>
     category %in% c("new_units", "sold"),
     variable == "total"
   ) |>
+  arrange(date) |>
   mutate(
     units_12m = zoo::rollsumr(value, k = 12, fill = NA) / 1e3,
     category_label = case_when(
       category == "new_units" ~ "Launches",
       category == "sold" ~ "Sales",
       TRUE ~ NA_character_
-    )
+    ),
+    .by = category
   ) |>
   trendseries::augment_trends(
     value_col = "units_12m",
@@ -262,8 +264,10 @@ sp_market <- secovi |>
     variable %in% c("launches", "sales"),
     name == "unidades"
   ) |>
+  arrange(date) |>
   mutate(
-    units_12m = zoo::rollsumr(value, k = 12, fill = NA) / 1e3
+    units_12m = zoo::rollsumr(value, k = 12, fill = NA) / 1e3,
+    .by = variable
   ) |>
   trendseries::augment_trends(
     value_col = "units_12m",

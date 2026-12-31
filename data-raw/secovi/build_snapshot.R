@@ -235,24 +235,46 @@ extend_secovi <- function(published, reports) {
 
 # Build ----
 
+# Download the reports missing from `report_dir` and return the paths of all.
+# A file only gets its final name when its hash is right, so an interrupted
+# download is tried again on the next run.
+download_secovi_reports <- function(
+  report_dir,
+  reports = secovi_reports,
+  site_url = "https://secovi.com.br/wp-content/uploads/"
+) {
+  dir.create(report_dir, recursive = TRUE, showWarnings = FALSE)
+  paths <- file.path(report_dir, basename(reports$path))
+  partial <- tempfile("partial-", tmpdir = report_dir)
+  on.exit(unlink(partial), add = TRUE)
+
+  for (i in seq_along(paths)) {
+    file <- paths[[i]]
+    if (!file.exists(file)) {
+      utils::download.file(
+        paste0(site_url, reports$path[[i]]),
+        partial,
+        mode = "wb",
+        quiet = TRUE
+      )
+      file <- partial
+    }
+    if (!identical(unname(tools::sha256sum(file)), reports$sha256[[i]])) {
+      cli::cli_abort(c(
+        "The SECOVI report for {reports$month[[i]]} is incomplete or changed since the review.",
+        i = if (file != partial) "Delete {.file {file}} to download it again."
+      ))
+    }
+    if (file == partial && !file.rename(partial, paths[[i]])) {
+      cli::cli_abort("Cannot save {.file {paths[[i]]}}.")
+    }
+  }
+  return(paths)
+}
+
 # `report_dir` holds the PDFs, which are downloaded when missing.
 build_secovi_snapshot <- function(published_file, report_dir, output_file) {
-  paths <- file.path(report_dir, basename(secovi_reports$path))
-  for (i in which(!file.exists(paths))) {
-    utils::download.file(
-      paste0(
-        "https://secovi.com.br/wp-content/uploads/",
-        secovi_reports$path[[i]]
-      ),
-      paths[[i]],
-      mode = "wb"
-    )
-  }
-  hashes <- unname(tools::sha256sum(paths))
-  changed <- secovi_reports$month[hashes != secovi_reports$sha256]
-  if (length(changed) > 0L) {
-    cli::cli_abort("SECOVI report{?s} changed since the review: {changed}.")
-  }
+  paths <- download_secovi_reports(report_dir)
 
   parts <- lapply(paths, \(path) parse_secovi_report(pdftools::pdf_text(path)))
   months <- vapply(parts, \(part) format(part$date[[1]], "%Y-%m"), character(1))
@@ -262,6 +284,7 @@ build_secovi_snapshot <- function(published_file, report_dir, output_file) {
 
   published <- readRDS(published_file)
   extended <- extend_secovi(published, dplyr::bind_rows(parts))
+  dir.create(dirname(output_file), recursive = TRUE, showWarnings = FALSE)
   saveRDS(extended, output_file)
   cli::cli_inform(
     "Added {nrow(extended) - nrow(published)} rows, up to {max(months)}."
