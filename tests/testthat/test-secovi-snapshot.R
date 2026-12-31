@@ -246,3 +246,52 @@ test_that("reports that leave a gap or overlap no month are refused", {
   expect_error(b$extend_secovi(july, report), "overlap")
   expect_error(b$extend_secovi(july, dplyr::bind_rows(july, report)), "gap")
 })
+
+# Downloading the reports ------------------------------------------------------
+
+# A folder that stands in for the SECOVI-SP site, with one report.
+fake_site <- function(content = "report") {
+  site <- withr::local_tempdir(.local_envir = parent.frame())
+  dir.create(file.path(site, "2026"))
+  file <- file.path(site, "2026", "202601-pmi.pdf")
+  writeLines(content, file)
+  return(list(
+    url = paste0("file://", site, "/"),
+    reports = tibble::tibble(
+      month = "2026-01",
+      path = "2026/202601-pmi.pdf",
+      sha256 = unname(tools::sha256sum(file))
+    )
+  ))
+}
+
+test_that("reports are downloaded into a folder that does not exist yet", {
+  skip_if_not(getRversion() >= "4.5.0", "tools::sha256sum() needs R 4.5")
+  skip_on_os("windows")
+  b <- secovi_builder()
+  site <- fake_site()
+  report_dir <- file.path(withr::local_tempdir(), "new", "reports")
+
+  paths <- b$download_secovi_reports(report_dir, site$reports, site$url)
+
+  expect_equal(paths, file.path(report_dir, "202601-pmi.pdf"))
+  expect_equal(readLines(paths), "report")
+})
+
+test_that("an incomplete download is refused and can be tried again", {
+  skip_if_not(getRversion() >= "4.5.0", "tools::sha256sum() needs R 4.5")
+  skip_on_os("windows")
+  b <- secovi_builder()
+  whole <- fake_site()
+  partial <- fake_site("rep")
+  report_dir <- withr::local_tempdir()
+
+  expect_error(
+    b$download_secovi_reports(report_dir, whole$reports, partial$url),
+    "2026-01"
+  )
+  expect_length(list.files(report_dir, all.files = TRUE, no.. = TRUE), 0)
+
+  paths <- b$download_secovi_reports(report_dir, whole$reports, whole$url)
+  expect_equal(readLines(paths), "report")
+})
