@@ -121,7 +121,7 @@ spans major Brazilian cities from 2014.
 igmi <- get_dataset("rppi", "igmi")
 
 glimpse(igmi)
-#> Rows: 1,672
+#> Rows: 1,705
 #> Columns: 5
 #> $ date      <date> 2014-01-01, 2014-01-01, 2014-01-01, 2014-01-01, 2014-01-01,…
 #> $ name_muni <chr> "São Paulo", "Rio De Janeiro", "Belo Horizonte", "Fortaleza"…
